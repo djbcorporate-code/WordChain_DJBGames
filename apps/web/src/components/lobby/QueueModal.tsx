@@ -1,10 +1,15 @@
-import { DEFAULT_MATH_DIFFICULTY, MATH_DIFFICULTY_CONFIGS } from '@wordchain/shared';
-import { Calculator, CheckCircle2, Crown, Fingerprint, Swords, Users, X } from 'lucide-react';
+import {
+  DEFAULT_MATH_DIFFICULTY,
+  getTriviaCategoryLabel,
+  MATH_DIFFICULTY_CONFIGS,
+} from '@wordchain/shared';
+import { Brain, Calculator, CheckCircle2, Crown, Fingerprint, Swords, Users, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useChessGame } from '../../context/ChessGameContext.js';
 import { useGame } from '../../context/GameContext.js';
 import { useImpostorGame } from '../../context/ImpostorGameContext.js';
 import { useMathGame } from '../../context/MathGameContext.js';
+import { useTriviaGame } from '../../context/TriviaGameContext.js';
 
 export const QueueModal: React.FC = () => {
   const { queueStatus, matchFoundNotice, currentRoom, leaveQueue } = useGame();
@@ -26,23 +31,34 @@ export const QueueModal: React.FC = () => {
     impostorRoom,
     leaveQueue: leaveImpostorQueue,
   } = useImpostorGame();
+  const {
+    queueStatus: triviaQueueStatus,
+    matchFound: triviaMatchFound,
+    triviaRoom,
+    leaveQueue: leaveTriviaQueue,
+  } = useTriviaGame();
   const [elapsedSec, setElapsedSec] = useState(0);
   const [countdownRemaining, setCountdownRemaining] = useState(3);
 
   const isMathQueue = !!mathQueueStatus?.inQueue;
   const isChessQueue = !!chessQueueStatus?.inQueue;
   const isImpostorQueue = !!impostorQueueStatus?.inQueue;
+  const isTriviaQueue = !!triviaQueueStatus?.inQueue;
   const activeQueue = isMathQueue
     ? mathQueueStatus
     : isChessQueue
     ? chessQueueStatus
     : isImpostorQueue
     ? impostorQueueStatus
+    : isTriviaQueue
+    ? triviaQueueStatus
     : queueStatus;
-  const activeMatchFound = chessMatchFound || mathMatchFound || impostorMatchFound || matchFoundNotice;
+  const activeMatchFound =
+    triviaMatchFound || chessMatchFound || mathMatchFound || impostorMatchFound || matchFoundNotice;
   const isMathActive = isMathQueue || !!mathMatchFound;
   const isChessActive = isChessQueue || !!chessMatchFound;
   const isImpostorActive = isImpostorQueue || !!impostorMatchFound;
+  const isTriviaActive = isTriviaQueue || !!triviaMatchFound;
 
   useEffect(() => {
     if (!activeQueue?.inQueue) {
@@ -85,6 +101,7 @@ export const QueueModal: React.FC = () => {
     mathRoom?.status === 'IN_PROGRESS' ||
     chessRoom?.status === 'IN_PROGRESS' ||
     impostorRoom?.status === 'IN_PROGRESS' ||
+    triviaRoom?.status === 'IN_PROGRESS' ||
     (!activeQueue?.inQueue && !activeMatchFound)
   ) {
     return null;
@@ -106,6 +123,8 @@ export const QueueModal: React.FC = () => {
       leaveChessQueue();
     } else if (isImpostorQueue) {
       leaveImpostorQueue();
+    } else if (isTriviaQueue) {
+      leaveTriviaQueue();
     } else {
       leaveQueue();
     }
@@ -119,6 +138,8 @@ export const QueueModal: React.FC = () => {
           className={`absolute top-0 w-64 h-64 rounded-full blur-3xl pointer-events-none transition-all duration-700 ${
             isMatched
               ? 'bg-emerald-500/20'
+              : isTriviaActive
+              ? 'bg-violet-500/25'
               : isImpostorActive
               ? 'bg-rose-600/25'
               : isMathActive
@@ -143,7 +164,9 @@ export const QueueModal: React.FC = () => {
               <div className="absolute inset-0 rounded-full border-2 border-accent-secondary/40 animate-ping" />
               <div className="absolute inset-2 rounded-full border border-accent-primary/60 animate-pulse" />
               <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-accent-secondary shadow-glow">
-                {isImpostorActive ? (
+                {isTriviaActive ? (
+                  <Brain className="w-7 h-7 text-violet-400" />
+                ) : isImpostorActive ? (
                   <Fingerprint className="w-7 h-7 text-rose-400" />
                 ) : isMathActive ? (
                   <Calculator className="w-7 h-7 text-amber-400" />
@@ -165,7 +188,9 @@ export const QueueModal: React.FC = () => {
             {isMatched
               ? 'Match Confirmed'
               : `${
-                  isImpostorActive
+                  isTriviaActive
+                    ? 'TriviaLab'
+                    : isImpostorActive
                     ? 'Who Is The Impostor'
                     : isMathActive
                     ? 'MathBlitz'
@@ -180,6 +205,10 @@ export const QueueModal: React.FC = () => {
           <p className="text-xs text-slate-400">
             {isMatched
               ? `Entering Arena in ${countdownRemaining > 0 ? countdownRemaining : 1} second${countdownRemaining === 1 ? '' : 's'}`
+              : isTriviaActive
+              ? `Assembling 2 to 8 contenders for TriviaLab (${getTriviaCategoryLabel(
+                  triviaQueueStatus?.triviaCategory || 'MIXED'
+                )}).`
               : isImpostorActive
               ? 'Gathering 3 to 10 human agents in automatic 🕶️ Blind Mode (roles & categories hidden). Zero AI bots.'
               : isChessActive

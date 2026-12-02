@@ -17,6 +17,9 @@ import {
   MathOperationMode,
   PlayerInGame,
   ServerToClientEvents,
+  TRIVIA_CATEGORY_MAP,
+  TRIVIA_MAX_PLAYERS,
+  TriviaCategoryId,
   getMathDifficultyForRankTier,
   getMathDifficultyForTiers,
 } from '@wordchain/shared';
@@ -36,6 +39,7 @@ interface QueuedPlayer {
   difficulty: MathDifficulty;
   chessVariant: ChessVariant;
   clockSec: number;
+  triviaCategory: TriviaCategoryId;
   mmr: number;
   enqueuedAt: number;
 }
@@ -77,7 +81,8 @@ export class MatchmakingService {
     operationMode: MathOperationMode = 'MIXED',
     difficulty: MathDifficulty = DEFAULT_MATH_DIFFICULTY,
     chessVariant: ChessVariant = '2P',
-    clockSec: number = CHESS_DEFAULT_CLOCK_SEC
+    clockSec: number = CHESS_DEFAULT_CLOCK_SEC,
+    triviaCategory: TriviaCategoryId = 'MIXED'
   ): Promise<boolean> {
     const resolvedDifficulty: MathDifficulty =
       mode === 'RANKED'
@@ -89,6 +94,12 @@ export class MatchmakingService {
     const resolvedVariant: ChessVariant =
       chessVariant && ['2P', '3P', '4P'].includes(chessVariant) ? chessVariant : '2P';
     const resolvedClockSec = Math.min(1800, Math.max(60, clockSec || CHESS_DEFAULT_CLOCK_SEC));
+    const resolvedTriviaCategory: TriviaCategoryId =
+      mode === 'RANKED'
+        ? 'MIXED'
+        : triviaCategory === 'MIXED' || triviaCategory in TRIVIA_CATEGORY_MAP
+        ? triviaCategory
+        : 'MIXED';
 
     // Who Is The Impostor is strictly unranked
     if (gameType === 'IMPOSTOR' && mode === 'RANKED') {
@@ -121,6 +132,7 @@ export class MatchmakingService {
       this.queue[existingIndex].difficulty = resolvedDifficulty;
       this.queue[existingIndex].chessVariant = resolvedVariant;
       this.queue[existingIndex].clockSec = resolvedClockSec;
+      this.queue[existingIndex].triviaCategory = resolvedTriviaCategory;
       this.queue[existingIndex].mode = mode;
       this.queue[existingIndex].mmr = mmr;
       return true;
@@ -137,6 +149,7 @@ export class MatchmakingService {
       difficulty: resolvedDifficulty,
       chessVariant: resolvedVariant,
       clockSec: resolvedClockSec,
+      triviaCategory: resolvedTriviaCategory,
       mmr,
       enqueuedAt: Date.now(),
     });
@@ -149,6 +162,7 @@ export class MatchmakingService {
       operationMode,
       difficulty: gameType === 'MATHRACE' ? resolvedDifficulty : undefined,
       chessVariant: gameType === 'CHESS' ? resolvedVariant : undefined,
+      triviaCategory: gameType === 'TRIVIA' ? resolvedTriviaCategory : undefined,
       position: this.queue.filter(
         (p) =>
           p.gameType === gameType &&
@@ -158,6 +172,8 @@ export class MatchmakingService {
               (mode === 'RANKED' || p.difficulty === resolvedDifficulty)
             : gameType === 'CHESS'
             ? p.chessVariant === resolvedVariant
+            : gameType === 'TRIVIA'
+            ? mode === 'RANKED' || p.triviaCategory === resolvedTriviaCategory
             : gameType === 'IMPOSTOR'
             ? true
             : p.language === language)
@@ -194,6 +210,8 @@ export class MatchmakingService {
     this.processMathRankedQueue();
     this.processChessQueues();
     this.processImpostorCasualQueue();
+    this.processTriviaCasualQueue();
+    this.processTriviaRankedQueue();
   }
 
   private generateBotScholar(tier: AcademicRankTier = 'NURSERY', division: number = 3): PlayerInGame {
@@ -370,6 +388,7 @@ export class MatchmakingService {
       operationMode?: MathOperationMode;
       difficulty?: MathDifficulty;
       chessVariant?: ChessVariant;
+      triviaCategory?: TriviaCategoryId;
     },
     targetWaitSec: number,
     minRemainingSec: number = 1
@@ -383,6 +402,7 @@ export class MatchmakingService {
         ...extra,
         difficulty: extra.difficulty ?? (gameType === 'MATHRACE' ? p.difficulty : undefined),
         chessVariant: extra.chessVariant ?? (gameType === 'CHESS' ? p.chessVariant : undefined),
+        triviaCategory: extra.triviaCategory ?? (gameType === 'TRIVIA' ? p.triviaCategory : undefined),
         position: idx + 1,
         estimatedWaitSec: Math.max(minRemainingSec, targetWaitSec - Math.floor((now - p.enqueuedAt) / 1000)),
       });
@@ -603,6 +623,163 @@ export class MatchmakingService {
     room.startCountdown();
     console.log(
       `[Matchmaking] Impostor Casual match created: ${room.roomCode} with ${players.length} human agents (${impostorCount} impostor${impostorCount > 1 ? 's' : ''})`
+    );
+  }
+
+  private processTriviaCasualQueue(): void {
+    const triviaCasual = this.queue.filter(
+      (p) => p.gameType === 'TRIVIA' && p.mode === 'CASUAL'
+    );
+    if (triviaCasual.length === 0) return;
+
+    // Group by requested category
+    const byCategory = new Map<TriviaCategoryId, QueuedPlayer[]>();
+    for (const p of triviaCasual) {
+      const cat = p.triviaCategory || 'MIXED';
+      const list = byCategory.get(cat) || [];
+      list.push(p);
+      byCategory.set(cat, list);
+    }
+
+    const now = Date.now();
+    for (const [category, group] of byCategory.entries()) {
+      const oldestWaitMs = now - group[0].enqueuedAt;
+      const hasFullRoom = group.length >= TRIVIA_MAX_PLAYERS;
+      const shouldStartWithFewer = group.length >= 2 && oldestWaitMs >= 2500;
+
+      if (hasFullRoom || shouldStartWithFewer) {
+        const batch = group.slice(0, TRIVIA_MAX_PLAYERS);
+        this.removeFromQueue(batch);
+        this.createTriviaMatch(batch, 'CASUAL', category);
+        continue;
+      }
+
+      if (group.length === 1 && oldestWaitMs >= 3500) {
+        const solo = group[0];
+        this.removeFromQueue([solo]);
+        const bots = [
+          this.generateBotScholar('NURSERY', 3),
+          this.generateBotScholar('KINDER', 2),
+        ];
+        this.createTriviaMatch([solo], 'CASUAL', category, bots);
+        continue;
+      }
+
+      this.emitQueueWaitingStatus(group, 'TRIVIA', 'CASUAL', { triviaCategory: category }, 3, 1);
+    }
+  }
+
+  private processTriviaRankedQueue(): void {
+    const rankedQueue = this.queue.filter(
+      (p) => p.gameType === 'TRIVIA' && p.mode === 'RANKED'
+    );
+    if (rankedQueue.length === 0) return;
+
+    const now = Date.now();
+    if (rankedQueue.length < 2) {
+      const solo = rankedQueue[0];
+      if (solo && now - solo.enqueuedAt >= 5000) {
+        this.removeFromQueue([solo]);
+        const bots = [
+          this.generateBotScholar(solo.playerInfo.tier, solo.playerInfo.division),
+          this.generateBotScholar(solo.playerInfo.tier, solo.playerInfo.division),
+        ];
+        this.createTriviaMatch([solo], 'RANKED', 'MIXED', bots);
+        return;
+      }
+      this.emitQueueWaitingStatus(rankedQueue, 'TRIVIA', 'RANKED', { triviaCategory: 'MIXED' }, 5, 1);
+      return;
+    }
+
+    const sorted = [...rankedQueue].sort((a, b) => a.mmr - b.mmr);
+    const oldestWaitMs = now - sorted[0].enqueuedAt;
+
+    if (sorted.length >= TRIVIA_MAX_PLAYERS) {
+      const pod = sorted.slice(0, TRIVIA_MAX_PLAYERS);
+      this.removeFromQueue(pod);
+      this.createTriviaMatch(pod, 'RANKED', 'MIXED');
+      return;
+    }
+
+    if (oldestWaitMs >= 2500) {
+      const pod = sorted.slice(0, TRIVIA_MAX_PLAYERS);
+      const mmrSpread = pod[pod.length - 1].mmr - pod[0].mmr;
+      const maxWait = Math.max(...pod.map((p) => now - p.enqueuedAt));
+      const allowedTolerance = Math.min(400, 150 + Math.floor(maxWait / 2000) * 50);
+
+      if (mmrSpread <= allowedTolerance || maxWait >= 4000) {
+        this.removeFromQueue(pod);
+        this.createTriviaMatch(pod, 'RANKED', 'MIXED');
+        return;
+      }
+    }
+
+    this.emitQueueWaitingStatus(rankedQueue, 'TRIVIA', 'RANKED', { triviaCategory: 'MIXED' }, 6, 2);
+  }
+
+  private createTriviaMatch(
+    players: QueuedPlayer[],
+    mode: 'CASUAL' | 'RANKED',
+    category: TriviaCategoryId = 'MIXED',
+    botOpponents: PlayerInGame[] = []
+  ): void {
+    const roomManager = RoomManager.getInstance();
+    const host = players[0];
+    const totalCount = players.length + botOpponents.length;
+
+    const room = roomManager.createTriviaRoom({
+      mode,
+      hostUserId: host.user.userId,
+      maxPlayers: Math.max(2, Math.min(TRIVIA_MAX_PLAYERS, totalCount)),
+      settings: {
+        category: mode === 'RANKED' ? 'MIXED' : category,
+        difficulty: 'ALL',
+      },
+    });
+
+    this.bindCallbacksFn!(room);
+
+    for (const p of players) {
+      room.addPlayer({
+        userId: p.playerInfo.userId,
+        username: p.playerInfo.username,
+        avatarId: p.playerInfo.avatarId,
+        tier: p.playerInfo.tier,
+        division: p.playerInfo.division,
+        isReady: true,
+      });
+
+      p.socket.join(room.roomId);
+      p.socket.data.roomId = room.roomId;
+
+      p.socket.emit('QUEUE_STATUS', { inQueue: false });
+      p.socket.emit('MATCH_FOUND', {
+        roomId: room.roomId,
+        gameType: 'TRIVIA',
+        mode,
+        triviaCategory: room.settings.category,
+        countdownSec: 3,
+      });
+    }
+
+    for (const bot of botOpponents) {
+      room.addPlayer({
+        userId: bot.userId,
+        username: bot.username,
+        avatarId: bot.avatarId,
+        tier: bot.tier,
+        division: bot.division,
+        isReady: true,
+      });
+    }
+
+    for (const p of players) {
+      p.socket.emit('TRIVIA_ROOM_STATE_UPDATE', room.getSummaryForUser(p.playerInfo.userId));
+    }
+
+    room.startCountdown();
+    console.log(
+      `[Matchmaking] TriviaLab ${mode} (${room.settings.category}) created: ${room.roomCode} with ${totalCount} players`
     );
   }
 

@@ -16,6 +16,8 @@ import {
   RankProgressionDelta,
   ServerToClientEvents,
   SkillType,
+  TriviaCategoryId,
+  TriviaSettings,
   WordRejectionReason,
 } from '@wordchain/shared';
 import { io, Socket } from 'socket.io-client';
@@ -241,6 +243,38 @@ class SocketService {
 
   public castImpostorVote(targetUserId: string | 'SKIP'): void {
     this.getSocket().emit('IMPOSTOR_CAST_VOTE', { targetUserId });
+  }
+
+  // TriviaLab Emitters
+  public joinTriviaQueue(mode: GameMode = 'CASUAL', triviaCategory: TriviaCategoryId = 'MIXED'): void {
+    this.getSocket().emit('LOBBY_JOIN_QUEUE', {
+      gameType: 'TRIVIA',
+      mode,
+      triviaCategory,
+    });
+  }
+
+  public createTriviaPrivateRoom(triviaSettings?: Partial<TriviaSettings>): void {
+    this.getSocket().emit('ROOM_CREATE_PRIVATE', {
+      gameType: 'TRIVIA',
+      triviaSettings,
+    });
+  }
+
+  public updateTriviaSettings(patch: Partial<TriviaSettings>): void {
+    this.getSocket().emit('TRIVIA_UPDATE_SETTINGS', patch);
+  }
+
+  public submitTriviaWager(wager: number): void {
+    this.getSocket().emit('TRIVIA_SUBMIT_WAGER', { wager });
+  }
+
+  public submitTriviaAnswer(answer: string): void {
+    this.getSocket().emit('TRIVIA_SUBMIT_ANSWER', { answer });
+  }
+
+  public skipTriviaAnswer(): void {
+    this.getSocket().emit('TRIVIA_SKIP_ANSWER');
   }
 
   // Voice Chat Emitters

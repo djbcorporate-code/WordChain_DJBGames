@@ -4,6 +4,7 @@ import { useChessGame } from './ChessGameContext.js';
 import { useGame } from './GameContext.js';
 import { useImpostorGame } from './ImpostorGameContext.js';
 import { useMathGame } from './MathGameContext.js';
+import { useTriviaGame } from './TriviaGameContext.js';
 import { socketService } from '../services/socket.js';
 
 interface VoiceChatContextType {
@@ -43,7 +44,8 @@ export const VoiceChatProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const { mathRoom } = useMathGame();
   const { chessRoom } = useChessGame();
   const { impostorRoom } = useImpostorGame();
-  const activeRoom = currentRoom || mathRoom || chessRoom || impostorRoom;
+  const { triviaRoom } = useTriviaGame();
+  const activeRoom = currentRoom || mathRoom || chessRoom || impostorRoom || triviaRoom;
 
   const [isOpenMicEnabled, setIsOpenMicEnabled] = useState(false);
   const [isMuted, setIsMuted] = useState(false);

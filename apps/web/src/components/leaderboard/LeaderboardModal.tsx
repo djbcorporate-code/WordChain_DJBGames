@@ -1,5 +1,6 @@
 import { AcademicRankTier, GameType } from '@wordchain/shared';
 import {
+  Brain,
   Calculator,
   ChevronLeft,
   ChevronRight,
@@ -124,7 +125,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         </div>
 
         {/* Game Filter Bar */}
-        <div className="grid grid-cols-3 gap-2 bg-slate-900/70 p-1.5 rounded-2xl border border-slate-800 text-xs font-black">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/70 p-1.5 rounded-2xl border border-slate-800 text-xs font-black">
           <button
             onClick={() => {
               setGameType('WORDCHAIN');
@@ -166,6 +167,20 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
           >
             <Crown className="w-3.5 h-3.5" />
             <span>Chess</span>
+          </button>
+          <button
+            onClick={() => {
+              setGameType('TRIVIA');
+              setPage(1);
+            }}
+            className={`py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              gameType === 'TRIVIA'
+                ? 'bg-violet-500/20 text-violet-300 border border-violet-400/40'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Brain className="w-3.5 h-3.5" />
+            <span>TriviaLab</span>
           </button>
         </div>
 

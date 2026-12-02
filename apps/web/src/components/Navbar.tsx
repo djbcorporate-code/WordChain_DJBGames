@@ -30,6 +30,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       ? user?.gameRanks?.MATHRACE || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
       : activeGame === 'CHESS'
       ? user?.gameRanks?.CHESS || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
+      : activeGame === 'TRIVIA'
+      ? user?.gameRanks?.TRIVIA || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
       : user?.gameRanks?.WORDCHAIN || user?.currentRank;
 
   return (
@@ -59,6 +61,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
                       : activeGame === 'IMPOSTOR'
                       ? 'bg-rose-500/20 text-rose-300 border-rose-400/30'
+                      : activeGame === 'TRIVIA'
+                      ? 'bg-violet-500/20 text-violet-300 border-violet-400/30'
                       : 'bg-cyan-500/20 text-cyan-300 border-cyan-400/30'
                   }`}
                 >
@@ -68,6 +72,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     ? 'Chess'
                     : activeGame === 'IMPOSTOR'
                     ? 'Impostor'
+                    : activeGame === 'TRIVIA'
+                    ? 'TriviaLab'
                     : 'WordChain'}
                 </span>
               )}
@@ -79,6 +85,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? '2P · 3P Hex · 4P Cross Chess'
                 : activeGame === 'IMPOSTOR'
                 ? 'Social Deduction · Unranked'
+                : activeGame === 'TRIVIA'
+                ? 'CEO Labs · 1–10 Wager Trivia'
                 : activeGame === 'WORDCHAIN'
                 ? 'Multiplayer Word Arena'
                 : 'Multi-Game Competitive Portal'}

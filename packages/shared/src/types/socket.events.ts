@@ -35,6 +35,13 @@ import {
   ImpostorSettings,
   ImpostorWinnerFaction,
 } from './impostor.types.js';
+import {
+  TriviaCategoryId,
+  TriviaPlayerInGame,
+  TriviaRoomSummary,
+  TriviaRoundResultPayload,
+  TriviaSettings,
+} from './trivia.types.js';
 import { RankProgressionDelta } from './ranking.types.js';
 
 export interface ClientToServerEvents {
@@ -47,6 +54,7 @@ export interface ClientToServerEvents {
     difficulty?: MathDifficulty;
     chessVariant?: ChessVariant;
     clockSec?: number;
+    triviaCategory?: TriviaCategoryId;
   }) => void;
   LOBBY_LEAVE_QUEUE: () => void;
   ROOM_CREATE_PRIVATE: (payload?: {
@@ -58,6 +66,7 @@ export interface ClientToServerEvents {
     chessVariant?: ChessVariant;
     incrementSec?: number;
     impostorSettings?: Partial<ImpostorSettings>;
+    triviaSettings?: Partial<TriviaSettings>;
   }) => void;
   ROOM_JOIN: (payload: { roomCode: string }) => void;
   ROOM_LEAVE: () => void;
@@ -88,6 +97,12 @@ export interface ClientToServerEvents {
   IMPOSTOR_READY_TO_VOTE: (payload: { ready: boolean }) => void;
   IMPOSTOR_CAST_VOTE: (payload: { targetUserId: string | 'SKIP' }) => void;
 
+  // TriviaLab Setup & Active Gameplay
+  TRIVIA_UPDATE_SETTINGS: (payload: Partial<TriviaSettings>) => void;
+  TRIVIA_SUBMIT_WAGER: (payload: { wager: number }) => void;
+  TRIVIA_SUBMIT_ANSWER: (payload: { answer: string }) => void;
+  TRIVIA_SKIP_ANSWER: () => void;
+
   // Reconnection
   ROOM_RECONNECT: (payload: { roomId: string; sessionToken?: string }) => void;
 
@@ -108,6 +123,7 @@ export interface ServerToClientEvents {
     operationMode?: MathOperationMode;
     difficulty?: MathDifficulty;
     chessVariant?: ChessVariant;
+    triviaCategory?: TriviaCategoryId;
     position?: number;
     estimatedWaitSec?: number;
   }) => void;
@@ -119,6 +135,7 @@ export interface ServerToClientEvents {
     operationMode?: MathOperationMode;
     difficulty?: MathDifficulty;
     chessVariant?: ChessVariant;
+    triviaCategory?: TriviaCategoryId;
     countdownSec: number;
   }) => void;
 
@@ -249,6 +266,18 @@ export interface ServerToClientEvents {
     impostorHint: string;
     resolvedCategory: ImpostorResolvedCategory;
     players: ImpostorPlayerInGame[];
+  }) => void;
+
+  // TriviaLab Room & Match Events
+  TRIVIA_ROOM_STATE_UPDATE: (payload: TriviaRoomSummary | null) => void;
+  TRIVIA_PLAYER_WAGERED: (payload: { userId: string }) => void;
+  TRIVIA_PLAYER_ANSWERED: (payload: { userId: string; passed: boolean }) => void;
+  TRIVIA_ROUND_ENDED: (payload: TriviaRoundResultPayload) => void;
+  TRIVIA_MATCH_ENDED: (payload: {
+    winnerId: string;
+    isDraw?: boolean;
+    standings: TriviaPlayerInGame[];
+    deltas: Record<string, RankProgressionDelta>;
   }) => void;
 
   // Latency & Time Sync

@@ -1,6 +1,7 @@
 import { GameType } from '@wordchain/shared';
 import {
   ArrowRight,
+  Brain,
   Calculator,
   Crown,
   Fingerprint,
@@ -47,6 +48,13 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
     hiddenMmr: 1000,
   };
   const chessRank = user?.gameRanks?.CHESS || {
+    tier: 'NURSERY' as const,
+    division: 3,
+    rankExp: 0,
+    scientistPoints: 0,
+    hiddenMmr: 1000,
+  };
+  const triviaRank = user?.gameRanks?.TRIVIA || {
     tier: 'NURSERY' as const,
     division: 3,
     rankExp: 0,
@@ -186,7 +194,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
             </p>
           </div>
           <span className="text-xs font-mono text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full self-start sm:self-auto">
-            4 Playable Arenas Live
+            5 Playable Arenas Live
           </span>
         </div>
 
@@ -410,6 +418,62 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
               </button>
             </div>
           </div>
+
+          {/* CARD 5: TRIVIALAB (CEO LABS EDITION) */}
+          <div className="md:col-span-2 group relative overflow-hidden rounded-3xl bg-[#0B101E] border border-violet-500/35 hover:border-amber-400/70 p-6 sm:p-7 transition-all shadow-2xl hover:shadow-violet-950/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="absolute -top-24 -right-24 w-72 h-72 bg-violet-500/15 blur-3xl rounded-full pointer-events-none" />
+            <div className="relative z-10 space-y-4 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500/25 to-amber-500/25 border border-violet-400/35 flex items-center justify-center text-amber-300 shadow-inner">
+                  <Brain className="w-6 h-6" />
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/35 text-[11px] font-mono font-black flex items-center gap-1">
+                  <Flame className="w-3 h-3 text-amber-400" /> CEO LABS EDITION
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-800 text-[11px] font-mono font-bold flex items-center gap-1">
+                  <Users className="w-3 h-3 text-violet-400" /> 1–8 Players
+                </span>
+              </div>
+
+              <div>
+                <h3 className="text-2xl sm:text-3xl font-black text-white group-hover:text-violet-300 transition-colors">
+                  TriviaLab
+                </h3>
+                <p className="text-sm text-slate-400 mt-1.5 leading-relaxed">
+                  10-round strategic wager trivia designed with CEO Labs precision. Read only the Category &amp; Theme Clue, allocate single-use chips <strong className="text-amber-300">1–10</strong> (max 55 pts), and execute free-text answers with smart fuzzy grading across 12 curated domains.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2 text-[11px] font-mono text-slate-300">
+                <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">1–10 Unique Stakes</span>
+                <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">324 Curated Briefings</span>
+                <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">Fuzzy Free-Text</span>
+                <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">Solo · Casual · Ranked · Private</span>
+              </div>
+            </div>
+
+            <div className="relative z-10 w-full lg:w-72 shrink-0 space-y-3.5 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-800/80 lg:pl-6">
+              {user && (
+                <div className="flex items-center justify-between bg-slate-950/75 px-3.5 py-2.5 rounded-2xl border border-slate-800">
+                  <span className="text-[11px] font-mono uppercase text-slate-400 font-bold">Your Rank</span>
+                  <RankEmblem
+                    tier={triviaRank.tier}
+                    division={triviaRank.division}
+                    scientistPoints={triviaRank.scientistPoints}
+                    size="sm"
+                  />
+                </div>
+              )}
+
+              <button
+                onClick={() => onSelectGame('TRIVIA')}
+                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-500 via-purple-500 to-amber-500 hover:from-violet-400 hover:to-amber-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
+              >
+                <span>Enter TriviaLab Hub</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -422,7 +486,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
           <div>
             <h3 className="font-bold text-sm sm:text-base text-white">Have a Private Room Code?</h3>
             <p className="text-xs text-slate-400">
-              Enter any WordChain, MathBlitz, Chess, or Impostor 6-character code — you&apos;ll automatically route into the host&apos;s game.
+              Enter any WordChain, MathBlitz, Chess, Impostor, or TriviaLab 6-character code — you&apos;ll automatically route into the host&apos;s game.
             </p>
           </div>
         </div>

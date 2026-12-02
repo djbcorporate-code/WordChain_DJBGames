@@ -26,7 +26,13 @@ router.get('/', async (req, res) => {
     const type = (req.query.type as string) || 'SEASONAL';
     const rawGame = req.query.gameType as string;
     const gameType =
-      rawGame === 'MATHRACE' ? 'MATHRACE' : rawGame === 'CHESS' ? 'CHESS' : 'WORDCHAIN';
+      rawGame === 'MATHRACE'
+        ? 'MATHRACE'
+        : rawGame === 'CHESS'
+        ? 'CHESS'
+        : rawGame === 'TRIVIA'
+        ? 'TRIVIA'
+        : 'WORDCHAIN';
     const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
     const limit = Math.min(50, Math.max(5, parseInt(req.query.limit as string, 10) || 20));
 

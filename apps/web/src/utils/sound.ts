@@ -635,6 +635,38 @@ class SoundSynthesizer {
   public playMathWrong(): void {
     this.playWordRejected();
   }
+
+  public playChipLock(): void {
+    this.playPickConfirm();
+  }
+
+  public playBriefingReveal(): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [392.0, 523.25];
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.06;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.12, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.16);
+    });
+  }
+
+  public playTriviaCorrect(): void {
+    this.playWordAccepted();
+  }
+
+  public playTriviaWrong(): void {
+    this.playWordRejected();
+  }
 }
 
 export const soundManager = new SoundSynthesizer();

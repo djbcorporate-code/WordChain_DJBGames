@@ -1,0 +1,120 @@
+import { TriviaQuestion } from '../../types/trivia.types.js';
+
+type CompactTriviaTuple = [
+  id: string,
+  category: TriviaQuestion['category'],
+  difficulty: TriviaQuestion['difficulty'],
+  themeClue: string,
+  prompt: string,
+  canonicalAnswer: string,
+  acceptedAnswers: string[],
+  explanation: string,
+];
+
+function hydrate(rows: CompactTriviaTuple[]): TriviaQuestion[] {
+  return rows.map(([id, category, difficulty, themeClue, prompt, canonicalAnswer, acceptedAnswers, explanation]) => ({
+    id,
+    category,
+    difficulty,
+    themeClue,
+    prompt,
+    canonicalAnswer,
+    acceptedAnswers,
+    explanation,
+  }));
+}
+
+export const CULTURE_BANK: TriviaQuestion[] = hydrate([
+  // ==================== MOVIES & CINEMA (27) ====================
+  ['mov_01', 'MOVIES_CINEMA', 'EASY', 'Dream Heist', 'Which 2010 Christopher Nolan sci-fi thriller stars Leonardo DiCaprio as a thief who plants ideas inside dreams?', 'Inception', [], 'Inception won four Academy Awards and became famous for its spinning-top final shot.'],
+  ['mov_02', 'MOVIES_CINEMA', 'EASY', 'Prehistoric Park', 'Which 1993 Steven Spielberg blockbuster brought cloned dinosaurs to life on Isla Nublar?', 'Jurassic Park', [], 'Based on Michael Crichton’s novel, Jurassic Park pioneered photorealistic CGI alongside animatronics.'],
+  ['mov_03', 'MOVIES_CINEMA', 'EASY', 'Red Pill Choice', 'In The Matrix, what is the hacker alias of Keanu Reeves’s protagonist Thomas Anderson?', 'Neo', ['The One'], 'Neo discovers that humanity lives inside a simulated reality engineered by sentient machines.'],
+  ['mov_04', 'MOVIES_CINEMA', 'EASY', 'Bathhouse Spirit', 'Which Oscar-winning Studio Ghibli animated film follows young Chihiro trapped in a spirit world?', 'Spirited Away', ['Sen to Chihiro no Kamikakushi'], 'Directed by Hayao Miyazaki in 2001, Spirited Away became Japan’s landmark animated triumph.'],
+  ['mov_05', 'MOVIES_CINEMA', 'EASY', 'Galaxy Villain', 'In Star Wars, what is the original Jedi name of Darth Vader before his fall to the Dark Side?', 'Anakin Skywalker', ['Anakin'], 'Anakin Skywalker was trained by Obi-Wan Kenobi before being seduced by Chancellor Palpatine.'],
+  ['mov_06', 'MOVIES_CINEMA', 'EASY', 'Toy Cowboy', 'What is the name of the pull-string cowboy doll voiced by Tom Hanks in Pixar’s Toy Story?', 'Woody', ['Sheriff Woody'], 'Released in 1995, Toy Story was the first feature-length film created entirely with computer animation.'],
+  ['mov_07', 'MOVIES_CINEMA', 'EASY', 'Wakandan Hero', 'What fictional vibranium-rich African nation is ruled by T’Challa in the Marvel Cinematic Universe?', 'Wakanda', [], 'Black Panther (2018) became the first superhero movie nominated for the Academy Award for Best Picture.'],
+  ['mov_08', 'MOVIES_CINEMA', 'EASY', 'Clown Prince', 'Which actor won a posthumous Oscar for portraying the Joker in The Dark Knight (2008)?', 'Heath Ledger', ['Ledger'], 'Heath Ledger’s intense, anarchic performance redefined comic-book cinema villains.'],
+  ['mov_09', 'MOVIES_CINEMA', 'EASY', 'Seoul Basement', 'Which 2019 South Korean dark thriller by Bong Joon-ho became the first non-English film to win Best Picture?', 'Parasite', ['Gisaengchung'], 'Parasite swept four major Oscars including Best Picture, Best Director, and Original Screenplay.'],
+
+  ['mov_10', 'MOVIES_CINEMA', 'MEDIUM', 'Sicilian Family', 'Who directed the 1972 mafia masterpiece The Godfather?', 'Francis Ford Coppola', ['Coppola'], 'Adapted from Mario Puzo’s novel, The Godfather stars Marlon Brando and Al Pacino.'],
+  ['mov_11', 'MOVIES_CINEMA', 'MEDIUM', 'Prison Tunnel', 'Which 1994 Frank Darabont drama starring Tim Robbins and Morgan Freeman tops IMDb’s all-time chart?', 'The Shawshank Redemption', ['Shawshank Redemption', 'Shawshank'], 'Adapted from a Stephen King novella, it grew from a modest box-office run into a beloved classic.'],
+  ['mov_12', 'MOVIES_CINEMA', 'MEDIUM', 'Snowy Sled', 'In Orson Welles’s Citizen Kane (1941), what is the dying word whispered by Charles Foster Kane?', 'Rosebud', [], 'Rosebud turns out to be the childhood wooden sled Kane lost when sent away into wealth.'],
+  ['mov_13', 'MOVIES_CINEMA', 'MEDIUM', 'Wormhole Voyage', 'What is the name of the supermassive spinning black hole visited by the crew in Interstellar (2014)?', 'Gargantua', [], 'Physicist Kip Thorne consulted on Interstellar to visualize Gargantua’s gravitational lensing accurately.'],
+  ['mov_14', 'MOVIES_CINEMA', 'MEDIUM', 'First Rule', 'Who directed the 1999 cult psychological thriller Fight Club starring Brad Pitt and Edward Norton?', 'David Fincher', ['Fincher'], 'Adapted from Chuck Palahniuk’s novel, Fight Club critiques late-90s consumer culture.'],
+  ['mov_15', 'MOVIES_CINEMA', 'MEDIUM', 'Multiverse Laundry', 'Which 2022 A24 sci-fi comedy won seven Oscars including Best Actress for Michelle Yeoh?', 'Everything Everywhere All at Once', ['EEAAO'], 'Directed by Daniel Kwan and Daniel Scheinert, it blended absurd multiverse action with family drama.'],
+  ['mov_16', 'MOVIES_CINEMA', 'MEDIUM', 'Replicant Hunt', 'Which 1982 Ridley Scott neo-noir sci-fi film stars Harrison Ford as Deckard hunting bioengineered replicants?', 'Blade Runner', [], 'Loosely adapted from Philip K. Dick’s Do Androids Dream of Electric Sheep?, it shaped cyberpunk cinema.'],
+  ['mov_17', 'MOVIES_CINEMA', 'MEDIUM', 'Golden Statuette', 'What famous Hollywood prize is officially titled the Academy Award of Merit?', 'Oscar', ['The Oscar', 'Oscars'], 'The gilded bronze statuette stands 13.5 inches tall and was first presented in May 1929.'],
+  ['mov_18', 'MOVIES_CINEMA', 'MEDIUM', 'Quiet Hotel', 'In Stanley Kubrick’s The Shining, what is the name of the isolated Colorado mountain hotel?', 'Overlook Hotel', ['The Overlook', 'Overlook'], 'Jack Torrance takes a winter caretaker job at the haunted Overlook Hotel with his family.'],
+  ['mov_19', 'MOVIES_CINEMA', 'MEDIUM', 'Roman Arena', 'Which actor starred as Roman general Maximus Decimus Meridius in Ridley Scott’s Gladiator (2000)?', 'Russell Crowe', ['Crowe'], 'Crowe won Best Actor for Gladiator, which also captured Best Picture at the 73rd Oscars.'],
+
+  ['mov_20', 'MOVIES_CINEMA', 'HARD', 'Seven Ronin', 'Which legendary Japanese filmmaker directed Seven Samurai, Rashomon, and Ran?', 'Akira Kurosawa', ['Kurosawa'], 'Kurosawa’s framing, editing, and samurai storytelling deeply influenced Western directors like George Lucas.'],
+  ['mov_21', 'MOVIES_CINEMA', 'HARD', 'French Prize', 'What is the highest prize awarded to the best feature film at the Cannes Film Festival?', 'Palme dOr', ['Palme d’Or', 'Golden Palm'], 'Introduced in 1955, the Palme d’Or is considered one of world cinema’s most prestigious honors.'],
+  ['mov_22', 'MOVIES_CINEMA', 'HARD', 'Vertigo Effect', 'Which "Master of Suspense" directed Psycho, Rear Window, and Vertigo?', 'Alfred Hitchcock', ['Hitchcock'], 'Hitchcock pioneered the dolly zoom shot in Vertigo (1958) to visualize acrophobia on screen.'],
+  ['mov_23', 'MOVIES_CINEMA', 'HARD', 'Sentient Computer', 'What is the name of the malfunctioning red-eyed AI aboard Discovery One in 2001: A Space Odyssey?', 'HAL 9000', ['HAL'], 'HAL 9000’s calm voice and refusal to open the pod bay doors made it cinema’s most iconic rogue AI.'],
+  ['mov_24', 'MOVIES_CINEMA', 'HARD', 'One-Take Illusion', 'Which 2019 World War I film by Sam Mendes was shot to appear as two continuous unbroken takes?', '1917', [], 'Cinematographer Roger Deakins won his second Academy Award for crafting 1917’s seamless trench tracking shots.'],
+  ['mov_25', 'MOVIES_CINEMA', 'HARD', 'Silent Train', 'Which French brothers held the first commercial public cinema screening in Paris in December 1895?', 'Lumiere Brothers', ['Auguste and Louis Lumiere', 'Lumiere'], 'The Lumière brothers invented the Cinématographe, combining camera, developer, and projector in one machine.'],
+  ['mov_26', 'MOVIES_CINEMA', 'HARD', 'Swedish Chess', 'In Ingmar Bergman’s The Seventh Seal (1957), a medieval knight plays chess against what personified figure?', 'Death', ['Grim Reaper'], 'Max von Sydow’s knight Antonius Block challenges Death to a chess game to delay his fate.'],
+  ['mov_27', 'MOVIES_CINEMA', 'HARD', 'Italian Cinema', 'Which 1988 Giuseppe Tornatore film is a nostalgic love letter to a Sicilian village movie theater?', 'Cinema Paradiso', ['Nuovo Cinema Paradiso'], 'Scored by Ennio Morricone, Cinema Paradiso won Best Foreign Language Film at the Oscars.'],
+
+  // ==================== MUSIC & ARTS (27) ====================
+  ['mus_01', 'MUSIC_ARTS', 'EASY', 'Enigmatic Smile', 'Which Italian Renaissance polymath painted the Mona Lisa?', 'Leonardo da Vinci', ['Da Vinci', 'Leonardo'], 'Painted in Florence around 1503–1519, the portrait now hangs behind bulletproof glass in the Louvre.'],
+  ['mus_02', 'MUSIC_ARTS', 'EASY', 'Swirling Sky', 'Which Dutch Post-Impressionist painter created The Starry Night in 1889?', 'Vincent van Gogh', ['Van Gogh'], 'Van Gogh painted The Starry Night from the view outside his asylum window in Saint-Rémy-de-Provence.'],
+  ['mus_03', 'MUSIC_ARTS', 'EASY', 'Fab Four', 'In which English port city did The Beatles form in 1960?', 'Liverpool', [], 'John Lennon, Paul McCartney, George Harrison, and Ringo Starr rose from Liverpool’s Cavern Club.'],
+  ['mus_04', 'MUSIC_ARTS', 'EASY', '88 Keys', 'How many keys are on a standard full-sized modern piano?', '88', ['Eighty eight'], 'A standard piano features 52 white keys and 36 black keys spanning just over seven octaves.'],
+  ['mus_05', 'MUSIC_ARTS', 'EASY', 'King of Pop', 'Which 1982 Michael Jackson album remains the best-selling studio album of all time?', 'Thriller', [], 'Produced by Quincy Jones, Thriller spawned seven Top 10 singles including Billie Jean and Beat It.'],
+  ['mus_06', 'MUSIC_ARTS', 'EASY', 'Deaf Composer', 'Which German composer wrote his monumental Ninth Symphony ("Ode to Joy") after losing his hearing?', 'Ludwig van Beethoven', ['Beethoven'], 'Beethoven premiered the Ninth Symphony in Vienna in 1824 and had to be turned around to see the applause.'],
+  ['mus_07', 'MUSIC_ARTS', 'EASY', 'Sistine Ceiling', 'Which Italian sculptor and painter created both the marble David and the Sistine Chapel ceiling?', 'Michelangelo', ['Michelangelo Buonarroti'], 'Michelangelo spent four years painting the sprawling Genesis frescoes on the Vatican ceiling.'],
+  ['mus_08', 'MUSIC_ARTS', 'EASY', 'Bohemian Frontman', 'Who was the iconic lead vocalist of the British rock band Queen?', 'Freddie Mercury', ['Mercury', 'Farrokh Bulsara'], 'Famed for his four-octave vocal range, Mercury wrote Bohemian Rhapsody and We Are the Champions.'],
+  ['mus_09', 'MUSIC_ARTS', 'EASY', 'Four Strings', 'What is the smallest and highest-pitched bowed string instrument in a standard symphony orchestra?', 'Violin', ['Fiddle'], 'Violins lead the orchestral melody section and are tuned G–D–A–E.'],
+
+  ['mus_10', 'MUSIC_ARTS', 'MEDIUM', 'Melting Clocks', 'Which Spanish Surrealist artist painted The Persistence of Memory in 1931?', 'Salvador Dali', ['Dali'], 'Dalí’s soft pocket watches draped over a desolate landscape became Surrealism’s defining image.'],
+  ['mus_11', 'MUSIC_ARTS', 'MEDIUM', 'Cubist Anti-War', 'Which Pablo Picasso mural depicts the 1937 bombing of a Basque town during the Spanish Civil War?', 'Guernica', [], 'Painted strictly in black, white, and gray, Guernica is housed at Madrid’s Museo Reina Sofía.'],
+  ['mus_12', 'MUSIC_ARTS', 'MEDIUM', 'Venetian Seasons', 'Which Baroque Italian composer wrote the four violin concertos known as The Four Seasons?', 'Antonio Vivaldi', ['Vivaldi'], 'Published in 1725, Vivaldi paired each seasonal concerto with a descriptive sonnet.'],
+  ['mus_13', 'MUSIC_ARTS', 'MEDIUM', 'Woodblock Wave', 'Which Japanese ukiyo-e artist created The Great Wave off Kanagawa around 1831?', 'Katsushika Hokusai', ['Hokusai'], 'The print is the first in Hokusai’s celebrated series Thirty-Six Views of Mount Fuji.'],
+  ['mus_14', 'MUSIC_ARTS', 'MEDIUM', 'Norwegian Anxiety', 'Which Norwegian Expressionist artist painted The Scream in 1893?', 'Edvard Munch', ['Munch'], 'Munch created four versions of The Scream across oil, tempera, pastel, and lithograph.'],
+  ['mus_15', 'MUSIC_ARTS', 'MEDIUM', 'Prism Cover', 'Which 1973 Pink Floyd album features a glass prism refracting light into a rainbow on its cover?', 'The Dark Side of the Moon', ['Dark Side of the Moon'], 'Designed by Storm Thorgerson, the album stayed on the Billboard 200 for over 900 weeks.'],
+  ['mus_16', 'MUSIC_ARTS', 'MEDIUM', 'Water Lilies', 'Which French Impressionist painter built a garden in Giverny famous for his Water Lilies series?', 'Claude Monet', ['Monet'], 'Monet’s 1872 painting Impression, Sunrise originally gave the Impressionist movement its name.'],
+  ['mus_17', 'MUSIC_ARTS', 'MEDIUM', 'Film Score Titan', 'Which German composer scored Interstellar, Inception, Gladiator, and Dune?', 'Hans Zimmer', ['Zimmer'], 'Hans Zimmer blends orchestral ensembles with bold electronic sound design across over 150 films.'],
+  ['mus_18', 'MUSIC_ARTS', 'MEDIUM', 'Italian Tempo', 'In sheet music, what Italian tempo marking instructs musicians to play very fast and briskly?', 'Presto', ['Allegro'], 'Presto generally indicates a blistering tempo around 168–200 beats per minute.'],
+  ['mus_19', 'MUSIC_ARTS', 'MEDIUM', 'Delft Earring', 'Which Dutch Golden Age painter created Girl with a Pearl Earring around 1665?', 'Johannes Vermeer', ['Vermeer'], 'Vermeer’s mastery of soft natural light and ultramarine pigment earned him lasting acclaim.'],
+
+  ['mus_20', 'MUSIC_ARTS', 'HARD', 'Golden Kiss', 'Which Austrian Symbolist painter used real gold leaf in his 1908 masterpiece The Kiss?', 'Gustav Klimt', ['Klimt'], 'Klimt led the Vienna Secession movement, fusing Art Nouveau ornament with intimate portraiture.'],
+  ['mus_21', 'MUSIC_ARTS', 'HARD', 'Modal Jazz Milestone', 'Which 1959 Miles Davis record is the best-selling jazz album of all time?', 'Kind of Blue', [], 'Featuring John Coltrane and Bill Evans, Kind of Blue pioneered modal jazz improvisation.'],
+  ['mus_22', 'MUSIC_ARTS', 'HARD', 'Luthier Legend', 'Which 17th–18th century Cremona master crafted the world’s most coveted violins?', 'Antonio Stradivari', ['Stradivari', 'Stradivarius'], 'Surviving Stradivarius violins sell for millions of dollars for their tonal brilliance and craftsmanship.'],
+  ['mus_23', 'MUSIC_ARTS', 'HARD', 'Rite of Riot', 'Which Russian composer’s 1913 ballet The Rite of Spring sparked a near-riot at its Paris premiere?', 'Igor Stravinsky', ['Stravinsky'], 'Its jagged polyrhythms and dissonant chords shocked audiences accustomed to Romantic ballet.'],
+  ['mus_24', 'MUSIC_ARTS', 'HARD', 'Mexican Self-Portraits', 'Which Mexican painter is celebrated for her vibrant self-portraits and home Casa Azul in Coyoacán?', 'Frida Kahlo', ['Kahlo'], 'Kahlo infused Mexican folk art and surreal symbolism with raw autobiographical emotion.'],
+  ['mus_25', 'MUSIC_ARTS', 'HARD', 'Silent 4 Minutes', 'Which avant-garde American composer wrote 4′33″, instructing performers not to play a single note?', 'John Cage', ['Cage'], 'Premiered in 1952, 4′33″ frames ambient concert-hall sounds as the musical composition itself.'],
+  ['mus_26', 'MUSIC_ARTS', 'HARD', 'Baroque Counterpoint', 'Which German Baroque master composed the Brandenburg Concertos and The Well-Tempered Clavier?', 'Johann Sebastian Bach', ['Bach', 'JS Bach'], 'Bach’s fugues and harmonic structures remain foundational pillars of Western music theory.'],
+  ['mus_27', 'MUSIC_ARTS', 'HARD', 'Venetian Light', 'In Renaissance painting, what Italian term describes the smoky, soft blending of edges popularized by da Vinci?', 'Sfumato', [], 'Derived from fumo (smoke), sfumato creates seamless tonal transitions without harsh outlines.'],
+
+  // ==================== MYTHOLOGY & FOLKLORE (27) ====================
+  ['myt_01', 'MYTHOLOGY_FOLKLORE', 'EASY', 'Thunder Sovereign', 'Who is the king of the Olympian gods and wielder of the thunderbolt in Greek mythology?', 'Zeus', ['Jupiter'], 'Zeus ruled from Mount Olympus after overthrowing his Titan father Cronus.'],
+  ['myt_02', 'MYTHOLOGY_FOLKLORE', 'EASY', 'Norse Hammer', 'What is the name of the enchanted war hammer wielded by the Norse god Thor?', 'Mjolnir', ['Mjölnir'], 'Forged by dwarven brothers Sindri and Brokkr, Mjölnir always returns to Thor’s hand when thrown.'],
+  ['myt_03', 'MYTHOLOGY_FOLKLORE', 'EASY', 'See No Evil', 'Which snake-haired Gorgon in Greek myth turned anyone who met her gaze into stone?', 'Medusa', [], 'Perseus defeated Medusa using the polished bronze shield of Athena as a mirror.'],
+  ['myt_04', 'MYTHOLOGY_FOLKLORE', 'EASY', 'Underworld Hound', 'What is the name of the multi-headed dog guarding the gates of the Greek Underworld?', 'Cerberus', ['Kerberos'], 'Cerberus prevented the dead from escaping Hades; capturing him was Heracles’s twelfth labor.'],
+  ['myt_05', 'MYTHOLOGY_FOLKLORE', 'EASY', 'Wax Wings', 'In Greek myth, who flew too close to the sun, melting the wax holding his feathered wings together?', 'Icarus', [], 'Icarus ignored his father Daedalus’s warning while escaping imprisonment on Crete.'],
+  ['myt_06', 'MYTHOLOGY_FOLKLORE', 'EASY', 'Jackal Guide', 'Which jackal-headed Egyptian god oversaw mummification and guided souls to the afterlife?', 'Anubis', [], 'Anubis weighed the deceased’s heart against the feather of Ma’at in the Hall of Two Truths.'],
+  ['myt_07', 'MYTHOLOGY_FOLKLORE', 'EASY', 'Camelot Blade', 'What is the legendary name of King Arthur’s sword in Arthurian folklore?', 'Excalibur', ['Caliburn'], 'In many tales, the Lady of the Lake grants Excalibur to Arthur and reclaims it upon his death.'],
+  ['myt_08', 'MYTHOLOGY_FOLKLORE', 'EASY', 'Golden Touch', 'Which Phrygian king wished that everything he touched would turn into gold?', 'King Midas', ['Midas'], 'Midas soon begged Dionysus to reverse the curse after his food and even his daughter turned to gold.'],
+  ['myt_09', 'MYTHOLOGY_FOLKLORE', 'EASY', 'Ash Rebirth', 'What mythical firebird regenerates cyclically by rising anew from its own ashes?', 'Phoenix', [], 'Symbols of renewal across Greek and Egyptian lore, phoenixes were said to live for centuries.'],
+
+  ['myt_10', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'World Ash Tree', 'What is the immense sacred ash tree connecting the Nine Realms in Norse cosmology?', 'Yggdrasil', [], 'Yggdrasil links Asgard, Midgard, Helheim, and six other realms, with a dragon gnawing at its roots.'],
+  ['myt_11', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Cretan Labyrinth', 'What half-man, half-bull monster dwelled at the center of King Minos’s Labyrinth on Crete?', 'Minotaur', [], 'Athenian hero Theseus slew the Minotaur and escaped using Ariadne’s ball of thread.'],
+  ['myt_12', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Fire Thief', 'Which Greek Titan stole fire from Mount Olympus to give humanity and was punished on a mountainside?', 'Prometheus', [], 'Zeus chained Prometheus to a rock where an eagle devoured his regenerating liver each day.'],
+  ['myt_13', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Norse Twilight', 'What term describes the prophesied final battle and cosmic rebirth of the gods in Norse myth?', 'Ragnarok', ['Ragnarök'], 'During Ragnarök, Odin falls to Fenrir, Thor battles Jörmungandr, and a new green world rises.'],
+  ['myt_14', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Nine-Tailed Spirit', 'In Japanese folklore, what magical fox spirit grows up to nine tails as its wisdom and power increase?', 'Kitsune', [], 'Kitsune are shapeshifters capable of taking human form and acting as either tricksters or guardians.'],
+  ['myt_15', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Philippine Moon Eater', 'In Visayan and Bicolano folklore, what giant sea serpent or dragon causes eclipses by swallowing the moon?', 'Bakunawa', [], 'Villagers traditionally banged pots and drums to startle Bakunawa into releasing the moon.'],
+  ['myt_16', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Trickster God', 'Who is the shapeshifting Norse trickster god and father of Fenrir and Hel?', 'Loki', [], 'Both companion and nemesis to the Aesir, Loki’s schemes repeatedly create and solve Asgard’s crises.'],
+  ['myt_17', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Heel Vulnerability', 'Which greatest Greek warrior of the Trojan War was dipped into the River Styx by his mother Thetis?', 'Achilles', [], 'Held by his ankle during the dipping, Achilles remained invincible except for his heel.'],
+  ['myt_18', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Forbidden Jar', 'In Greek mythology, whose curiosity released all evils into the world while leaving Hope inside?', 'Pandora', ['Pandoras Box'], 'Originally a pithos (storage jar), Pandora’s container was mistranslated as a "box" in the Renaissance.'],
+  ['myt_19', 'MYTHOLOGY_FOLKLORE', 'MEDIUM', 'Pomegranate Queen', 'Who became Queen of the Greek Underworld and goddess of spring after eating pomegranate seeds?', 'Persephone', ['Kore', 'Proserpina'], 'Her annual return to her mother Demeter explains the cycle of spring bloom and winter frost.'],
+
+  ['myt_20', 'MYTHOLOGY_FOLKLORE', 'HARD', 'Eternal Boulder', 'Which crafty king of Corinth was condemned in Tartarus to push a boulder uphill for all eternity?', 'Sisyphus', [], 'Sisyphus cheated death twice, earning an endless labor that inspired Camus’s existentialist essay.'],
+  ['myt_21', 'MYTHOLOGY_FOLKLORE', 'HARD', 'Feathered Serpent', 'What is the Aztec name for the Mesoamerican feathered serpent deity of wind and learning?', 'Quetzalcoatl', ['Kukulkan'], 'Quetzalcoatl was revered as patron of priests, artisans, and the invention of the calendar.'],
+  ['myt_22', 'MYTHOLOGY_FOLKLORE', 'HARD', 'Odin’s Ravens', 'Name either of the two ravens that fly across Midgard each day to bring news to Odin.', 'Huginn', ['Muninn', 'Huginn and Muninn', 'Hugin', 'Munin'], 'Huginn ("Thought") and Muninn ("Memory") perch on Odin’s shoulders as his eyes and ears.'],
+  ['myt_23', 'MYTHOLOGY_FOLKLORE', 'HARD', 'River of Forgetfulness', 'In the Greek Underworld, drinking from which river caused souls to forget their mortal lives?', 'Lethe', ['River Lethe'], 'Lethe was one of five Underworld rivers alongside Styx, Acheron, Cocytus, and Phlegethon.'],
+  ['myt_24', 'MYTHOLOGY_FOLKLORE', 'HARD', 'Hindu Preserver', 'In the Hindu Trimurti alongside Brahma the Creator and Shiva the Destroyer, who is the Preserver?', 'Vishnu', [], 'Vishnu incarnates on Earth in avatars such as Rama and Krishna whenever cosmic balance is threatened.'],
+  ['myt_25', 'MYTHOLOGY_FOLKLORE', 'HARD', 'Celtic Otherworld', 'In Irish mythology, what hero of Ulster famously defended his province single-handedly in the Táin Bó Cúailnge?', 'Cu Chulainn', ['Cuchulainn', 'Cú Chulainn', 'Setanta'], 'Known as the Hound of Culann, Cú Chulainn wielded the barbed spear Gáe Bulg.'],
+  ['myt_26', 'MYTHOLOGY_FOLKLORE', 'HARD', 'Rainbow Bridge', 'What is the name of the burning rainbow bridge linking Midgard and Asgard guarded by Heimdall?', 'Bifrost', ['Bifröst'], 'Heimdall watches over Bifröst with keen sight and blows Gjallarhorn to signal Ragnarök.'],
+  ['myt_27', 'MYTHOLOGY_FOLKLORE', 'HARD', 'Monkey King', 'What is the name of the rebellious Monkey King in the Chinese classic Journey to the West?', 'Sun Wukong', ['Wukong'], 'Born from a magical stone, Sun Wukong wields the size-changing staff Ruyi Jingu Bang.'],
+]);

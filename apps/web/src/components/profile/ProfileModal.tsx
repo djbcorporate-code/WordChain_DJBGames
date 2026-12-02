@@ -202,7 +202,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
                         <span className="text-[10px] font-mono font-black uppercase tracking-wider text-cyan-400 block">
                           WordChain Rank
@@ -237,6 +237,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           tier={profileData.gameRanks?.CHESS?.tier || 'NURSERY'}
                           division={profileData.gameRanks?.CHESS?.division ?? 3}
                           scientistPoints={profileData.gameRanks?.CHESS?.scientistPoints ?? 0}
+                          size="sm"
+                        />
+                      </div>
+
+                      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <span className="text-[10px] font-mono font-black uppercase tracking-wider text-violet-400 block">
+                          TriviaLab Rank
+                        </span>
+                        <RankEmblem
+                          tier={profileData.gameRanks?.TRIVIA?.tier || 'NURSERY'}
+                          division={profileData.gameRanks?.TRIVIA?.division ?? 3}
+                          scientistPoints={profileData.gameRanks?.TRIVIA?.scientistPoints ?? 0}
                           size="sm"
                         />
                       </div>

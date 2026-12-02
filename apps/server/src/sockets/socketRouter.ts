@@ -16,12 +16,15 @@ import {
   PlayerInGame,
   RoomChatMessage,
   ServerToClientEvents,
+  TRIVIA_CATEGORY_MAP,
+  TriviaCategoryId,
 } from '@wordchain/shared';
 import { Server, Socket } from 'socket.io';
 import { ChessGameRoom, ChessGameRoomCallbacks } from '../game/chess/ChessGameRoom.js';
 import { GameRoom, GameRoomCallbacks } from '../game/GameRoom.js';
 import { ImpostorGameRoom, ImpostorGameRoomCallbacks } from '../game/impostor/ImpostorGameRoom.js';
 import { MathGameRoom, MathGameRoomCallbacks } from '../game/math/MathGameRoom.js';
+import { TriviaGameRoom, TriviaGameRoomCallbacks } from '../game/trivia/TriviaGameRoom.js';
 import { AnyGameRoom, RoomManager } from '../game/RoomManager.js';
 import { AuthService } from '../modules/auth/auth.service.js';
 import { MatchmakingService } from '../modules/matchmaking/MatchmakingService.js';
@@ -50,6 +53,16 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           candidate.emit('IMPOSTOR_ROOM_STATE_UPDATE', room.getSummaryForUser(recipientId));
         }
       }
+    } else if (room.gameType === 'TRIVIA') {
+      const roomSockets = io.sockets.adapter.rooms.get(room.roomId);
+      if (!roomSockets) return;
+      for (const socketId of roomSockets) {
+        const candidate = io.sockets.sockets.get(socketId) as AuthenticatedSocket | undefined;
+        const recipientId = candidate?.data?.user?.userId;
+        if (candidate && recipientId) {
+          candidate.emit('TRIVIA_ROOM_STATE_UPDATE', room.getSummaryForUser(recipientId));
+        }
+      }
     } else {
       io.to(room.roomId).emit('ROOM_STATE_UPDATE', room.getSummary());
     }
@@ -62,6 +75,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       socket.emit('CHESS_ROOM_STATE_UPDATE', room.getSummary());
     } else if (room.gameType === 'IMPOSTOR') {
       socket.emit('IMPOSTOR_ROOM_STATE_UPDATE', room.getSummaryForUser(socket.data.user.userId));
+    } else if (room.gameType === 'TRIVIA') {
+      socket.emit('TRIVIA_ROOM_STATE_UPDATE', room.getSummaryForUser(socket.data.user.userId));
     } else {
       socket.emit('ROOM_STATE_UPDATE', room.getSummary());
     }
@@ -72,6 +87,7 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
     socket.emit('MATH_ROOM_STATE_UPDATE', null);
     socket.emit('CHESS_ROOM_STATE_UPDATE', null);
     socket.emit('IMPOSTOR_ROOM_STATE_UPDATE', null);
+    socket.emit('TRIVIA_ROOM_STATE_UPDATE', null);
   }
 
   function findSocketInRoom(roomId: string, targetUserId: string): AuthenticatedSocket | undefined {
@@ -286,6 +302,61 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
     room.setCallbacks(callbacks);
   }
 
+  function bindTriviaRoomCallbacks(room: TriviaGameRoom): void {
+    const callbacks: TriviaGameRoomCallbacks = {
+      onStateChange: () => {
+        emitRoomStateToRoom(room);
+      },
+      onCountdownTick: (payload) => {
+        io.to(room.roomId).emit('ROOM_COUNTDOWN_TICK', payload);
+      },
+      onPlayerWagered: (payload) => {
+        io.to(room.roomId).emit('TRIVIA_PLAYER_WAGERED', payload);
+      },
+      onPlayerAnswered: (payload) => {
+        io.to(room.roomId).emit('TRIVIA_PLAYER_ANSWERED', payload);
+      },
+      onRoundEnded: (payload) => {
+        io.to(room.roomId).emit('TRIVIA_ROUND_ENDED', payload);
+      },
+      onMatchEnded: async (payload) => {
+        try {
+          const deltas = await RankingService.settleMatchSummary(room.roomId, {
+            roomCode: room.roomCode,
+            gameType: 'TRIVIA',
+            mode: room.mode,
+            roundNumber: room.roundNumber,
+            createdAt: room.createdAt,
+            isDraw: payload.isDraw,
+            participants: payload.standings.map((p, idx) => ({
+              userId: p.userId,
+              tier: p.tier,
+              division: p.division,
+              placement: p.placement || idx + 1,
+              activityCount: p.score,
+              eliminatedReason: p.placement === 1 ? 'WINNER' : 'COMPLETED',
+            })),
+          });
+          io.to(room.roomId).emit('TRIVIA_MATCH_ENDED', {
+            winnerId: payload.winnerId,
+            isDraw: payload.isDraw,
+            standings: payload.standings,
+            deltas,
+          });
+        } catch (err: any) {
+          console.error(`[Socket] Error settling TriviaLab match ${room.roomId}:`, err);
+          io.to(room.roomId).emit('TRIVIA_MATCH_ENDED', {
+            winnerId: payload.winnerId,
+            isDraw: payload.isDraw,
+            standings: payload.standings,
+            deltas: {},
+          });
+        }
+      },
+    };
+    room.setCallbacks(callbacks);
+  }
+
   function bindRoomCallbacks(room: AnyGameRoom): void {
     if (room.gameType === 'MATHRACE') {
       bindMathRoomCallbacks(room);
@@ -293,6 +364,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       bindChessRoomCallbacks(room);
     } else if (room.gameType === 'IMPOSTOR') {
       bindImpostorRoomCallbacks(room);
+    } else if (room.gameType === 'TRIVIA') {
+      bindTriviaRoomCallbacks(room);
     } else {
       bindWordRoomCallbacks(room);
     }
@@ -313,7 +386,10 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       if (room.status === 'IN_PROGRESS') {
         const player = room.players.get(user.userId);
         const canReconnect =
-          room.gameType === 'MATHRACE' || room.gameType === 'CHESS' || room.gameType === 'IMPOSTOR'
+          room.gameType === 'MATHRACE' ||
+          room.gameType === 'CHESS' ||
+          room.gameType === 'IMPOSTOR' ||
+          room.gameType === 'TRIVIA'
             ? Boolean(player && player.isDisconnected)
             : Boolean(player && (player as PlayerInGame).isAlive && player.isDisconnected);
 
@@ -353,6 +429,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
             ? 'CHESS'
             : payload?.gameType === 'IMPOSTOR'
             ? 'IMPOSTOR'
+            : payload?.gameType === 'TRIVIA'
+            ? 'TRIVIA'
             : 'WORDCHAIN';
         const mode = payload?.mode || 'CASUAL';
         const language = payload?.language || 'ENGLISH';
@@ -364,6 +442,11 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
         const chessVariant: ChessVariant =
           requestedVariant && ['2P', '3P', '4P'].includes(requestedVariant) ? requestedVariant : '2P';
         const clockSec = payload?.clockSec || CHESS_DEFAULT_CLOCK_SEC;
+        const rawTriviaCat = payload?.triviaCategory;
+        const triviaCategory: TriviaCategoryId =
+          rawTriviaCat === 'MIXED' || (rawTriviaCat && rawTriviaCat in TRIVIA_CATEGORY_MAP)
+            ? rawTriviaCat
+            : 'MIXED';
 
         const fullUser = await AuthService.getFullUserProfile(user.userId).catch(() => ({
           id: user.userId,
@@ -402,7 +485,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           operationMode,
           difficulty,
           chessVariant,
-          clockSec
+          clockSec,
+          triviaCategory
         );
       } catch (err: any) {
         socket.emit('SOCKET_ERROR', { code: 'QUEUE_FAILED', message: err.message });
@@ -439,6 +523,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
             ? 'CHESS'
             : payload?.gameType === 'IMPOSTOR'
             ? 'IMPOSTOR'
+            : payload?.gameType === 'TRIVIA'
+            ? 'TRIVIA'
             : 'WORDCHAIN';
 
         const fullUser = await AuthService.getFullUserProfile(user.userId).catch(() => ({
@@ -453,6 +539,32 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           gameType === 'IMPOSTOR'
             ? fullUser.currentRank
             : fullUser.gameRanks?.[gameType] || fullUser.currentRank;
+
+        if (gameType === 'TRIVIA') {
+          const triviaRoom = roomManager.createTriviaRoom({
+            mode: 'PRIVATE',
+            hostUserId: user.userId,
+            settings: payload?.triviaSettings,
+          });
+
+          bindRoomCallbacks(triviaRoom);
+          triviaRoom.addPlayer({
+            userId: user.userId,
+            username: user.username,
+            avatarId: fullUser.profile.avatarId,
+            tier: gameRank.tier,
+            division: gameRank.division,
+            isReady: true,
+          });
+
+          socket.join(triviaRoom.roomId);
+          socket.data.roomId = triviaRoom.roomId;
+          emitRoomStateToRoom(triviaRoom);
+          console.log(
+            `[Socket] TriviaLab private room created: ${triviaRoom.roomCode} (${triviaRoom.roomId}) by ${user.username}`
+          );
+          return;
+        }
 
         if (gameType === 'IMPOSTOR') {
           const impostorRoom = roomManager.createImpostorRoom({
@@ -615,7 +727,7 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
             avatarId: fullUser.profile.avatarId,
             isReady: false,
           });
-        } else if (room.gameType === 'MATHRACE' || room.gameType === 'CHESS') {
+        } else if (room.gameType === 'MATHRACE' || room.gameType === 'CHESS' || room.gameType === 'TRIVIA') {
           added = room.addPlayer({
             userId: user.userId,
             username: user.username,
@@ -728,7 +840,7 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       const guestIndex = room.players.size;
       const guestUsername = `${guestNames[guestIndex % guestNames.length]}_${Math.floor(100 + Math.random() * 900)}`;
 
-      if (room.gameType === 'MATHRACE' || room.gameType === 'CHESS') {
+      if (room.gameType === 'MATHRACE' || room.gameType === 'CHESS' || room.gameType === 'TRIVIA') {
         room.addPlayer({
           userId: `guest-bot-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
           username: guestUsername,
@@ -1035,6 +1147,73 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       }
     });
 
+    // TRIVIALAB: LIVE HOST SETTINGS UPDATE
+    socket.on('TRIVIA_UPDATE_SETTINGS', (patch) => {
+      const roomId = socket.data.roomId;
+      if (!roomId || !patch || typeof patch !== 'object') return;
+
+      const room = roomManager.getTriviaRoom(roomId);
+      if (!room) return;
+
+      const updated = room.updateSettings(user.userId, patch);
+      if (!updated) {
+        socket.emit('SOCKET_ERROR', {
+          code: 'SETTINGS_REJECTED',
+          message: 'Only the host can update TriviaLab settings while in the lobby.',
+        });
+      }
+    });
+
+    // TRIVIALAB: SUBMIT 1–10 WAGER
+    socket.on('TRIVIA_SUBMIT_WAGER', ({ wager }) => {
+      if (typeof wager !== 'number') return;
+      const roomId = socket.data.roomId;
+      if (!roomId) return;
+
+      const room = roomManager.getTriviaRoom(roomId);
+      if (!room) return;
+
+      const result = room.submitWager(user.userId, wager);
+      if (!result.accepted) {
+        socket.emit('SOCKET_ERROR', {
+          code: result.reason || 'WAGER_REJECTED',
+          message:
+            result.reason === 'WAGER_ALREADY_USED'
+              ? 'You already spent that point chip in an earlier round.'
+              : 'Could not lock your wager right now.',
+        });
+      }
+    });
+
+    // TRIVIALAB: SUBMIT FREE-TEXT ANSWER
+    socket.on('TRIVIA_SUBMIT_ANSWER', ({ answer }) => {
+      if (typeof answer !== 'string') return;
+      const roomId = socket.data.roomId;
+      if (!roomId) return;
+
+      const room = roomManager.getTriviaRoom(roomId);
+      if (!room) return;
+
+      const result = room.submitAnswer(user.userId, answer);
+      if (!result.accepted && result.reason === 'EMPTY_ANSWER') {
+        socket.emit('SOCKET_ERROR', {
+          code: 'EMPTY_ANSWER',
+          message: 'Type an answer or choose Pass Round.',
+        });
+      }
+    });
+
+    // TRIVIALAB: PASS / SKIP ROUND
+    socket.on('TRIVIA_SKIP_ANSWER', () => {
+      const roomId = socket.data.roomId;
+      if (!roomId) return;
+
+      const room = roomManager.getTriviaRoom(roomId);
+      if (!room) return;
+
+      room.skipAnswer(user.userId);
+    });
+
     // PRIVATE ROOM REMATCH (Reset room to lobby without changing room code)
     socket.on('ROOM_RESET_REMATCH', () => {
       const roomId = socket.data.roomId;
@@ -1087,7 +1266,10 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
 
       const player = room.players.get(user.userId);
       const isValidPlayer =
-        room.gameType === 'MATHRACE' || room.gameType === 'CHESS' || room.gameType === 'IMPOSTOR'
+        room.gameType === 'MATHRACE' ||
+        room.gameType === 'CHESS' ||
+        room.gameType === 'IMPOSTOR' ||
+        room.gameType === 'TRIVIA'
           ? Boolean(player)
           : Boolean(player && (player as PlayerInGame).isAlive);
 
@@ -1273,12 +1455,21 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           emitRoomStateToRoom(room);
         }
       } else if (room.status === 'IN_PROGRESS') {
-        if (room.gameType === 'MATHRACE' || room.gameType === 'CHESS' || room.gameType === 'IMPOSTOR') {
+        if (
+          room.gameType === 'MATHRACE' ||
+          room.gameType === 'CHESS' ||
+          room.gameType === 'IMPOSTOR' ||
+          room.gameType === 'TRIVIA'
+        ) {
           const player = room.players.get(user.userId);
           if (player) {
-            player.isDisconnected = true;
-            player.disconnectedAt = Date.now();
-            emitRoomStateToRoom(room);
+            if (room.gameType === 'TRIVIA') {
+              room.markPlayerDisconnected(user.userId);
+            } else {
+              player.isDisconnected = true;
+              player.disconnectedAt = Date.now();
+              emitRoomStateToRoom(room);
+            }
 
             const timer = setTimeout(() => {
               disconnectTimers.delete(user.userId);
@@ -1287,6 +1478,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
                   ? roomManager.getChessRoom(roomId)
                   : room.gameType === 'IMPOSTOR'
                   ? roomManager.getImpostorRoom(roomId)
+                  : room.gameType === 'TRIVIA'
+                  ? roomManager.getTriviaRoom(roomId)
                   : roomManager.getMathRoom(roomId);
               if (targetRoom && targetRoom.status === 'IN_PROGRESS') {
                 let connectedHumansCount = 0;

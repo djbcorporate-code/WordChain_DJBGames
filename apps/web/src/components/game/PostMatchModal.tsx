@@ -5,6 +5,7 @@ import {
   PlayerInGame,
   RANK_TIER_CONFIGS,
   RankProgressionDelta,
+  TriviaPlayerInGame,
 } from '@wordchain/shared';
 import {
   ArrowRight,
@@ -32,7 +33,13 @@ export type PostMatchStandingPlayer = {
 
 interface PostMatchModalProps {
   winnerId: string;
-  standings: (PlayerInGame | MathPlayerInGame | ChessPlayerInGame | PostMatchStandingPlayer)[];
+  standings: (
+    | PlayerInGame
+    | MathPlayerInGame
+    | ChessPlayerInGame
+    | TriviaPlayerInGame
+    | PostMatchStandingPlayer
+  )[];
   deltas?: Record<string, RankProgressionDelta>;
   mode?: string;
   isDraw?: boolean;
