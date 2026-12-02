@@ -14,6 +14,7 @@ import {
   History,
   Lock,
   Palette,
+  Pencil,
   Scroll,
   Shield,
   Trophy,
@@ -37,22 +38,45 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   username,
   onClose,
 }) => {
-  const { user: currentUser, refreshUser } = useAuth();
-  const targetUsername = username || currentUser?.username || '';
-  const isSelf = currentUser && currentUser.username.toLowerCase() === targetUsername.toLowerCase();
-
+  const { user: currentUser, refreshUser, updateUsername } = useAuth();
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'LOCKER' | 'HISTORY'>('OVERVIEW');
   const [profileData, setProfileData] = useState<any | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [equippingAvatarId, setEquippingAvatarId] = useState<string | null>(null);
-  const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const [isEditingUsername, setIsEditingUsername] = useState<boolean>(false);
+  const [usernameDraft, setUsernameDraft] = useState<string>('');
+  const [savingUsername, setSavingUsername] = useState<boolean>(false);
+
+  const isSelf = Boolean(
+    currentUser &&
+      (!username ||
+        currentUser.username.toLowerCase() === username.toLowerCase() ||
+        (profileData && profileData.userId === currentUser.id))
+  );
+  const targetUsername = isSelf ? currentUser?.username || '' : username || '';
+
+  useEffect(() => {
+    if (!isOpen) {
+      setFeedback(null);
+      setIsEditingUsername(false);
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || !targetUsername) return;
 
+    // If the logged-in user just renamed themselves while viewing their own profile,
+    // keep the already-loaded profile data & success toast visible without flashing a spinner.
+    if (isSelf && profileData && profileData.userId === currentUser?.id && profileData.username === targetUsername) {
+      return;
+    }
+
     let isMounted = true;
     setLoading(true);
-    setFeedbackMsg(null);
+    setFeedback(null);
+    setIsEditingUsername(false);
 
     api.profile
       .get(targetUsername)
@@ -72,17 +96,52 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     };
   }, [isOpen, targetUsername]);
 
+  const handleStartEditUsername = () => {
+    setUsernameDraft(targetUsername);
+    setFeedback(null);
+    setIsEditingUsername(true);
+  };
+
+  const handleCancelEditUsername = () => {
+    setIsEditingUsername(false);
+    setUsernameDraft(targetUsername);
+    setFeedback(null);
+  };
+
+  const handleSaveUsername = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = usernameDraft.trim();
+    if (!cleaned) return;
+    if (cleaned === targetUsername) {
+      setIsEditingUsername(false);
+      return;
+    }
+
+    try {
+      setSavingUsername(true);
+      setFeedback(null);
+      const updatedUser = await updateUsername(cleaned);
+      setProfileData((prev: any) => (prev ? { ...prev, username: updatedUser.username } : prev));
+      setIsEditingUsername(false);
+      setFeedback({ type: 'success', text: `Username updated to ${updatedUser.username}!` });
+    } catch (err: any) {
+      setFeedback({ type: 'error', text: err.message || 'Failed to update username.' });
+    } finally {
+      setSavingUsername(false);
+    }
+  };
+
   const handleEquipAvatar = async (avatarId: string) => {
     try {
       setEquippingAvatarId(avatarId);
       await api.profile.updateAvatar(avatarId);
       await refreshUser();
-      setFeedbackMsg('Cosmetic avatar equipped successfully!');
+      setFeedback({ type: 'success', text: 'Cosmetic avatar equipped successfully!' });
       if (profileData) {
         setProfileData({ ...profileData, avatarId });
       }
     } catch (err: any) {
-      setFeedbackMsg(err.message);
+      setFeedback({ type: 'error', text: err.message || 'Failed to equip avatar.' });
     } finally {
       setEquippingAvatarId(null);
     }
@@ -99,27 +158,87 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       <div className="relative w-full max-w-2xl max-h-[90vh] obsidian-panel rounded-3xl p-5 sm:p-8 shadow-obsidian flex flex-col space-y-5 overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-300 to-violet-500 flex items-center justify-center text-slate-950 shadow-glowGold font-mono font-black text-lg">
-              {targetUsername.slice(0, 2).toUpperCase()}
+        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-tr from-amber-300 to-violet-500 flex items-center justify-center text-slate-950 shadow-glowGold font-mono font-black text-lg">
+              {(isEditingUsername ? usernameDraft.trim() || targetUsername : targetUsername)
+                .slice(0, 2)
+                .toUpperCase()}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-display font-bold text-white">{targetUsername}</h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
-                  LVL {profileData?.accountLevel || 1}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 font-mono">
-                Lifetime XP: {profileData?.lifetimeXp?.toLocaleString() || 0} XP
-              </p>
+            <div className="min-w-0 flex-1">
+              {isSelf && isEditingUsername ? (
+                <form onSubmit={handleSaveUsername} className="space-y-1">
+                  <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+                    <input
+                      type="text"
+                      value={usernameDraft}
+                      onChange={(e) => setUsernameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') handleCancelEditUsername();
+                      }}
+                      maxLength={20}
+                      autoFocus
+                      disabled={savingUsername}
+                      placeholder="New username"
+                      aria-label="New username"
+                      className="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400/50 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-300"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingUsername || usernameDraft.trim().length < 3}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 text-xs font-black transition-all cursor-pointer shrink-0"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{savingUsername ? 'Saving…' : 'Save'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCancelEditUsername}
+                      disabled={savingUsername}
+                      className="inline-flex items-center justify-center p-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-all cursor-pointer shrink-0"
+                      title="Cancel"
+                      aria-label="Cancel username edit"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <p className="text-[10px] font-mono text-slate-400">
+                    3–20 chars · letters, numbers &amp; underscores only
+                  </p>
+                </form>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-xl sm:text-2xl font-display font-bold text-white truncate">
+                      {targetUsername}
+                    </h2>
+                    {isSelf && (
+                      <button
+                        type="button"
+                        onClick={handleStartEditUsername}
+                        title="Edit username"
+                        aria-label="Edit username"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.06] hover:bg-amber-400/15 border border-white/[0.08] hover:border-amber-400/40 text-[11px] font-bold text-slate-300 hover:text-amber-300 transition-all cursor-pointer"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        <span className="hidden sm:inline">Edit</span>
+                      </button>
+                    )}
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                      LVL {profileData?.accountLevel || 1}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 font-mono">
+                    Lifetime XP: {profileData?.lifetimeXp?.toLocaleString() || 0} XP
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -166,9 +285,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </button>
         </div>
 
-        {feedbackMsg && (
-          <div className="p-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-center animate-fadeIn">
-            {feedbackMsg}
+        {feedback && (
+          <div
+            className={`p-2.5 rounded-xl text-xs font-semibold border text-center animate-fadeIn ${
+              feedback.type === 'error'
+                ? 'bg-rose-500/15 border-rose-500/35 text-rose-300'
+                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+            }`}
+          >
+            {feedback.text}
           </div>
         )}
 

@@ -3,7 +3,7 @@ import {
   COSMETIC_AVATARS,
   RANK_TIER_CONFIGS,
 } from '@wordchain/shared';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { getDb } from '../../db/index.js';
 import {
   matches,
@@ -13,6 +13,9 @@ import {
   seasons,
   users,
 } from '../../db/schema.js';
+import { getIoServer } from '../../sockets/socketRegistry.js';
+import { generateJwt } from '../../utils/security.js';
+import { AuthService } from '../auth/auth.service.js';
 
 export class ProfileService {
   /**
@@ -219,5 +222,81 @@ export class ProfileService {
       .where(eq(playerProfiles.userId, userId));
 
     return { success: true, avatarId };
+  }
+
+  /**
+   * Updates the authenticated user's username (case-insensitively unique),
+   * refreshes live Socket.IO session metadata, and returns a newly signed JWT.
+   */
+  public static async updateUsername(userId: string, rawUsername: string) {
+    const db = await getDb();
+    const cleanUsername = rawUsername.trim();
+
+    const currentRows = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (currentRows.length === 0) {
+      throw new Error('Account not found.');
+    }
+
+    const currentUser = currentRows[0];
+
+    // Check case-insensitive collision with any other account
+    const conflicts = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        and(
+          ne(users.id, userId),
+          sql`lower(${users.username}) = lower(${cleanUsername})`
+        )
+      )
+      .limit(1);
+
+    if (conflicts.length > 0) {
+      throw new Error('Username is already taken. Please choose another.');
+    }
+
+    const [updated] = await db
+      .update(users)
+      .set({
+        username: cleanUsername,
+        displayName: cleanUsername,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+
+    // Sync any currently connected sockets for this user without forcing a disconnect
+    const io = getIoServer();
+    if (io) {
+      for (const [, socket] of io.sockets.sockets) {
+        if (socket.data?.user?.userId === userId) {
+          socket.data.user.username = updated.username;
+          socket.data.user.displayName = updated.displayName || updated.username;
+        }
+      }
+    }
+
+    const token = generateJwt({
+      userId: updated.id,
+      username: updated.username,
+      displayName: updated.displayName || updated.username,
+      role: updated.role,
+      emailVerified: updated.emailVerified,
+    });
+
+    const authenticatedUser = await AuthService.getFullUserProfile(updated.id);
+
+    return {
+      success: true,
+      username: updated.username,
+      user: authenticatedUser,
+      token,
+      changed: currentUser.username !== updated.username,
+    };
   }
 }

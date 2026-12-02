@@ -201,4 +201,68 @@ describe('Auth Module Integration Tests', () => {
       })
       .expect(200);
   });
+
+  it('PATCH /api/v1/profile/username should reject unauthenticated, invalid, and duplicate usernames, then update cleanly', async () => {
+    // 1. Unauthenticated -> 401
+    await request(app)
+      .patch('/api/v1/profile/username')
+      .send({ username: 'ValidNewName' })
+      .expect(401);
+
+    // 2. Invalid format (spaces / too short) -> 400
+    const invalidRes = await request(app)
+      .patch('/api/v1/profile/username')
+      .set('Cookie', authTokenCookie)
+      .send({ username: 'ab' })
+      .expect(400);
+    expect(invalidRes.body.success).toBe(false);
+
+    // Register a second user to verify case-insensitive collision check
+    await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        displayName: 'Taken Rival',
+        username: 'TakenRival',
+        password: 'ValidPassword123!',
+        email: 'rival@wordchain.gg',
+      })
+      .expect(201);
+
+    // 3. Duplicate username (case-insensitive) -> 409
+    const conflictRes = await request(app)
+      .patch('/api/v1/profile/username')
+      .set('Cookie', authTokenCookie)
+      .send({ username: 'takenrival' })
+      .expect(409);
+    expect(conflictRes.body.success).toBe(false);
+    expect(conflictRes.body.message).toContain('already taken');
+
+    // 4. Valid rename -> 200, updated user, fresh token & cookie
+    const renameRes = await request(app)
+      .patch('/api/v1/profile/username')
+      .set('Cookie', authTokenCookie)
+      .send({ username: 'GrandScholar_99' })
+      .expect(200);
+
+    expect(renameRes.body.success).toBe(true);
+    expect(renameRes.body.username).toBe('GrandScholar_99');
+    expect(renameRes.body.user.username).toBe('GrandScholar_99');
+    expect(renameRes.body.token).toBeDefined();
+
+    const refreshedCookies = renameRes.headers['set-cookie'];
+    expect(refreshedCookies).toBeDefined();
+    authTokenCookie = refreshedCookies[0];
+
+    // 5. /auth/me & /profile/:username reflect the new username
+    const meRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Cookie', authTokenCookie)
+      .expect(200);
+    expect(meRes.body.user.username).toBe('GrandScholar_99');
+
+    const profileRes = await request(app)
+      .get('/api/v1/profile/GrandScholar_99')
+      .expect(200);
+    expect(profileRes.body.profile.username).toBe('GrandScholar_99');
+  });
 });

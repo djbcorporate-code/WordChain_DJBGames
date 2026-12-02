@@ -11,6 +11,7 @@ interface AuthContextType {
   register: (input: RegisterInput) => Promise<{ verificationToken?: string }>;
   logout: () => Promise<void>;
   verifyEmail: (input: VerifyEmailInput) => Promise<void>;
+  updateUsername: (username: string) => Promise<AuthenticatedUser>;
   refreshUser: () => Promise<void>;
 }
 
@@ -65,6 +66,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await refreshUser();
   };
 
+  const updateUsername = async (username: string) => {
+    const res = await api.profile.updateUsername(username);
+    setUser(res.user);
+    return res.user;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -75,6 +82,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         register,
         logout,
         verifyEmail,
+        updateUsername,
         refreshUser,
       }}
     >

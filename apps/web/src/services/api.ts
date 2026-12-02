@@ -162,6 +162,24 @@ export const api = {
         body: JSON.stringify({ avatarId }),
       });
     },
+
+    async updateUsername(
+      username: string
+    ): Promise<{ success: boolean; username: string; user: AuthenticatedUser; token?: string }> {
+      const res = await request<{
+        success: boolean;
+        username: string;
+        user: AuthenticatedUser;
+        token?: string;
+      }>('/profile/username', {
+        method: 'PATCH',
+        body: JSON.stringify({ username }),
+      });
+      if (res.token) {
+        setStoredToken(res.token);
+      }
+      return res;
+    },
   },
 
   leaderboards: {
