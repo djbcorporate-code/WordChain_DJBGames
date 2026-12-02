@@ -14,7 +14,9 @@ export type TriviaConcreteCategoryId =
   | 'BRANDS'
   | 'PH_HISTORY'
   | 'PH_SHOWBIZ_OPM'
-  | 'PH_FOOD_LIFESTYLE';
+  | 'PH_FOOD_LIFESTYLE'
+  | 'SCIENCE_TECH_AI'
+  | 'GAMING_ESPORTS_ANIME';
 
 export type TriviaCategoryId = 'MIXED' | TriviaConcreteCategoryId;
 

@@ -15,9 +15,9 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
   });
 
   describe('Curated Question Bank Integrity', () => {
-    it('contains 300 unique questions distributed evenly (10E/10M/10H) across all 10 categories', () => {
-      expect(TRIVIA_QUESTION_BANK).toHaveLength(300);
-      expect(TRIVIA_CATEGORIES).toHaveLength(10);
+    it('contains 360 unique questions distributed evenly (10E/10M/10H) across all 12 categories', () => {
+      expect(TRIVIA_QUESTION_BANK).toHaveLength(360);
+      expect(TRIVIA_CATEGORIES).toHaveLength(12);
 
       const seenIds = new Set<string>();
       const countsByCategory = new Map<string, number>();
@@ -68,6 +68,14 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
       const pbbDeck = drawTriviaDeck({ category: 'PBB_2018_2026', difficulty: 'ALL', count: 10 });
       expect(pbbDeck).toHaveLength(10);
       expect(pbbDeck.every((q) => q.category === 'PBB_2018_2026')).toBe(true);
+
+      const techDeck = drawTriviaDeck({ category: 'SCIENCE_TECH_AI', difficulty: 'ALL', count: 10 });
+      expect(techDeck).toHaveLength(10);
+      expect(techDeck.every((q) => q.category === 'SCIENCE_TECH_AI')).toBe(true);
+
+      const gameDeck = drawTriviaDeck({ category: 'GAMING_ESPORTS_ANIME', difficulty: 'ALL', count: 10 });
+      expect(gameDeck).toHaveLength(10);
+      expect(gameDeck.every((q) => q.category === 'GAMING_ESPORTS_ANIME')).toBe(true);
     });
   });
 
@@ -109,6 +117,24 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
         acceptedAnswers: ['JFC'],
       };
       expect(evaluateTriviaAnswer('Jolibee', brandQ)).toMatchObject({ isCorrect: true, matchType: 'FUZZY' });
+
+      const animeQ = {
+        canonicalAnswer: 'Yu Yu Hakusho',
+        acceptedAnswers: ['Yuyu Hakusho', 'Ghost Fighter'],
+      };
+      expect(evaluateTriviaAnswer('Ghost Fighter', animeQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const mlbbQ = {
+        canonicalAnswer: 'Aurora Gaming PH',
+        acceptedAnswers: ['Aurora PH', 'Aurora Gaming', 'Aurora'],
+      };
+      expect(evaluateTriviaAnswer('Aurora PH', mlbbQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const satQ = {
+        canonicalAnswer: 'Diwata-1',
+        acceptedAnswers: ['Diwata 1', 'PHL-Microsat-1', 'Diwata'],
+      };
+      expect(evaluateTriviaAnswer('Diwata 1', satQ).isCorrect).toBe(true);
 
       const multiWord = {
         canonicalAnswer: 'The Upside Down',

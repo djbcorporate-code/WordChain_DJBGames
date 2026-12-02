@@ -9,6 +9,7 @@ import { BASKETBALL_BANK } from './banks/basketballBank.js';
 import { PH_CORE_BANK } from './banks/phCoreBank.js';
 import { PH_GEO_LAW_BANK } from './banks/phGeoLawBank.js';
 import { PH_MEDIA_BRANDS_BANK } from './banks/phMediaBrandsBank.js';
+import { TECH_GAMING_BANK } from './banks/techGamingBank.js';
 
 export const TRIVIA_CATEGORIES: TriviaCategoryMeta[] = [
   {
@@ -81,6 +82,20 @@ export const TRIVIA_CATEGORIES: TriviaCategoryMeta[] = [
     description: 'Regional dishes, street food favorites, merienda classics, and dining customs.',
     accent: 'teal',
   },
+  {
+    id: 'SCIENCE_TECH_AI',
+    label: 'Science, Tech & AI',
+    shortCode: 'TECH',
+    description: 'General science, space, AI/LLMs, gadgets, internet, and Philippine STEM milestones.',
+    accent: 'cyan',
+  },
+  {
+    id: 'GAMING_ESPORTS_ANIME',
+    label: 'Gaming, Esports & Anime',
+    shortCode: 'GAME',
+    description: 'MLBB M-Series & MPL PH, Dota 2, Valorant, iconic games, and classic-to-modern anime.',
+    accent: 'fuchsia',
+  },
 ];
 
 export const TRIVIA_CATEGORY_MAP: Record<TriviaConcreteCategoryId, TriviaCategoryMeta> =
@@ -94,10 +109,11 @@ export const TRIVIA_QUESTION_BANK: TriviaQuestion[] = [
   ...PH_GEO_LAW_BANK,
   ...BASKETBALL_BANK,
   ...PH_MEDIA_BRANDS_BANK,
+  ...TECH_GAMING_BANK,
 ];
 
 export function getTriviaCategoryLabel(category: TriviaCategoryId): string {
-  if (category === 'MIXED') return 'Pinoy Executive Mix (All 10)';
+  if (category === 'MIXED') return `Pinoy Executive Mix (All ${TRIVIA_CATEGORIES.length})`;
   return TRIVIA_CATEGORY_MAP[category]?.label || category;
 }
 
