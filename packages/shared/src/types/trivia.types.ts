@@ -26,7 +26,8 @@ export type TriviaConcreteCategoryId =
   | 'HEALTH_MEDICINE'
   | 'WORLD_MUSIC'
   | 'RELIGION_CULTURE'
-  | 'BUSINESS_FINANCE';
+  | 'BUSINESS_FINANCE'
+  | 'MCU';
 
 export type TriviaCategoryId = 'MIXED' | TriviaConcreteCategoryId;
 

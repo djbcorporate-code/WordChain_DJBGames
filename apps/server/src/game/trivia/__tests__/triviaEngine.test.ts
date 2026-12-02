@@ -15,9 +15,9 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
   });
 
   describe('Curated Question Bank Integrity', () => {
-    it('contains 990 unique questions distributed evenly (15E/15M/15H) across all 22 categories', () => {
-      expect(TRIVIA_QUESTION_BANK).toHaveLength(990);
-      expect(TRIVIA_CATEGORIES).toHaveLength(22);
+    it('contains 1035 unique questions distributed evenly (15E/15M/15H) across all 23 categories', () => {
+      expect(TRIVIA_QUESTION_BANK).toHaveLength(1035);
+      expect(TRIVIA_CATEGORIES).toHaveLength(23);
 
       const seenIds = new Set<string>();
       const countsByCategory = new Map<string, number>();
@@ -88,6 +88,7 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
         'WORLD_MUSIC',
         'RELIGION_CULTURE',
         'BUSINESS_FINANCE',
+        'MCU',
       ] as const;
       for (const cat of newCats) {
         const d = drawTriviaDeck({ category: cat, difficulty: 'ALL', count: 10 });
@@ -180,6 +181,11 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
 
       const compoundQ = { canonicalAnswer: 'Compound Interest', acceptedAnswers: ['Compounding'] };
       expect(evaluateTriviaAnswer('Compounding', compoundQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const mcuQ = { canonicalAnswer: 'TVA', acceptedAnswers: ['Time Variance Authority'] };
+      expect(evaluateTriviaAnswer('Time Variance Authority', mcuQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+      const mcuHeroQ = { canonicalAnswer: 'T’Challa', acceptedAnswers: ['TChalla', 'T Challa', 'Black Panther'] };
+      expect(evaluateTriviaAnswer('Black Panther', mcuHeroQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
 
       const multiWord = {
         canonicalAnswer: 'The Upside Down',

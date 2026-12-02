@@ -11,6 +11,7 @@ import { ENTERTAINMENT_SPORTS_BANK } from './banks/entertainmentSportsBank.js';
 import { EXPANSION_CORE_BANK } from './banks/expansionCoreBank.js';
 import { EXPANSION_SPORTS_MEDIA_BANK } from './banks/expansionSportsMediaBank.js';
 import { EXPANSION_TECH_WORLD_BANK } from './banks/expansionTechWorldBank.js';
+import { MCU_BANK } from './banks/mcuBank.js';
 import { MUSIC_CULTURE_FINANCE_BANK } from './banks/musicCultureFinanceBank.js';
 import { NATURE_HEALTH_BANK } from './banks/natureHealthBank.js';
 import { PH_CORE_BANK } from './banks/phCoreBank.js';
@@ -174,6 +175,13 @@ export const TRIVIA_CATEGORIES: TriviaCategoryMeta[] = [
     description: 'Personal finance, stocks, Pag-IBIG MP2, crypto, startups & global business icons.',
     accent: 'sky',
   },
+  {
+    id: 'MCU',
+    label: 'Marvel Cinematic Universe',
+    shortCode: 'MCU',
+    description: 'Avengers, Infinity Saga, Multiverse Saga, Infinity Stones, TVA, Wakanda & icons.',
+    accent: 'rose',
+  },
 ];
 
 export const TRIVIA_CATEGORY_MAP: Record<TriviaConcreteCategoryId, TriviaCategoryMeta> =
@@ -196,6 +204,7 @@ export const TRIVIA_QUESTION_BANK: TriviaQuestion[] = [
   ...EXPANSION_CORE_BANK,
   ...EXPANSION_SPORTS_MEDIA_BANK,
   ...EXPANSION_TECH_WORLD_BANK,
+  ...MCU_BANK,
 ];
 
 export function getTriviaCategoryLabel(category: TriviaCategoryId): string {
