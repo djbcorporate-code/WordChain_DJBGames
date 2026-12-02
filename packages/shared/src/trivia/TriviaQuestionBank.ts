@@ -5,10 +5,13 @@ import {
   TriviaDifficultyFilter,
   TriviaQuestion,
 } from '../types/trivia.types.js';
+import { AUTO_ENGINEERING_BANK } from './banks/autoEngineeringBank.js';
 import { BASKETBALL_BANK } from './banks/basketballBank.js';
+import { ENTERTAINMENT_SPORTS_BANK } from './banks/entertainmentSportsBank.js';
 import { PH_CORE_BANK } from './banks/phCoreBank.js';
 import { PH_GEO_LAW_BANK } from './banks/phGeoLawBank.js';
 import { PH_MEDIA_BRANDS_BANK } from './banks/phMediaBrandsBank.js';
+import { POLITICS_MYTH_BANK } from './banks/politicsMythBank.js';
 import { TECH_GAMING_BANK } from './banks/techGamingBank.js';
 
 export const TRIVIA_CATEGORIES: TriviaCategoryMeta[] = [
@@ -96,6 +99,41 @@ export const TRIVIA_CATEGORIES: TriviaCategoryMeta[] = [
     description: 'MLBB M-Series & MPL PH, Dota 2, Valorant, iconic games, and classic-to-modern anime.',
     accent: 'fuchsia',
   },
+  {
+    id: 'MOVIES_KDRAMA_POP',
+    label: 'Movies, K-Drama & Global Pop',
+    shortCode: 'CINE',
+    description: 'Hollywood Oscars, Marvel/DC, Netflix hits, K-Pop powerhouses & iconic K-Dramas.',
+    accent: 'pink',
+  },
+  {
+    id: 'PH_SPORTS_BEYOND_PBA',
+    label: 'PH Sports Beyond PBA',
+    shortCode: 'SPRT',
+    description: 'Pacquiao, Hidilyn, Carlos Yulo, Alex Eala, UAAP/NCAA, PVL Volleyball & Gilas.',
+    accent: 'lime',
+  },
+  {
+    id: 'PH_POLITICS_ECON',
+    label: 'PH Politics, Gov & Economy',
+    shortCode: 'ECON',
+    description: 'Presidents, agencies, Bangko Sentral, PSE, taxes, OFWs, BPOs & PH business.',
+    accent: 'yellow',
+  },
+  {
+    id: 'WORLD_HISTORY_MYTH_LIT',
+    label: 'World History, Myth & Lit',
+    shortCode: 'MYTH',
+    description: 'Greek, Norse & Pinoy mythology, world empires, and classic global & PH literature.',
+    accent: 'purple',
+  },
+  {
+    id: 'CARS_AVIATION_ENG',
+    label: 'Cars, Aviation & Engineering',
+    shortCode: 'AUTO',
+    description: 'Supercars, F1 2024–2026 champs, PAL, iconic jets, CCLEX & megastructures.',
+    accent: 'blue',
+  },
 ];
 
 export const TRIVIA_CATEGORY_MAP: Record<TriviaConcreteCategoryId, TriviaCategoryMeta> =
@@ -110,6 +148,9 @@ export const TRIVIA_QUESTION_BANK: TriviaQuestion[] = [
   ...BASKETBALL_BANK,
   ...PH_MEDIA_BRANDS_BANK,
   ...TECH_GAMING_BANK,
+  ...ENTERTAINMENT_SPORTS_BANK,
+  ...POLITICS_MYTH_BANK,
+  ...AUTO_ENGINEERING_BANK,
 ];
 
 export function getTriviaCategoryLabel(category: TriviaCategoryId): string {

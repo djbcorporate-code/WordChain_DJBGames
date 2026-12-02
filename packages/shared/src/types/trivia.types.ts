@@ -16,7 +16,12 @@ export type TriviaConcreteCategoryId =
   | 'PH_SHOWBIZ_OPM'
   | 'PH_FOOD_LIFESTYLE'
   | 'SCIENCE_TECH_AI'
-  | 'GAMING_ESPORTS_ANIME';
+  | 'GAMING_ESPORTS_ANIME'
+  | 'MOVIES_KDRAMA_POP'
+  | 'PH_SPORTS_BEYOND_PBA'
+  | 'PH_POLITICS_ECON'
+  | 'WORLD_HISTORY_MYTH_LIT'
+  | 'CARS_AVIATION_ENG';
 
 export type TriviaCategoryId = 'MIXED' | TriviaConcreteCategoryId;
 

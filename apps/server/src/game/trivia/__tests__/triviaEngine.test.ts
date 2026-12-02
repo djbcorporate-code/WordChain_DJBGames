@@ -15,9 +15,9 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
   });
 
   describe('Curated Question Bank Integrity', () => {
-    it('contains 360 unique questions distributed evenly (10E/10M/10H) across all 12 categories', () => {
-      expect(TRIVIA_QUESTION_BANK).toHaveLength(360);
-      expect(TRIVIA_CATEGORIES).toHaveLength(12);
+    it('contains 510 unique questions distributed evenly (10E/10M/10H) across all 17 categories', () => {
+      expect(TRIVIA_QUESTION_BANK).toHaveLength(510);
+      expect(TRIVIA_CATEGORIES).toHaveLength(17);
 
       const seenIds = new Set<string>();
       const countsByCategory = new Map<string, number>();
@@ -76,6 +76,19 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
       const gameDeck = drawTriviaDeck({ category: 'GAMING_ESPORTS_ANIME', difficulty: 'ALL', count: 10 });
       expect(gameDeck).toHaveLength(10);
       expect(gameDeck.every((q) => q.category === 'GAMING_ESPORTS_ANIME')).toBe(true);
+
+      const newCats = [
+        'MOVIES_KDRAMA_POP',
+        'PH_SPORTS_BEYOND_PBA',
+        'PH_POLITICS_ECON',
+        'WORLD_HISTORY_MYTH_LIT',
+        'CARS_AVIATION_ENG',
+      ] as const;
+      for (const cat of newCats) {
+        const d = drawTriviaDeck({ category: cat, difficulty: 'ALL', count: 10 });
+        expect(d).toHaveLength(10);
+        expect(d.every((q) => q.category === cat)).toBe(true);
+      }
     });
   });
 
@@ -135,6 +148,18 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
         acceptedAnswers: ['Diwata 1', 'PHL-Microsat-1', 'Diwata'],
       };
       expect(evaluateTriviaAnswer('Diwata 1', satQ).isCorrect).toBe(true);
+
+      const yuloQ = { canonicalAnswer: 'Carlos Yulo', acceptedAnswers: ['Caloy Yulo', 'Yulo'] };
+      expect(evaluateTriviaAnswer('Caloy Yulo', yuloQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const cloyQ = { canonicalAnswer: 'Crash Landing on You', acceptedAnswers: ['CLOY'] };
+      expect(evaluateTriviaAnswer('CLOY', cloyQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const bspQ = { canonicalAnswer: 'Bangko Sentral ng Pilipinas', acceptedAnswers: ['BSP'] };
+      expect(evaluateTriviaAnswer('BSP', bspQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const cclexQ = { canonicalAnswer: 'CCLEX', acceptedAnswers: ['Cebu-Cordova Link Expressway'] };
+      expect(evaluateTriviaAnswer('cclex', cclexQ)).toMatchObject({ isCorrect: true, matchType: 'EXACT' });
 
       const multiWord = {
         canonicalAnswer: 'The Upside Down',
