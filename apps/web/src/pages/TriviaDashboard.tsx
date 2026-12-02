@@ -99,7 +99,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
         </div>
       )}
 
-      {/* CEO Labs Executive Command Hero */}
+      {/* TriviaLab Command Hero */}
       <section className="relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid">
         <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         <div className="absolute -top-28 -right-28 w-80 h-80 bg-violet-500/15 blur-[110px] rounded-full pointer-events-none" />
@@ -109,7 +109,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
           <div className="space-y-3.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-300 text-[11px] font-mono font-bold uppercase tracking-[0.14em]">
               <Brain className="w-3.5 h-3.5 text-amber-400" />
-              <span>CEO Labs · TriviaLab Strategic Wager Arena</span>
+              <span>TriviaLab Strategic Wager Arena</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
@@ -366,7 +366,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
         </div>
       </section>
 
-      {/* Curated 12-Domain Executive Index (Click any domain to jump straight into Practice) */}
+      {/* Curated Domain Executive Index (Click any domain to jump straight into Practice) */}
       <section className="rounded-3xl obsidian-panel p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -379,7 +379,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
           </div>
           <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-violet-400" />
-            30 verified briefings per domain
+            {Math.floor(TRIVIA_QUESTION_BANK.length / TRIVIA_CATEGORIES.length)} verified briefings per domain ({TRIVIA_QUESTION_BANK.length} total)
           </span>
         </div>
 

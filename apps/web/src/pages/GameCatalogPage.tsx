@@ -190,13 +190,13 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
       name: 'TriviaLab',
       tagline: 'Strategic 1–10 Wager Trivia',
       description:
-        `Inspect only the Category & Theme Clue before wagering single-use point chips 1–10 (max 55 pts). Execute fuzzy-graded free-text answers across ${TRIVIA_QUESTION_BANK.length} curated briefings and ${TRIVIA_CATEGORIES.length} domains covering PH Terms, NBA, PBA, PH Sports, Geography, Law, Politics/Econ, PBB, K-Drama/Movies, Brands, Science/AI, Gaming/Anime, World Myth/Lit & Cars/Aviation.`,
+        `Inspect only the Category & Theme Clue before wagering single-use point chips 1–10 (max 55 pts). Execute fuzzy-graded free-text answers across ${TRIVIA_QUESTION_BANK.length} curated briefings and ${TRIVIA_CATEGORIES.length} domains covering PH Culture, Sports, Science/AI, Nature, Medicine, World Music, Philosophy, Finance, Pop Culture & Engineering.`,
       players: '1–8 Players',
       modeLabel: 'Featured · Ranked + Solo',
       tags: [
         '1–10 Unique Stakes',
         `${TRIVIA_QUESTION_BANK.length} Briefings · ${TRIVIA_CATEGORIES.length} Domains`,
-        'PH · Sports · Pop · AI · Auto',
+        'PH · Sports · Science · Music · Finance',
         'Solo + Multiplayer',
       ],
       cta: 'Enter TriviaLab Hub',

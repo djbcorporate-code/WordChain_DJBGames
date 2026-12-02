@@ -21,7 +21,12 @@ export type TriviaConcreteCategoryId =
   | 'PH_SPORTS_BEYOND_PBA'
   | 'PH_POLITICS_ECON'
   | 'WORLD_HISTORY_MYTH_LIT'
-  | 'CARS_AVIATION_ENG';
+  | 'CARS_AVIATION_ENG'
+  | 'ANIMALS_NATURE'
+  | 'HEALTH_MEDICINE'
+  | 'WORLD_MUSIC'
+  | 'RELIGION_CULTURE'
+  | 'BUSINESS_FINANCE';
 
 export type TriviaCategoryId = 'MIXED' | TriviaConcreteCategoryId;
 

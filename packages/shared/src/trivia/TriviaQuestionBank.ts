@@ -8,6 +8,11 @@ import {
 import { AUTO_ENGINEERING_BANK } from './banks/autoEngineeringBank.js';
 import { BASKETBALL_BANK } from './banks/basketballBank.js';
 import { ENTERTAINMENT_SPORTS_BANK } from './banks/entertainmentSportsBank.js';
+import { EXPANSION_CORE_BANK } from './banks/expansionCoreBank.js';
+import { EXPANSION_SPORTS_MEDIA_BANK } from './banks/expansionSportsMediaBank.js';
+import { EXPANSION_TECH_WORLD_BANK } from './banks/expansionTechWorldBank.js';
+import { MUSIC_CULTURE_FINANCE_BANK } from './banks/musicCultureFinanceBank.js';
+import { NATURE_HEALTH_BANK } from './banks/natureHealthBank.js';
 import { PH_CORE_BANK } from './banks/phCoreBank.js';
 import { PH_GEO_LAW_BANK } from './banks/phGeoLawBank.js';
 import { PH_MEDIA_BRANDS_BANK } from './banks/phMediaBrandsBank.js';
@@ -134,6 +139,41 @@ export const TRIVIA_CATEGORIES: TriviaCategoryMeta[] = [
     description: 'Supercars, F1 2024–2026 champs, PAL, iconic jets, CCLEX & megastructures.',
     accent: 'blue',
   },
+  {
+    id: 'ANIMALS_NATURE',
+    label: 'Animals, Nature & Environment',
+    shortCode: 'NAT',
+    description: 'Philippine endemic wildlife, marine wonders, climate, biomes & global fauna.',
+    accent: 'emerald',
+  },
+  {
+    id: 'HEALTH_MEDICINE',
+    label: 'Health, Medicine & Human Body',
+    shortCode: 'MED',
+    description: 'Human anatomy, nutrition, vaccines, landmark medical breakthroughs & PH health.',
+    accent: 'rose',
+  },
+  {
+    id: 'WORLD_MUSIC',
+    label: 'World Music & Global Artists',
+    shortCode: 'MUS',
+    description: 'Global pop, rock, R&B, hip-hop legends, Grammys, instruments & iconic songs.',
+    accent: 'violet',
+  },
+  {
+    id: 'RELIGION_CULTURE',
+    label: 'Religion, Philosophy & Cultures',
+    shortCode: 'CULT',
+    description: 'World faiths, Philippine fiestas, classical philosophy, UNESCO & global customs.',
+    accent: 'amber',
+  },
+  {
+    id: 'BUSINESS_FINANCE',
+    label: 'Business, Finance & Investing',
+    shortCode: 'FIN',
+    description: 'Personal finance, stocks, Pag-IBIG MP2, crypto, startups & global business icons.',
+    accent: 'sky',
+  },
 ];
 
 export const TRIVIA_CATEGORY_MAP: Record<TriviaConcreteCategoryId, TriviaCategoryMeta> =
@@ -151,6 +191,11 @@ export const TRIVIA_QUESTION_BANK: TriviaQuestion[] = [
   ...ENTERTAINMENT_SPORTS_BANK,
   ...POLITICS_MYTH_BANK,
   ...AUTO_ENGINEERING_BANK,
+  ...NATURE_HEALTH_BANK,
+  ...MUSIC_CULTURE_FINANCE_BANK,
+  ...EXPANSION_CORE_BANK,
+  ...EXPANSION_SPORTS_MEDIA_BANK,
+  ...EXPANSION_TECH_WORLD_BANK,
 ];
 
 export function getTriviaCategoryLabel(category: TriviaCategoryId): string {

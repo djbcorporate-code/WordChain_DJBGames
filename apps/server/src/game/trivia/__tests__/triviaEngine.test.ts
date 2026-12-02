@@ -15,9 +15,9 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
   });
 
   describe('Curated Question Bank Integrity', () => {
-    it('contains 510 unique questions distributed evenly (10E/10M/10H) across all 17 categories', () => {
-      expect(TRIVIA_QUESTION_BANK).toHaveLength(510);
-      expect(TRIVIA_CATEGORIES).toHaveLength(17);
+    it('contains 990 unique questions distributed evenly (15E/15M/15H) across all 22 categories', () => {
+      expect(TRIVIA_QUESTION_BANK).toHaveLength(990);
+      expect(TRIVIA_CATEGORIES).toHaveLength(22);
 
       const seenIds = new Set<string>();
       const countsByCategory = new Map<string, number>();
@@ -39,8 +39,8 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
       }
 
       for (const cat of TRIVIA_CATEGORIES) {
-        expect(countsByCategory.get(cat.id)).toBe(30);
-        expect(diffCounts.get(cat.id)).toEqual({ EASY: 10, MEDIUM: 10, HARD: 10 });
+        expect(countsByCategory.get(cat.id)).toBe(45);
+        expect(diffCounts.get(cat.id)).toEqual({ EASY: 15, MEDIUM: 15, HARD: 15 });
       }
     });
 
@@ -83,6 +83,11 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
         'PH_POLITICS_ECON',
         'WORLD_HISTORY_MYTH_LIT',
         'CARS_AVIATION_ENG',
+        'ANIMALS_NATURE',
+        'HEALTH_MEDICINE',
+        'WORLD_MUSIC',
+        'RELIGION_CULTURE',
+        'BUSINESS_FINANCE',
       ] as const;
       for (const cat of newCats) {
         const d = drawTriviaDeck({ category: cat, difficulty: 'ALL', count: 10 });
@@ -160,6 +165,21 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
 
       const cclexQ = { canonicalAnswer: 'CCLEX', acceptedAnswers: ['Cebu-Cordova Link Expressway'] };
       expect(evaluateTriviaAnswer('cclex', cclexQ)).toMatchObject({ isCorrect: true, matchType: 'EXACT' });
+
+      const tarsierQ = { canonicalAnswer: 'Philippine Tarsier', acceptedAnswers: ['Tarsier', 'Mawmag'] };
+      expect(evaluateTriviaAnswer('Tarsier', tarsierQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const vitDQ = { canonicalAnswer: 'Vitamin D', acceptedAnswers: ['Calciferol'] };
+      expect(evaluateTriviaAnswer('vitamin d', vitDQ)).toMatchObject({ isCorrect: true, matchType: 'EXACT' });
+
+      const freddieQ = { canonicalAnswer: 'Freddie Mercury', acceptedAnswers: ['Mercury', 'Farrokh Bulsara'] };
+      expect(evaluateTriviaAnswer('Farrokh Bulsara', freddieQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const simbangQ = { canonicalAnswer: 'Simbang Gabi', acceptedAnswers: ['Misa de Gallo'] };
+      expect(evaluateTriviaAnswer('Misa de Gallo', simbangQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const compoundQ = { canonicalAnswer: 'Compound Interest', acceptedAnswers: ['Compounding'] };
+      expect(evaluateTriviaAnswer('Compounding', compoundQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
 
       const multiWord = {
         canonicalAnswer: 'The Upside Down',

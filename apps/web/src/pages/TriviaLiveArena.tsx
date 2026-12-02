@@ -111,7 +111,7 @@ export const TriviaLiveArena: React.FC = () => {
     const tiles = me.chipHistory
       .map((c) => `${c.correct ? '🟩' : '🟥'}${c.wager}`)
       .join(' ');
-    const text = `CEO Labs · TriviaLab (${triviaRoom.settings.category})\nScore: ${me.score}/${TRIVIA_MAX_SCORE} · Rank #${myRank}/${triviaRoom.players.length}\n${tiles}`;
+    const text = `TriviaLab (${triviaRoom.settings.category})\nScore: ${me.score}/${TRIVIA_MAX_SCORE} · Rank #${myRank}/${triviaRoom.players.length}\n${tiles}`;
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopiedSummary(true);
     setTimeout(() => setCopiedSummary(false), 2000);

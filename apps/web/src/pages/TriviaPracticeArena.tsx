@@ -282,7 +282,7 @@ export const TriviaPracticeArena: React.FC<TriviaPracticeArenaProps> = ({
 
   const handleCopySummary = () => {
     const tiles = chipHistory.map((c) => `${c.correct ? '🟩' : '🟥'}${c.wager}`).join(' ');
-    const text = `CEO Labs · TriviaLab Practice (${getTriviaCategoryLabel(category)})\nScore: ${score}/${TRIVIA_MAX_SCORE} (${
+    const text = `TriviaLab Practice (${getTriviaCategoryLabel(category)})\nScore: ${score}/${TRIVIA_MAX_SCORE} (${
       roundLogs.filter((l) => l.isCorrect).length
     }/${TRIVIA_TOTAL_ROUNDS} correct)\n${tiles}`;
     navigator.clipboard?.writeText(text).catch(() => {});
@@ -341,7 +341,7 @@ export const TriviaPracticeArena: React.FC<TriviaPracticeArenaProps> = ({
           <div className="max-w-2xl mx-auto rounded-3xl bg-[#0B101E] border border-slate-800/90 p-6 sm:p-8 space-y-6 shadow-2xl animate-fadeIn">
             <div className="space-y-2">
               <span className="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-amber-400">
-                CEO Labs · Solo &amp; AI Training Simulator
+                Solo &amp; AI Training Simulator
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-white">
                 Configure Your 10-Round Briefing
