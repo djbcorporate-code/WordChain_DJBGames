@@ -1,7 +1,8 @@
 import { CheckCircle2, KeyRound, Lock, Mail, ShieldAlert, User, X, Zap } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.js';
 import { api } from '../services/api.js';
+import { BrandLogo } from './BrandLogo.js';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -27,6 +28,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialTab = 'logi
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (isOpen) {
+      setTab(initialTab);
+      setError(null);
+      setSuccessMessage(null);
+    }
+  }, [isOpen, initialTab]);
+
   if (!isOpen) return null;
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -46,7 +55,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialTab = 'logi
         username: username.trim(),
         password,
       });
-      setSuccessMessage('Registration successful! Welcome to WordChain.');
+      setSuccessMessage('Registration successful! Welcome to DJB Arcade.');
       setTimeout(() => {
         onClose();
       }, 600);
@@ -150,49 +159,58 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialTab = 'logi
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-surface border border-slate-800 rounded-2xl shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto obsidian-panel rounded-3xl shadow-obsidian overflow-hidden">
+        <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/50">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-accent-primary/20 border border-accent-primary/30 flex items-center justify-center font-bold text-accent-secondary">
-              W
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-white/[0.02]">
+          <div className="flex items-center gap-3">
+            <BrandLogo size="xs" />
+            <div>
+              <span className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-amber-400 block">
+                DJB Arcade · Universal Access
+              </span>
+              <h3 className="font-display font-bold text-base text-white leading-tight">
+                {tab === 'login' && 'Sign In to DJB Arcade'}
+                {tab === 'register' && 'Create Executive Account'}
+                {tab === 'verify' && 'Verify Academic Email'}
+                {tab === 'forgot' && 'Account Recovery'}
+              </h3>
             </div>
-            <h3 className="font-extrabold text-lg text-white">
-              {tab === 'login' && 'Sign In to WordChain'}
-              {tab === 'register' && 'Academic Registration'}
-              {tab === 'verify' && 'Verify Academic Email'}
-              {tab === 'forgot' && 'Account Recovery'}
-            </h3>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
         {tab !== 'verify' && (
-          <div className="flex border-b border-slate-800 bg-slate-900/30">
-            <button
-              onClick={() => { setTab('login'); setError(null); }}
-              className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${
-                tab === 'login'
-                  ? 'border-accent-primary text-white bg-slate-800/40'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              onClick={() => { setTab('register'); setError(null); }}
-              className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${
-                tab === 'register'
-                  ? 'border-accent-primary text-white bg-slate-800/40'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Create Account
-            </button>
+          <div className="px-6 pt-4">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl obsidian-inset">
+              <button
+                onClick={() => { setTab('login'); setError(null); }}
+                className={`py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  tab === 'login'
+                    ? 'bg-amber-400/15 text-amber-200 border border-amber-400/35'
+                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                onClick={() => { setTab('register'); setError(null); }}
+                className={`py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  tab === 'register'
+                    ? 'bg-amber-400/15 text-amber-200 border border-amber-400/35'
+                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                Register
+              </button>
+            </div>
           </div>
         )}
 
@@ -257,25 +275,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialTab = 'logi
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-xl font-bold text-sm bg-accent-primary hover:bg-indigo-500 text-white shadow-glow transition-all active:scale-[0.99] disabled:opacity-50"
+                className="w-full py-3 rounded-xl font-black text-sm bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 shadow-glowGold transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
               >
-                {loading ? 'Authenticating...' : 'Sign In to Arena'}
+                {loading ? 'Authenticating...' : 'Sign In to DJB Arcade'}
               </button>
 
-              <div className="relative my-3 flex items-center justify-center">
-                <div className="border-t border-slate-700/80 w-full" />
-                <span className="bg-slate-900 px-3 text-[10px] font-mono text-slate-400 uppercase tracking-wider shrink-0">
+              <div className="my-3 flex items-center gap-3">
+                <div className="border-t border-white/[0.1] flex-1" />
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-[0.16em] shrink-0">
                   Or instant access
                 </span>
+                <div className="border-t border-white/[0.1] flex-1" />
               </div>
 
               <button
                 type="button"
                 onClick={handleGuestLogin}
                 disabled={loading}
-                className="w-full py-2.5 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-md disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl font-bold text-xs bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border border-white/[0.12] hover:border-amber-400/45 flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
               >
-                <Zap className="w-3.5 h-3.5 text-cyan-400" />
+                <Zap className="w-3.5 h-3.5 text-amber-400" />
                 <span>{loading ? 'Creating Guest...' : 'Play as Guest (No Sign Up)'}</span>
               </button>
             </form>

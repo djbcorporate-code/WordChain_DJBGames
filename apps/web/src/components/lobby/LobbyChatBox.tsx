@@ -45,10 +45,10 @@ export const LobbyChatBox: React.FC<LobbyChatBoxProps> = ({
 
   return (
     <div
-      className={`bg-card border border-slate-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col shadow-lg ${className}`}
+      className={`obsidian-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 flex flex-col ${className}`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-2.5 shrink-0">
+      <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5 mb-2.5 shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-300">
             <MessageSquare className="w-3.5 h-3.5" />

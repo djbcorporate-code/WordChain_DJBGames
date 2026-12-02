@@ -67,8 +67,9 @@ export const PostMatchModal: React.FC<PostMatchModalProps> = ({
   const newConfig = myDelta ? RANK_TIER_CONFIGS[myDelta.newTier] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fadeIn overflow-y-auto">
-      <div className="relative w-full max-w-lg bg-surface border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 text-center my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn overflow-y-auto">
+      <div className="relative w-full max-w-lg obsidian-panel rounded-3xl p-6 sm:p-8 shadow-obsidian space-y-6 text-center my-8 overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         {/* Crown & Trophy Header */}
         <div className="flex flex-col items-center">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center shadow-glow mb-3">

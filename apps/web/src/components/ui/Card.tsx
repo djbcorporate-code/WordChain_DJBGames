@@ -16,10 +16,10 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-2xl border transition-all ${
-        elevated ? 'bg-surface border-slate-700/80' : 'bg-card border-slate-800'
-      } ${glow ? 'shadow-glow border-accent-primary/50' : ''} ${
-        hoverable ? 'hover:border-slate-700 hover:bg-cardHover hover:scale-[1.01]' : ''
+      className={`rounded-2xl transition-all ${
+        elevated ? 'obsidian-panel' : 'obsidian-card'
+      } ${glow ? 'shadow-glow border-violet-500/35' : ''} ${
+        hoverable ? 'hover:border-white/[0.18] hover:-translate-y-0.5' : ''
       } ${className}`}
       {...props}
     >

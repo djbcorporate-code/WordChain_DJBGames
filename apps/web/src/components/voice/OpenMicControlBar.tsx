@@ -52,14 +52,14 @@ export const OpenMicControlBar: React.FC<OpenMicControlBarProps> = ({ compact = 
 
       {/* Main Open Mic Bar */}
       <div
-        className={`border transition-all flex items-center justify-between gap-2.5 shadow-md ${
-          compact ? 'rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2' : 'rounded-2xl px-3.5 py-2.5 shadow-xl'
+        className={`border transition-all flex items-center justify-between gap-2.5 ${
+          compact ? 'rounded-2xl px-3 py-2' : 'rounded-2xl px-4 py-3'
         } ${
           isOpenMicEnabled
             ? isSpeaking && !isMuted
-              ? 'bg-emerald-950/40 border-emerald-500/60 ring-2 ring-emerald-500/30 shadow-glowEmerald'
-              : 'bg-slate-900/90 border-indigo-500/40 shadow-glow'
-            : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+              ? 'bg-emerald-950/45 border-emerald-500/60 ring-2 ring-emerald-500/25 shadow-glowEmerald'
+              : 'obsidian-card border-violet-500/45 shadow-glow'
+            : 'obsidian-card hover:border-white/[0.16]'
         }`}
       >
         {/* Left Side: Status & Label */}
@@ -105,7 +105,7 @@ export const OpenMicControlBar: React.FC<OpenMicControlBarProps> = ({ compact = 
             <p className={`text-[9px] sm:text-[10px] text-slate-400 font-mono truncate ${compact && !isOpenMicEnabled ? 'hidden sm:block' : ''}`}>
               {isOpenMicEnabled
                 ? `${activePeersCount} peer${activePeersCount === 1 ? '' : 's'} connected • Encrypted`
-                : 'P2P open mic voice chat with players'}
+                : 'Encrypted P2P voice chat'}
             </p>
           </div>
         </div>

@@ -31,49 +31,57 @@ export const PrivateRoomModal: React.FC<PrivateRoomModalProps> = ({ isOpen, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-surface border border-slate-800 rounded-2xl shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto obsidian-panel rounded-3xl shadow-obsidian overflow-hidden">
+        <div className="h-[2px] w-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500" />
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/50">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center font-bold text-amber-400">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-white/[0.02]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
               <Users className="w-4 h-4" />
             </div>
-            <h3 className="font-extrabold text-lg text-white">Private Room</h3>
+            <div>
+              <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-cyan-300 font-bold block">
+                WordChain Lobby
+              </span>
+              <h3 className="font-display font-bold text-base text-white">Private Room</h3>
+            </div>
           </div>
           <button
             onClick={() => {
               clearError();
               onClose();
             }}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab navigation */}
-        <div className="flex border-b border-slate-800 bg-slate-900/30">
-          <button
-            onClick={() => { setActiveTab('create'); clearError(); }}
-            className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${
-              activeTab === 'create'
-                ? 'border-accent-primary text-white bg-slate-800/40'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Create Room
-          </button>
-          <button
-            onClick={() => { setActiveTab('join'); clearError(); }}
-            className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${
-              activeTab === 'join'
-                ? 'border-accent-primary text-white bg-slate-800/40'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Join with Code
-          </button>
+        <div className="px-6 pt-4">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl obsidian-inset">
+            <button
+              onClick={() => { setActiveTab('create'); clearError(); }}
+              className={`py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                activeTab === 'create'
+                  ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/35'
+                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+              }`}
+            >
+              Create Room
+            </button>
+            <button
+              onClick={() => { setActiveTab('join'); clearError(); }}
+              className={`py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                activeTab === 'join'
+                  ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/35'
+                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+              }`}
+            >
+              Join with Code
+            </button>
+          </div>
         </div>
 
         {/* Body */}

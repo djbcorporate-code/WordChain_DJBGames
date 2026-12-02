@@ -118,9 +118,9 @@ export const TriviaLiveArena: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-slate-100">
+    <div className="min-h-screen flex flex-col bg-transparent text-slate-100">
       {/* Top Executive Telemetry Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#080C16]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#05070E]/90 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-violet-500 to-amber-500 flex items-center justify-center text-slate-950 shrink-0 shadow-glow">

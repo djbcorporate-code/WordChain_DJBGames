@@ -63,7 +63,9 @@ export const TriviaLobbyRoomView: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-fadeIn">
       {/* Top Executive Briefing Header */}
-      <div className="rounded-3xl bg-[#0B101E] border border-slate-800/90 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xl relative overflow-hidden">
+      <div className="rounded-3xl obsidian-panel overflow-hidden shadow-obsidian relative">
+        <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
+        <div className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 relative">
         <div className="absolute -top-20 -right-20 w-64 h-64 bg-violet-500/10 blur-3xl rounded-full pointer-events-none" />
 
         <div className="relative z-10 space-y-1.5">
@@ -109,11 +111,12 @@ export const TriviaLobbyRoomView: React.FC = () => {
 
           <button
             onClick={leaveRoom}
-            className="px-3.5 py-3 rounded-2xl bg-slate-900 hover:bg-rose-500/15 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 transition-all cursor-pointer"
+            className="px-3.5 py-3 rounded-2xl bg-white/[0.04] hover:bg-rose-500/15 border border-white/[0.08] hover:border-rose-500/40 text-slate-400 hover:text-rose-300 transition-all cursor-pointer"
             title="Leave Lobby"
           >
             <LogOut className="w-4 h-4" />
           </button>
+        </div>
         </div>
       </div>
 

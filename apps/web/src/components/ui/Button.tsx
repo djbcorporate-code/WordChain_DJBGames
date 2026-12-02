@@ -30,25 +30,31 @@ export const Button: React.FC<ButtonProps> = ({
     }
   };
 
-  const baseStyles = 'inline-flex items-center justify-center font-bold rounded-xl transition-all select-none active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none';
+  const baseStyles =
+    'inline-flex items-center justify-center font-bold rounded-xl transition-all select-none cursor-pointer active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none';
 
   const sizeStyles = {
     sm: 'text-xs px-3 py-1.5 gap-1.5',
     md: 'text-sm px-4 py-2.5 gap-2',
-    lg: 'text-base px-6 py-3.5 gap-2.5',
+    lg: 'text-sm sm:text-base px-6 py-3.5 gap-2.5',
   }[size];
 
   const variantStyles = {
-    primary: 'bg-accent-primary hover:bg-indigo-500 text-white shadow-glow',
-    secondary: 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700',
-    accent: 'bg-accent-secondary hover:bg-cyan-400 text-slate-950 font-extrabold',
-    danger: 'bg-state-danger hover:bg-rose-600 text-white shadow-glowRose',
-    warning: 'bg-state-warning hover:bg-amber-500 text-slate-950 font-extrabold',
-    ghost: 'bg-transparent hover:bg-slate-800 text-slate-300 hover:text-white',
-    outline: 'bg-transparent border border-slate-700 hover:border-slate-500 text-slate-200',
+    primary:
+      'bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 font-black shadow-glowGold',
+    secondary:
+      'bg-white/[0.05] hover:bg-white/[0.1] text-slate-100 border border-white/[0.1] hover:border-white/[0.2]',
+    accent:
+      'bg-gradient-to-r from-violet-600 to-indigo-500 hover:from-violet-500 hover:to-indigo-400 text-white shadow-glow',
+    danger: 'bg-rose-600 hover:bg-rose-500 text-white shadow-glowRose',
+    warning:
+      'bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-glowGold',
+    ghost: 'bg-transparent hover:bg-white/[0.06] text-slate-300 hover:text-white',
+    outline:
+      'bg-transparent border border-white/[0.12] hover:border-amber-400/50 text-slate-200 hover:text-white',
   }[variant];
 
-  const glowStyle = glow ? 'shadow-glow ring-1 ring-accent-primary/50' : '';
+  const glowStyle = glow ? 'shadow-glowGold ring-1 ring-amber-400/35' : '';
 
   return (
     <button

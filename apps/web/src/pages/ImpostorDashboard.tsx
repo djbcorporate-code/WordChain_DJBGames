@@ -75,14 +75,14 @@ export const ImpostorDashboard: React.FC<ImpostorDashboardProps> = ({
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#06070c] text-zinc-100 relative overflow-hidden">
+    <div className="min-h-[calc(100vh-4rem)] text-slate-100 relative overflow-hidden">
       {/* Noir Spotlight Glows */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-[-140px] left-[12%] h-[420px] w-[420px] rounded-full bg-rose-600/15 blur-[130px]" />
-        <div className="absolute bottom-[-160px] right-[8%] h-[460px] w-[460px] rounded-full bg-red-900/15 blur-[140px]" />
+        <div className="absolute top-[-140px] left-[12%] h-[420px] w-[420px] rounded-full bg-rose-600/12 blur-[130px]" />
+        <div className="absolute bottom-[-160px] right-[8%] h-[460px] w-[460px] rounded-full bg-red-900/12 blur-[140px]" />
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-noir-fade-up">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fadeIn">
         {/* Top Utility Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
@@ -128,7 +128,9 @@ export const ImpostorDashboard: React.FC<ImpostorDashboardProps> = ({
         )}
 
         {/* Hero Split Dossier */}
-        <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#0e1019] via-[#090b12] to-[#120911] p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        <section className="rounded-3xl obsidian-panel bg-obsidian-grid shadow-2xl relative overflow-hidden">
+          <div className="h-[2px] w-full bg-gradient-to-r from-rose-500 via-red-500 to-amber-400" />
+          <div className="p-6 sm:p-8 relative">
           <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full border border-rose-500/15 opacity-60">
             <div
               className="animate-radar-sweep absolute inset-0 rounded-full"
@@ -219,6 +221,7 @@ export const ImpostorDashboard: React.FC<ImpostorDashboardProps> = ({
               </button>
             </div>
           </div>
+          </div>
         </section>
 
         {/* 18-Category Classified Atlas */}
@@ -272,7 +275,7 @@ export const ImpostorDashboard: React.FC<ImpostorDashboardProps> = ({
               <button
                 key={cat.id}
                 onClick={() => openModalWithPreset(cat.id, cat.difficulty)}
-                className="group rounded-2xl border border-white/10 bg-[#0b0e17]/90 hover:border-rose-500/45 hover:bg-[#111421] p-4 text-left transition-all hover:-translate-y-0.5 cursor-pointer"
+                className="group rounded-2xl obsidian-card hover:border-rose-500/45 p-4 text-left transition-all hover:-translate-y-0.5 cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">

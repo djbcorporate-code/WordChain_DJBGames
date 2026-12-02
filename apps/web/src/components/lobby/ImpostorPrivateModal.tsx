@@ -74,8 +74,9 @@ export const ImpostorPrivateModal: React.FC<ImpostorPrivateModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="w-full max-w-2xl rounded-3xl border border-rose-500/25 bg-[#0b0d14] text-zinc-100 shadow-[0_0_60px_rgba(225,29,72,0.18)] overflow-hidden animate-noir-fade-up max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#03050A]/85 backdrop-blur-xl">
+      <div className="w-full max-w-2xl rounded-3xl obsidian-panel border border-rose-500/30 text-slate-100 shadow-obsidian overflow-hidden animate-fadeIn max-h-[90vh] flex flex-col">
+        <div className="h-[2px] w-full bg-gradient-to-r from-rose-500 via-red-500 to-amber-400 shrink-0" />
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-black/50 shrink-0">
           <div className="flex items-center gap-2.5">

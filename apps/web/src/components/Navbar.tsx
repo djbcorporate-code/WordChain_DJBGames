@@ -1,7 +1,20 @@
 import { GameType } from '@wordchain/shared';
-import { CheckCircle2, Fingerprint, Gamepad2, LayoutGrid, LogOut, ShieldAlert, Trophy, User as UserIcon, Zap } from 'lucide-react';
+import {
+  Brain,
+  Calculator,
+  Crown,
+  Fingerprint,
+  LayoutGrid,
+  LogOut,
+  ShieldAlert,
+  Swords,
+  Trophy,
+  User as UserIcon,
+  Zap,
+} from 'lucide-react';
 import React from 'react';
 import { useAuth } from '../context/AuthContext.js';
+import { BrandLogo } from './BrandLogo.js';
 import { RankEmblem } from './RankEmblem.js';
 
 interface NavbarProps {
@@ -10,8 +23,48 @@ interface NavbarProps {
   onOpenProfile?: () => void;
   onOpenAdmin?: () => void;
   activeGame?: 'CATALOG' | GameType;
+  canSwitchGames?: boolean;
+  onSelectGame?: (game: GameType) => void;
   onReturnToCatalog?: () => void;
 }
+
+const NAV_GAMES: {
+  id: GameType;
+  label: string;
+  activeClass: string;
+  icon: React.ReactNode;
+}[] = [
+  {
+    id: 'WORDCHAIN',
+    label: 'WordChain',
+    activeClass: 'bg-cyan-500/15 text-cyan-200 border-cyan-400/35',
+    icon: <Swords className="w-3.5 h-3.5 text-cyan-400" />,
+  },
+  {
+    id: 'MATHRACE',
+    label: 'MathBlitz',
+    activeClass: 'bg-amber-500/15 text-amber-200 border-amber-400/35',
+    icon: <Calculator className="w-3.5 h-3.5 text-amber-400" />,
+  },
+  {
+    id: 'CHESS',
+    label: 'Chess',
+    activeClass: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35',
+    icon: <Crown className="w-3.5 h-3.5 text-emerald-400" />,
+  },
+  {
+    id: 'IMPOSTOR',
+    label: 'Impostor',
+    activeClass: 'bg-rose-500/15 text-rose-200 border-rose-400/35',
+    icon: <Fingerprint className="w-3.5 h-3.5 text-rose-400" />,
+  },
+  {
+    id: 'TRIVIA',
+    label: 'TriviaLab',
+    activeClass: 'bg-violet-500/15 text-violet-200 border-violet-400/35',
+    icon: <Brain className="w-3.5 h-3.5 text-violet-400" />,
+  },
+];
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenAuth,
@@ -19,6 +72,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenProfile,
   onOpenAdmin,
   activeGame = 'CATALOG',
+  canSwitchGames = true,
+  onSelectGame,
   onReturnToCatalog,
 }) => {
   const { user, logout, loginAsGuest } = useAuth();
@@ -35,126 +90,130 @@ export const Navbar: React.FC<NavbarProps> = ({
       : user?.gameRanks?.WORDCHAIN || user?.currentRank;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-800 bg-surface/90 backdrop-blur-md shrink-0">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
-        {/* Brand */}
+    <header className="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#05070E]/85 backdrop-blur-xl shrink-0">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        {/* Brand Crest & Wordmark */}
         <button
           type="button"
           onClick={onReturnToCatalog}
-          className="flex items-center gap-2 sm:gap-3 shrink-0 text-left group cursor-pointer"
-          title="Back to DJB Arcade Catalog"
+          className="flex items-center gap-2.5 sm:gap-3 shrink-0 text-left group cursor-pointer"
+          title="Return to DJB Arcade Overview"
         >
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-tr from-accent-primary to-accent-secondary flex items-center justify-center font-black text-base sm:text-xl text-white shadow-glow shrink-0 group-hover:scale-105 transition-transform">
-            <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-extrabold text-base sm:text-xl tracking-tight text-white whitespace-nowrap">
-                DJB<span className="text-accent-secondary">Arcade</span>
+          <BrandLogo
+            size="sm"
+            className="group-hover:scale-105 transition-transform drop-shadow-[0_0_12px_rgba(245,196,81,0.22)]"
+          />
+          <div className="min-w-0 leading-tight">
+            <div className="flex items-center gap-1.5">
+              <span className="font-display font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap">
+                DJB<span className="text-gold-400">Arcade</span>
               </span>
-              {activeGame !== 'CATALOG' && (
-                <span
-                  className={`hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0 border ${
-                    activeGame === 'MATHRACE'
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-400/30'
-                      : activeGame === 'CHESS'
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-                      : activeGame === 'IMPOSTOR'
-                      ? 'bg-rose-500/20 text-rose-300 border-rose-400/30'
-                      : activeGame === 'TRIVIA'
-                      ? 'bg-violet-500/20 text-violet-300 border-violet-400/30'
-                      : 'bg-cyan-500/20 text-cyan-300 border-cyan-400/30'
-                  }`}
-                >
-                  {activeGame === 'MATHRACE'
-                    ? 'MathBlitz'
-                    : activeGame === 'CHESS'
-                    ? 'Chess'
-                    : activeGame === 'IMPOSTOR'
-                    ? 'Impostor'
-                    : activeGame === 'TRIVIA'
-                    ? 'TriviaLab'
-                    : 'WordChain'}
-                </span>
-              )}
+              <span className="hidden sm:inline-flex items-center gap-1 text-[9px] font-mono font-bold uppercase tracking-[0.16em] px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 border border-white/[0.08]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                LIVE
+              </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-medium hidden sm:block whitespace-nowrap">
+            <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 hidden sm:block whitespace-nowrap">
               {activeGame === 'MATHRACE'
-                ? 'Speed Arithmetic Race'
+                ? '02 // MathBlitz Arithmetic'
                 : activeGame === 'CHESS'
-                ? '2P · 3P Hex · 4P Cross Chess'
+                ? '03 // Sovereign Chess'
                 : activeGame === 'IMPOSTOR'
-                ? 'Social Deduction · Unranked'
+                ? '04 // Spy Deduction'
                 : activeGame === 'TRIVIA'
-                ? 'CEO Labs · 1–10 Wager Trivia'
+                ? '05 // TriviaLab Wager'
                 : activeGame === 'WORDCHAIN'
-                ? 'Multiplayer Word Arena'
-                : 'Multi-Game Competitive Portal'}
+                ? '01 // WordChain Survival'
+                : 'Executive Multi-Game Suite'}
             </p>
           </div>
         </button>
 
-        {/* Center / Quick Nav */}
+        {/* Center Command Bar: Quick Game Switcher (Desktop) */}
+        <nav className="hidden xl:flex items-center gap-1 p-1 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+          <button
+            type="button"
+            disabled={!canSwitchGames}
+            onClick={onReturnToCatalog}
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-50 ${
+              activeGame === 'CATALOG'
+                ? 'bg-amber-400/15 text-amber-200 border-amber-400/35'
+                : 'text-slate-400 hover:text-white border-transparent hover:bg-white/[0.04]'
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-amber-400" />
+            <span>Hub</span>
+          </button>
+
+          {NAV_GAMES.map((item) => {
+            const isActive = activeGame === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={!canSwitchGames && !isActive}
+                onClick={() => canSwitchGames && onSelectGame?.(item.id)}
+                className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                  isActive
+                    ? item.activeClass
+                    : 'text-slate-400 hover:text-slate-100 border-transparent hover:bg-white/[0.04]'
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Right Utility & Account Telemetry */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {activeGame !== 'CATALOG' && onReturnToCatalog && (
+          {/* Compact All Games back pill on <xl screens */}
+          {activeGame !== 'CATALOG' && canSwitchGames && onReturnToCatalog && (
             <button
               onClick={onReturnToCatalog}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-700 transition-all shadow-sm cursor-pointer"
+              className="xl:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] transition-all cursor-pointer"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-accent-secondary" />
-              <span className="hidden sm:inline">All Games</span>
+              <LayoutGrid className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden sm:inline">Hub</span>
             </button>
           )}
+
           <button
             onClick={onOpenLeaderboard}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all shadow-sm cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-400/35 transition-all cursor-pointer"
+            title="Global Leaderboards"
           >
             <Trophy className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Leaderboards</span>
+            <span className="hidden md:inline">Ranks</span>
           </button>
-        </div>
 
-        {/* User HUD / Auth Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-3">
           {user ? (
-            <div className="flex items-center gap-1.5 sm:gap-3">
-              <span className="hidden lg:flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                <CheckCircle2 className="w-3 h-3" /> Verified Scholar
-              </span>
-
-              {/* Admin Console Trigger */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
               {user.role === 'ADMIN' && (
                 <button
                   onClick={onOpenAdmin}
-                  className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] sm:text-xs font-bold hover:bg-rose-500/25 transition-all shadow-glow"
-                  title="Open Admin Operations Console"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold hover:bg-rose-500/25 transition-all cursor-pointer"
+                  title="Admin Operations Console"
                 >
                   <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
-                  <span className="hidden md:inline">Admin</span>
+                  <span className="hidden lg:inline">Admin</span>
                 </button>
               )}
 
-              {/* Account Level & Profile trigger */}
-              <button
-                onClick={onOpenProfile}
-                className="hidden sm:flex items-center px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 hover:border-accent-primary/60 text-xs font-mono font-bold text-slate-200 transition-all"
-                title="View Career Dossier & Cosmetics"
-              >
-                <span>Lv. {user.profile.accountLevel}</span>
-              </button>
-
-              {/* Rank Pill (Hidden in Unranked Impostor Mode) */}
+              {/* Active Rank Chip */}
               {activeGame === 'IMPOSTOR' ? (
-                <div className="hidden sm:flex items-center gap-1.5 bg-rose-950/50 border border-rose-500/30 px-2.5 py-1 rounded-xl text-[11px] font-black uppercase tracking-wider text-rose-300">
+                <div className="hidden md:flex items-center gap-1.5 bg-rose-950/40 border border-rose-500/30 px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold uppercase tracking-wider text-rose-300">
                   <Fingerprint className="w-3.5 h-3.5 text-rose-400" />
-                  <span>Unranked Spy</span>
+                  <span>Unranked</span>
                 </div>
               ) : (
                 activeRank && (
-                  <div
+                  <button
+                    type="button"
                     onClick={onOpenProfile}
-                    className="bg-slate-900/80 border border-slate-800 hover:border-slate-700 px-2 sm:px-3 py-1 rounded-xl cursor-pointer transition-all"
-                    title="View Rank Standing"
+                    className="hidden sm:flex items-center bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-amber-400/35 px-2.5 py-1 rounded-xl cursor-pointer transition-all"
+                    title="View Competitive Standing"
                   >
                     <RankEmblem
                       tier={activeRank.tier}
@@ -162,47 +221,57 @@ export const Navbar: React.FC<NavbarProps> = ({
                       scientistPoints={activeRank.scientistPoints}
                       size="sm"
                     />
-                  </div>
+                  </button>
                 )
               )}
 
-              {/* User menu / Logout */}
-              <div className="flex items-center gap-1 sm:gap-2 pl-1.5 sm:pl-2 border-l border-slate-800">
-                <button
-                  onClick={onOpenProfile}
-                  className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white transition-colors"
-                >
-                  <UserIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
-                  <span className="hidden md:inline">{user.displayName || user.username}</span>
-                </button>
-                <button
-                  onClick={logout}
-                  className="p-1.5 sm:p-2 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 border border-slate-700 hover:border-rose-500/30 transition-colors"
-                  title="Log Out"
-                >
-                  <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </button>
-              </div>
+              {/* Profile & Level Pill */}
+              <button
+                onClick={onOpenProfile}
+                className="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] hover:border-white/[0.2] transition-all cursor-pointer"
+                title="Open Scholar Dossier & Cosmetics"
+              >
+                <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-300/25 to-violet-500/30 border border-amber-400/30 flex items-center justify-center text-[10px] font-mono font-black text-amber-200">
+                  {(user.displayName || user.username).slice(0, 2).toUpperCase()}
+                </div>
+                <div className="hidden md:flex flex-col text-left leading-none">
+                  <span className="text-xs font-bold text-white max-w-[100px] truncate">
+                    {user.displayName || user.username}
+                  </span>
+                  <span className="text-[9px] font-mono font-bold text-amber-400/90 mt-0.5">
+                    LVL {user.profile.accountLevel}
+                  </span>
+                </div>
+                <UserIcon className="w-3.5 h-3.5 text-slate-400 md:hidden" />
+              </button>
+
+              <button
+                onClick={logout}
+                className="p-2 rounded-xl bg-white/[0.03] hover:bg-rose-500/15 hover:text-rose-300 text-slate-400 border border-white/[0.08] hover:border-rose-500/35 transition-colors cursor-pointer"
+                title="Sign Out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 sm:gap-2">
               <button
-                onClick={loginAsGuest}
-                className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 flex items-center gap-1.5 transition-all shadow-sm"
-                title="Play instantly without signing up"
+                onClick={() => loginAsGuest().catch(() => {})}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border border-white/[0.1] flex items-center gap-1.5 transition-all cursor-pointer"
+                title="Play instantly as Guest"
               >
-                <Zap className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="hidden xs:inline">Guest</span>
+                <Zap className="w-3.5 h-3.5 text-amber-400" />
+                <span className="hidden sm:inline">Guest</span>
               </button>
               <button
                 onClick={() => onOpenAuth('login')}
-                className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:text-white hover:bg-slate-800/60 transition-colors"
+                className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
-                Log In
+                Sign In
               </button>
               <button
                 onClick={() => onOpenAuth('register')}
-                className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-accent-primary hover:bg-indigo-500 text-white shadow-glow transition-all active:scale-95"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 shadow-glowGold transition-all active:scale-95 cursor-pointer"
               >
                 Register
               </button>

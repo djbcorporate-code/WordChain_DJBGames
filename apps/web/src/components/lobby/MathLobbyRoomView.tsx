@@ -65,7 +65,9 @@ export const MathLobbyRoomView: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fadeIn">
       {/* Header Banner */}
-      <div className="bg-surface border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="obsidian-panel rounded-3xl overflow-hidden shadow-obsidian">
+        <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500" />
+        <div className="p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30">
@@ -115,6 +117,7 @@ export const MathLobbyRoomView: React.FC = () => {
           >
             <LogOut className="w-4 h-4" /> Leave
           </button>
+        </div>
         </div>
       </div>
 

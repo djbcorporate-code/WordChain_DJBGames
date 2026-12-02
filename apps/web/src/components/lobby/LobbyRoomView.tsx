@@ -30,7 +30,8 @@ export const LobbyRoomView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-6 space-y-3 sm:space-y-4 animate-fadeIn">
       {/* Lobby Header Card */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-surface border border-slate-800 p-3.5 sm:p-5 md:p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-5">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl obsidian-panel p-3.5 sm:p-5 md:p-6 shadow-obsidian flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-5">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500" />
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 uppercase">

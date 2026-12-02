@@ -79,7 +79,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fadeIn">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fadeIn">
       {/* Alerts */}
       {(error || kickedNotice) && (
         <div className="rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-rose-200">
@@ -100,11 +100,12 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
       )}
 
       {/* CEO Labs Executive Command Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#0B101E] border border-slate-800/90 p-6 sm:p-8 shadow-2xl">
-        <div className="absolute -top-28 -right-28 w-80 h-80 bg-violet-500/15 blur-3xl rounded-full pointer-events-none" />
-        <div className="absolute -bottom-28 -left-24 w-72 h-72 bg-amber-500/10 blur-3xl rounded-full pointer-events-none" />
+      <section className="relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid">
+        <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
+        <div className="absolute -top-28 -right-28 w-80 h-80 bg-violet-500/15 blur-[110px] rounded-full pointer-events-none" />
+        <div className="absolute -bottom-28 -left-24 w-72 h-72 bg-amber-500/10 blur-[110px] rounded-full pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-300 text-[11px] font-mono font-bold uppercase tracking-[0.14em]">
               <Brain className="w-3.5 h-3.5 text-amber-400" />
@@ -140,7 +141,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
           </div>
 
           {/* TriviaLab Rank Standing Card */}
-          <div className="shrink-0 w-full lg:w-72 rounded-2xl bg-slate-950/90 border border-slate-800 p-4 sm:p-5 space-y-3">
+          <div className="shrink-0 w-full lg:w-72 rounded-2xl obsidian-inset p-4 sm:p-5 space-y-3">
             {user ? (
               <>
                 <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-slate-400 font-bold">
@@ -204,7 +205,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
       {/* 4 Mode Launch Cards */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* CASUAL MATCHMAKING */}
-        <div className="rounded-3xl bg-[#0B101E] border border-slate-800 hover:border-violet-500/60 p-6 flex flex-col justify-between gap-5 shadow-xl transition-all">
+        <div className="rounded-3xl obsidian-card hover:border-violet-400/50 p-6 flex flex-col justify-between gap-5 transition-all">
           <div className="space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300">
@@ -252,7 +253,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
         </div>
 
         {/* RANKED ARENA */}
-        <div className="rounded-3xl bg-[#0B101E] border border-slate-800 hover:border-amber-400/60 p-6 flex flex-col justify-between gap-5 shadow-xl transition-all">
+        <div className="rounded-3xl obsidian-card hover:border-amber-400/50 p-6 flex flex-col justify-between gap-5 transition-all">
           <div className="space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
@@ -307,7 +308,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
         </div>
 
         {/* PRIVATE ROOM */}
-        <div className="rounded-3xl bg-[#0B101E] border border-slate-800 hover:border-cyan-400/60 p-6 flex flex-col justify-between gap-5 shadow-xl transition-all">
+        <div className="rounded-3xl obsidian-card hover:border-cyan-400/50 p-6 flex flex-col justify-between gap-5 transition-all">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
@@ -336,7 +337,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
         </div>
 
         {/* SOLO PRACTICE */}
-        <div className="rounded-3xl bg-[#0B101E] border border-slate-800 hover:border-emerald-400/60 p-6 flex flex-col justify-between gap-5 shadow-xl transition-all">
+        <div className="rounded-3xl obsidian-card hover:border-emerald-400/50 p-6 flex flex-col justify-between gap-5 transition-all">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
@@ -366,7 +367,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
       </section>
 
       {/* Curated 12-Domain Executive Index (Click any domain to jump straight into Practice) */}
-      <section className="rounded-3xl bg-[#0B101E] border border-slate-800/90 p-5 sm:p-6 space-y-4">
+      <section className="rounded-3xl obsidian-panel p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-400 font-bold block">

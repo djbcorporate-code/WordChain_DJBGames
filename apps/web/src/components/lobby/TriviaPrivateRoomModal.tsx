@@ -50,8 +50,9 @@ export const TriviaPrivateRoomModal: React.FC<TriviaPrivateRoomModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg rounded-3xl bg-[#0B101E] border border-slate-800 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-lg rounded-3xl obsidian-panel shadow-obsidian overflow-hidden">
+        <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         <div className="absolute -top-24 -right-24 w-64 h-64 bg-violet-500/15 blur-3xl rounded-full pointer-events-none" />
 
         {/* Header */}

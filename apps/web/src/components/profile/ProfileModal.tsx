@@ -95,19 +95,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-2xl max-h-[90vh] bg-surface border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col space-y-5 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-2xl max-h-[90vh] obsidian-panel rounded-3xl p-5 sm:p-8 shadow-obsidian flex flex-col space-y-5 overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-accent-primary to-accent-secondary flex items-center justify-center text-slate-950 shadow-glow font-black text-lg">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-300 to-violet-500 flex items-center justify-center text-slate-950 shadow-glowGold font-mono font-black text-lg">
               {targetUsername.slice(0, 2).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-black text-white">{targetUsername}</h2>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-800 text-accent-secondary border border-slate-700">
-                  Lvl {profileData?.accountLevel || 1}
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-white">{targetUsername}</h2>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                  LVL {profileData?.accountLevel || 1}
                 </span>
               </div>
               <p className="text-xs text-slate-400 font-mono">
@@ -118,14 +119,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800/80 text-xs font-bold">
+        <div className="flex items-center gap-2 obsidian-inset p-1.5 rounded-2xl text-xs font-bold">
           <button
             onClick={() => setActiveTab('OVERVIEW')}
             className={`flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${

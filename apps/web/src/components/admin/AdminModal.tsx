@@ -139,8 +139,9 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-4xl max-h-[90vh] bg-surface border border-rose-900/50 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col space-y-5 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-4xl max-h-[90vh] obsidian-panel border border-rose-500/30 rounded-3xl p-5 sm:p-8 shadow-obsidian flex flex-col space-y-5 overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-rose-500 via-red-500 to-amber-400" />
         {/* Glow backdrop */}
         <div className="absolute top-0 right-0 -mt-16 -mr-16 w-80 h-80 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
 

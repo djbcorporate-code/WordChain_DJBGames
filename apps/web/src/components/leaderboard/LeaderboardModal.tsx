@@ -92,40 +92,41 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-4xl max-h-[90vh] bg-surface border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col space-y-5 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-4xl max-h-[90vh] obsidian-panel rounded-3xl p-5 sm:p-8 shadow-obsidian flex flex-col space-y-5 overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         {/* Glow background */}
-        <div className="absolute top-0 right-0 -mt-16 -mr-16 w-80 h-80 bg-accent-primary/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 -mt-16 -mr-16 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center shadow-glow">
-              <Trophy className="w-6 h-6 text-slate-950 fill-current" />
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-300 to-yellow-500 flex items-center justify-center shadow-glowGold">
+              <Trophy className="w-5 h-5 text-slate-950 fill-current" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-black text-white">Global Leaderboards</h2>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-white">Global Leaderboards</h2>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
                   <Flame className="w-3 h-3 animate-pulse" /> {seasonName}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Top scholars competing across all 11 Academic Tiers
+                Top contenders across all 11 Academic Tiers &amp; 4 Ranked Ladders
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Game Filter Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/70 p-1.5 rounded-2xl border border-slate-800 text-xs font-black">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 obsidian-inset p-1.5 rounded-2xl text-xs font-bold">
           <button
             onClick={() => {
               setGameType('WORDCHAIN');

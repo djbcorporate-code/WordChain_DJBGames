@@ -2,6 +2,7 @@ import { GameType, TriviaCategoryId } from '@wordchain/shared';
 import React, { useState } from 'react';
 import { AdminModal } from './components/admin/AdminModal.js';
 import { AuthModal } from './components/AuthModal.js';
+import { BrandLogo } from './components/BrandLogo.js';
 import { LeaderboardModal } from './components/leaderboard/LeaderboardModal.js';
 import { ImpostorIntroOverlay } from './components/impostor/ImpostorIntroOverlay.js';
 import { ChessLobbyRoomView } from './components/lobby/ChessLobbyRoomView.js';
@@ -141,10 +142,12 @@ export const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-slate-100">
+    <div className="min-h-screen flex flex-col bg-transparent text-slate-100">
       {!hideNavbar && (
         <Navbar
           activeGame={activeNavGame}
+          canSwitchGames={!currentRoom && !mathRoom && !chessRoom && !impostorRoom && !triviaRoom}
+          onSelectGame={handleSelectGame}
           onReturnToCatalog={handleReturnToCatalog}
           onOpenAuth={handleOpenAuth}
           onOpenLeaderboard={() => setLeaderboardModalOpen(true)}
@@ -229,10 +232,19 @@ export const AppContent: React.FC = () => {
       </main>
 
       {showFooter && (
-        <footer className="border-t border-slate-900 bg-surface/50 py-5 text-center text-xs text-slate-500 shrink-0">
-          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <span>DJB Arcade &copy; 2026. Multi-Game Competitive Arena Portal.</span>
-            <span className="font-mono text-[11px] text-slate-400">WordChain · MathBlitz · Sovereign Chess · Who Is The Impostor · TriviaLab</span>
+        <footer className="border-t border-white/[0.07] bg-[#05070E]/90 py-5 text-xs text-slate-500 shrink-0">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <BrandLogo size="xs" />
+              <span className="font-display font-bold text-slate-300">
+                DJB<span className="text-gold-400">Arcade</span>
+              </span>
+              <span className="text-slate-700">|</span>
+              <span>&copy; 2026 Executive Multi-Game Portal</span>
+            </div>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
+              WordChain · MathBlitz · Sovereign Chess · Impostor · TriviaLab
+            </span>
           </div>
         </footer>
       )}

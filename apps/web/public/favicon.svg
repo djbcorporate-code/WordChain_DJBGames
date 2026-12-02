@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#11182E" />
+      <stop offset="55%" stop-color="#070A14" />
+      <stop offset="100%" stop-color="#04060C" />
+    </linearGradient>
+    <linearGradient id="rim" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="45%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#818CF8" />
+    </linearGradient>
+    <linearGradient id="gold" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="55%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+    <linearGradient id="prism" x1="20" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Chamfered Obsidian Crest -->
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#bg)" stroke="url(#rim)" stroke-width="2.5" />
+
+  <!-- Subtle Inner Hairline Frame -->
+  <rect x="8.5" y="8.5" width="47" height="47" rx="11.5" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1" />
+
+  <!-- Geometric Crown Accent -->
+  <path d="M24 17.5L32 13L40 17.5" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Interlocked Geometric DJB Monogram Crest -->
+  <!-- Left Pillar & Arc (D) -->
+  <path d="M18 22H28.5C35 22 39.5 26.2 39.5 32.5C39.5 38.8 35 43 28.5 43H18V22Z" stroke="url(#gold)" stroke-width="4.2" stroke-linejoin="round" />
+
+  <!-- Precision Center/Right Vector Blade (J / B Prism) -->
+  <path d="M34 22H44.5C47.5 22 49.5 24 49.5 26.8C49.5 29.2 47.8 31 45.2 31.6C48.2 32.2 50 34.4 50 37.3C50 40.7 47.4 43 43.5 43H33.5" stroke="url(#prism)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Apex Core Diamond -->
+  <path d="M27.5 29.5L31 32.5L27.5 35.5L24 32.5Z" fill="url(#gold)" />
+
+  <!-- Executive Bottom Telemetry Bar -->
+  <rect x="21" y="49" width="22" height="2.4" rx="1.2" fill="url(#gold)" fill-opacity="0.85" />
+</svg>

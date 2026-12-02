@@ -45,27 +45,31 @@ export const MathPrivateRoomModal: React.FC<MathPrivateRoomModalProps> = ({ isOp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-surface border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto obsidian-panel rounded-3xl p-6 sm:p-7 shadow-obsidian space-y-5 overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500" />
         <button
           onClick={onClose}
-          className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors absolute right-5 top-5"
+          className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.07] transition-colors absolute right-5 top-5 cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+          <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
             <Calculator className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-black text-white">MathBlitz Private Room</h2>
+            <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-amber-400 font-bold block">
+              MathBlitz Lobby
+            </span>
+            <h2 className="text-xl font-display font-bold text-white">MathBlitz Private Room</h2>
             <p className="text-xs text-slate-400">Host 2–6 players · Custom operation &amp; race timer</p>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+        <div className="grid grid-cols-2 gap-2 obsidian-inset p-1.5 rounded-2xl">
           <button
             onClick={() => setActiveTab('CREATE')}
             className={`py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
