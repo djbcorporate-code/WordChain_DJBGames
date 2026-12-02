@@ -135,7 +135,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
                 Fuzzy Free-Text Grading
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-800 text-amber-300">
-                {TRIVIA_QUESTION_BANK.length} Curated Briefings · 12 Domains
+                {TRIVIA_QUESTION_BANK.length} Curated Briefings · {TRIVIA_CATEGORIES.length} Domains
               </span>
             </div>
           </div>
@@ -233,7 +233,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
                 onChange={(e) => setCasualCategory(e.target.value as TriviaCategoryId)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-100 outline-none focus:border-violet-400"
               >
-                <option value="MIXED">Executive Mix (All 12 Domains)</option>
+                <option value="MIXED">Pinoy Executive Mix (All {TRIVIA_CATEGORIES.length} Domains)</option>
                 {TRIVIA_CATEGORIES.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     [{cat.shortCode}] {cat.label}
@@ -265,9 +265,9 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
             </div>
 
             <div>
-              <h2 className="text-xl font-black text-white">Ranked Arena (Executive Mix)</h2>
+              <h2 className="text-xl font-black text-white">Ranked Arena (Pinoy Mix)</h2>
               <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                MMR-matched 10-round showdown across all 12 knowledge domains. Out-wager rivals to climb from Nursery to Chief Scientist.
+                MMR-matched 10-round showdown across all {TRIVIA_CATEGORIES.length} Philippine &amp; global domains. Out-wager rivals to climb from Nursery to Chief Scientist.
               </p>
             </div>
 
@@ -351,7 +351,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
             <div>
               <h2 className="text-xl font-black text-white">Solo &amp; AI Practice Lab</h2>
               <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                Sharpen your 1–10 wagering discipline in Pure Solo Score Chase (target 55/55) or duel 2 AI Scholars across any of the 12 domains at your own debrief pace.
+                Sharpen your 1–10 wagering discipline in Pure Solo Score Chase (target 55/55) or duel 2 AI Scholars across any of the {TRIVIA_CATEGORIES.length} domains at your own debrief pace.
               </p>
             </div>
           </div>
@@ -374,12 +374,12 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
               Curated Intelligence Bank
             </span>
             <h3 className="text-base sm:text-lg font-black text-white">
-              12 Knowledge Domains · Click Any Domain to Practice Instantly
+              {TRIVIA_CATEGORIES.length} Curated Domains · Click Any Domain to Practice Instantly
             </h3>
           </div>
           <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-violet-400" />
-            27 verified briefings per domain
+            30 verified briefings per domain
           </span>
         </div>
 

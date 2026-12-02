@@ -2,6 +2,7 @@ import {
   DEFAULT_TRIVIA_SETTINGS,
   TRIVIA_ANSWER_PRESETS,
   TRIVIA_CATEGORIES,
+  TRIVIA_QUESTION_BANK,
   TRIVIA_WAGER_PRESETS,
   TriviaCategoryId,
   TriviaDifficultyFilter,
@@ -118,7 +119,9 @@ export const TriviaPrivateRoomModal: React.FC<TriviaPrivateRoomModalProps> = ({
                   onChange={(e) => setCategory(e.target.value as TriviaCategoryId)}
                   className="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-400 px-3.5 py-2.5 text-sm font-semibold text-slate-100 outline-none"
                 >
-                  <option value="MIXED">Executive Mix (All 12 Categories · 324 Qs)</option>
+                  <option value="MIXED">
+                    Pinoy Executive Mix (All {TRIVIA_CATEGORIES.length} Domains · {TRIVIA_QUESTION_BANK.length} Qs)
+                  </option>
                   {TRIVIA_CATEGORIES.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       [{cat.shortCode}] {cat.label}

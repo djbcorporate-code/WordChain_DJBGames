@@ -277,7 +277,7 @@ export const TriviaLobbyRoomView: React.FC = () => {
                     onChange={(e) => updateSettings({ category: e.target.value as TriviaCategoryId })}
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 disabled:opacity-60 px-3 py-2 text-xs font-bold text-slate-100 outline-none focus:border-violet-400"
                   >
-                    <option value="MIXED">Executive Mix (All 12)</option>
+                    <option value="MIXED">Pinoy Executive Mix (All {TRIVIA_CATEGORIES.length})</option>
                     {TRIVIA_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.id}>
                         [{c.shortCode}] {c.label}

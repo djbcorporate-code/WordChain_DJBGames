@@ -1,4 +1,4 @@
-import { GameType } from '@wordchain/shared';
+import { GameType, TRIVIA_CATEGORIES, TRIVIA_QUESTION_BANK } from '@wordchain/shared';
 import {
   ArrowUpRight,
   Brain,
@@ -176,10 +176,15 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
       name: 'TriviaLab',
       tagline: 'Strategic 1–10 Wager Trivia',
       description:
-        'Inspect only the Category & Theme Clue before wagering single-use point chips 1–10 (max 55 pts). Execute fuzzy-graded free-text answers across 324 briefings and 12 executive domains.',
+        `Inspect only the Category & Theme Clue before wagering single-use point chips 1–10 (max 55 pts). Execute fuzzy-graded free-text answers across ${TRIVIA_QUESTION_BANK.length} curated briefings and ${TRIVIA_CATEGORIES.length} domains covering PH Terms, NBA, PBA, Geography, PH Law, PBB, and Brands.`,
       players: '1–8 Players',
       modeLabel: 'Featured · Ranked + Solo',
-      tags: ['1–10 Unique Stakes', '324 Briefings · 12 Domains', 'Fuzzy Free-Text', 'Solo + Multiplayer'],
+      tags: [
+        '1–10 Unique Stakes',
+        `${TRIVIA_QUESTION_BANK.length} Briefings · ${TRIVIA_CATEGORIES.length} Domains`,
+        'PH Terms · NBA · PBA · PBB',
+        'Solo + Multiplayer',
+      ],
       cta: 'Enter TriviaLab Hub',
       accentBar: 'from-amber-300 via-violet-500 to-cyan-400',
       iconWrap: 'bg-violet-500/15 border-violet-400/35 text-amber-300',

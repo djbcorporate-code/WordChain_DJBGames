@@ -15,12 +15,13 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
   });
 
   describe('Curated Question Bank Integrity', () => {
-    it('contains 300+ unique questions distributed evenly across all 12 categories', () => {
-      expect(TRIVIA_QUESTION_BANK.length).toBeGreaterThanOrEqual(300);
-      expect(TRIVIA_CATEGORIES).toHaveLength(12);
+    it('contains 300 unique questions distributed evenly (10E/10M/10H) across all 10 categories', () => {
+      expect(TRIVIA_QUESTION_BANK).toHaveLength(300);
+      expect(TRIVIA_CATEGORIES).toHaveLength(10);
 
       const seenIds = new Set<string>();
       const countsByCategory = new Map<string, number>();
+      const diffCounts = new Map<string, { EASY: number; MEDIUM: number; HARD: number }>();
 
       for (const q of TRIVIA_QUESTION_BANK) {
         expect(seenIds.has(q.id)).toBe(false);
@@ -32,10 +33,14 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
         expect(q.explanation.trim().length).toBeGreaterThanOrEqual(10);
 
         countsByCategory.set(q.category, (countsByCategory.get(q.category) || 0) + 1);
+        const bucket = diffCounts.get(q.category) || { EASY: 0, MEDIUM: 0, HARD: 0 };
+        bucket[q.difficulty] += 1;
+        diffCounts.set(q.category, bucket);
       }
 
       for (const cat of TRIVIA_CATEGORIES) {
-        expect(countsByCategory.get(cat.id)).toBeGreaterThanOrEqual(25);
+        expect(countsByCategory.get(cat.id)).toBe(30);
+        expect(diffCounts.get(cat.id)).toEqual({ EASY: 10, MEDIUM: 10, HARD: 10 });
       }
     });
 
@@ -59,24 +64,51 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
       });
       const overlap = deck2.filter((q) => deck1.some((d) => d.id === q.id));
       expect(overlap).toHaveLength(0);
+
+      const pbbDeck = drawTriviaDeck({ category: 'PBB_2018_2026', difficulty: 'ALL', count: 10 });
+      expect(pbbDeck).toHaveLength(10);
+      expect(pbbDeck.every((q) => q.category === 'PBB_2018_2026')).toBe(true);
     });
   });
 
   describe('Fuzzy Answer Matcher', () => {
-    it('normalizes articles, diacritics, punctuation, and small number words', () => {
+    it('normalizes English and Filipino articles, diacritics, punctuation, and small number words', () => {
       expect(normalizeTriviaText('  The   Upside-Down! ')).toBe('upside down');
+      expect(normalizeTriviaText('Ang Bayanihan')).toBe('bayanihan');
+      expect(normalizeTriviaText('Si Yamyam Gucong')).toBe('yamyam gucong');
+      expect(normalizeTriviaText('Mga Katipunero')).toBe('katipunero');
       expect(normalizeTriviaText('José Rizal')).toBe('jose rizal');
       expect(normalizeTriviaText('It is five')).toBe('5');
     });
 
-    it('accepts exact, alias, space-collapsed, and minor typo matches', () => {
-      const q = {
-        canonicalAnswer: 'Mitochondria',
-        acceptedAnswers: ['Mitochondrion'],
+    it('accepts exact, alias, space-collapsed, Filipino article-stripped, and minor typo matches', () => {
+      const bayanihanQ = {
+        canonicalAnswer: 'Bayanihan',
+        acceptedAnswers: ['Bayanihan spirit'],
       };
-      expect(evaluateTriviaAnswer('mitochondria', q)).toMatchObject({ isCorrect: true, matchType: 'EXACT' });
-      expect(evaluateTriviaAnswer('Mitochondrion', q)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
-      expect(evaluateTriviaAnswer('mitocondria', q)).toMatchObject({ isCorrect: true, matchType: 'FUZZY' });
+      expect(evaluateTriviaAnswer('bayanihan', bayanihanQ)).toMatchObject({ isCorrect: true, matchType: 'EXACT' });
+      expect(evaluateTriviaAnswer('Ang Bayanihan', bayanihanQ)).toMatchObject({ isCorrect: true, matchType: 'EXACT' });
+      expect(evaluateTriviaAnswer('bayanhan', bayanihanQ)).toMatchObject({ isCorrect: true, matchType: 'FUZZY' });
+
+      const pbaQ = {
+        canonicalAnswer: 'June Mar Fajardo',
+        acceptedAnswers: ['Fajardo', 'The Kraken'],
+      };
+      expect(evaluateTriviaAnswer('Si June Mar Fajardo', pbaQ).isCorrect).toBe(true);
+      expect(evaluateTriviaAnswer('The Kraken', pbaQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+
+      const nbaQ = {
+        canonicalAnswer: 'Shai Gilgeous-Alexander',
+        acceptedAnswers: ['SGA', 'Shai'],
+      };
+      expect(evaluateTriviaAnswer('SGA', nbaQ)).toMatchObject({ isCorrect: true, matchType: 'ALIAS' });
+      expect(evaluateTriviaAnswer('Shai Gilgeous Alexander', nbaQ).isCorrect).toBe(true);
+
+      const brandQ = {
+        canonicalAnswer: 'Jollibee',
+        acceptedAnswers: ['JFC'],
+      };
+      expect(evaluateTriviaAnswer('Jolibee', brandQ)).toMatchObject({ isCorrect: true, matchType: 'FUZZY' });
 
       const multiWord = {
         canonicalAnswer: 'The Upside Down',
@@ -108,7 +140,7 @@ describe('TriviaLab Shared Bank, Fuzzy Matcher & Room Engine', () => {
       const room = new TriviaGameRoom({
         mode: 'PRIVATE',
         hostUserId: 'p1',
-        settings: { category: 'SCIENCE_NATURE', difficulty: 'ALL', wagerSec: 10, answerSec: 20 },
+        settings: { category: 'PH_GENERAL_TERMS', difficulty: 'ALL', wagerSec: 10, answerSec: 20 },
         resultDelayMs: 500,
         callbacks: {
           onMatchEnded: (payload) => {

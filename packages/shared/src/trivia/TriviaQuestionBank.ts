@@ -5,95 +5,81 @@ import {
   TriviaDifficultyFilter,
   TriviaQuestion,
 } from '../types/trivia.types.js';
-import { CULTURE_BANK } from './banks/cultureBank.js';
-import { EXECUTIVE_AND_SPORTS_BANK } from './banks/executiveSportsBank.js';
-import { HUMANITIES_BANK } from './banks/humanitiesBank.js';
-import { STEM_AND_GENERAL_BANK } from './banks/stemBank.js';
+import { BASKETBALL_BANK } from './banks/basketballBank.js';
+import { PH_CORE_BANK } from './banks/phCoreBank.js';
+import { PH_GEO_LAW_BANK } from './banks/phGeoLawBank.js';
+import { PH_MEDIA_BRANDS_BANK } from './banks/phMediaBrandsBank.js';
 
 export const TRIVIA_CATEGORIES: TriviaCategoryMeta[] = [
   {
-    id: 'GENERAL_KNOWLEDGE',
-    label: 'General Knowledge',
-    shortCode: 'GEN',
-    description: 'Essential cross-domain facts, benchmarks, and world trivia.',
-    accent: 'violet',
-  },
-  {
-    id: 'BUSINESS_ECONOMICS',
-    label: 'Business & Economics',
-    shortCode: 'BIZ',
-    description: 'Markets, strategy, macroeconomics, and executive fundamentals.',
+    id: 'PH_GENERAL_TERMS',
+    label: 'PH General Knowledge & Terms',
+    shortCode: 'PH',
+    description: 'Filipino cultural terms, values, festivals, symbols, and everyday Pinoy concepts.',
     accent: 'amber',
   },
   {
-    id: 'SCIENCE_NATURE',
-    label: 'Science & Nature',
-    shortCode: 'SCI',
-    description: 'Physics, biology, chemistry, astronomy, and Earth systems.',
-    accent: 'emerald',
-  },
-  {
-    id: 'TECH_INNOVATION',
-    label: 'Tech & Innovation',
-    shortCode: 'TECH',
-    description: 'Computing pioneers, software architecture, AI, and cryptography.',
-    accent: 'cyan',
-  },
-  {
-    id: 'HISTORY_CIVILIZATIONS',
-    label: 'World History',
-    shortCode: 'HIS',
-    description: 'Empires, revolutions, treaties, and turning points of humanity.',
+    id: 'NBA',
+    label: 'NBA Basketball',
+    shortCode: 'NBA',
+    description: 'Legends, rules, Filipino-NBA ties, and verified 2024–2026 champions & MVPs.',
     accent: 'orange',
   },
   {
-    id: 'GEOGRAPHY_WORLD',
-    label: 'World Geography',
-    shortCode: 'GEO',
-    description: 'Capitals, borders, peaks, rivers, and planetary extremes.',
-    accent: 'teal',
+    id: 'PBA',
+    label: 'PBA Basketball',
+    shortCode: 'PBA',
+    description: 'Asia’s first pro league, 4-point line era, June Mar, Ginebra, Meralco & legends.',
+    accent: 'cyan',
   },
   {
-    id: 'MOVIES_CINEMA',
-    label: 'Movies & Cinema',
-    shortCode: 'FILM',
-    description: 'Oscar winners, directors, iconic scenes, and world cinema.',
+    id: 'GEOGRAPHY',
+    label: 'PH & World Geography',
+    shortCode: 'GEO',
+    description: 'Philippine islands, peaks, provinces, rivers, plus ASEAN & world landmarks.',
+    accent: 'emerald',
+  },
+  {
+    id: 'PH_LAW',
+    label: 'Philippine Law & Maxims',
+    shortCode: 'LAW',
+    description: '1987 Constitution, landmark Republic Acts, courts, and classic Latin legal terms.',
+    accent: 'violet',
+  },
+  {
+    id: 'PBB_2018_2026',
+    label: 'Pinoy Big Brother (2018–2026)',
+    shortCode: 'PBB',
+    description: 'Otso, Connect, Kumunity S10, Gen 11, Celebrity Collab 2025–2026 & Bahay ni Kuya.',
     accent: 'rose',
   },
   {
-    id: 'MUSIC_ARTS',
-    label: 'Music & Arts',
-    shortCode: 'ART',
-    description: 'Masterpieces, composers, movements, and landmark albums.',
-    accent: 'fuchsia',
-  },
-  {
-    id: 'SPORTS_ATHLETICS',
-    label: 'Sports & Athletics',
-    shortCode: 'SPT',
-    description: 'World records, championships, icons, and Olympic glory.',
+    id: 'BRANDS',
+    label: 'Philippine & Global Brands',
+    shortCode: 'BRND',
+    description: 'Iconic Pinoy companies, mall & food staples, fintechs, and global favorites in PH.',
     accent: 'sky',
   },
   {
-    id: 'GAMING_ESPORTS',
-    label: 'Gaming & Esports',
-    shortCode: 'GAME',
-    description: 'Classic franchises, esports dynasties, and industry legends.',
+    id: 'PH_HISTORY',
+    label: 'Philippine History & Heritage',
+    shortCode: 'HIS',
+    description: 'National heroes, Katipunan, EDSA 1986, treaties, and defining historical moments.',
     accent: 'indigo',
   },
   {
-    id: 'MYTHOLOGY_FOLKLORE',
-    label: 'Mythology & Folklore',
-    shortCode: 'MYTH',
-    description: 'Olympian gods, Norse legends, world folklore, and epics.',
-    accent: 'purple',
+    id: 'PH_SHOWBIZ_OPM',
+    label: 'Pinoy Showbiz & OPM',
+    shortCode: 'POP',
+    description: 'OPM bands, P-pop icons, classic Pinoy films, teleseryes, and Miss Universe PH.',
+    accent: 'fuchsia',
   },
   {
-    id: 'LITERATURE_LANGUAGE',
-    label: 'Literature & Language',
-    shortCode: 'LIT',
-    description: 'Classic novels, authors, poetry, and linguistic craft.',
-    accent: 'lime',
+    id: 'PH_FOOD_LIFESTYLE',
+    label: 'Pinoy Cuisine & Everyday Life',
+    shortCode: 'FOOD',
+    description: 'Regional dishes, street food favorites, merienda classics, and dining customs.',
+    accent: 'teal',
   },
 ];
 
@@ -104,14 +90,14 @@ export const TRIVIA_CATEGORY_MAP: Record<TriviaConcreteCategoryId, TriviaCategor
   }, {} as Record<TriviaConcreteCategoryId, TriviaCategoryMeta>);
 
 export const TRIVIA_QUESTION_BANK: TriviaQuestion[] = [
-  ...STEM_AND_GENERAL_BANK,
-  ...HUMANITIES_BANK,
-  ...CULTURE_BANK,
-  ...EXECUTIVE_AND_SPORTS_BANK,
+  ...PH_CORE_BANK,
+  ...PH_GEO_LAW_BANK,
+  ...BASKETBALL_BANK,
+  ...PH_MEDIA_BRANDS_BANK,
 ];
 
 export function getTriviaCategoryLabel(category: TriviaCategoryId): string {
-  if (category === 'MIXED') return 'Executive Mix (All 12)';
+  if (category === 'MIXED') return 'Pinoy Executive Mix (All 10)';
   return TRIVIA_CATEGORY_MAP[category]?.label || category;
 }
 
@@ -158,8 +144,6 @@ export function drawTriviaDeck(options: DrawTriviaDeckOptions = {}): TriviaQuest
   const freshPool = byDifficulty.filter((q) => !excludeSet.has(q.id));
   const primaryPool = freshPool.length >= count ? freshPool : byDifficulty;
 
-  // If still fewer than count (e.g. strict single category + single difficulty has 8-10 items),
-  // top up from same category any difficulty, then global bank.
   const fallbackPool =
     primaryPool.length >= count
       ? primaryPool

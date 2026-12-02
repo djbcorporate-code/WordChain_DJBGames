@@ -5,6 +5,7 @@ import {
   TRIVIA_ALL_WAGERS,
   TRIVIA_CATEGORIES,
   TRIVIA_MAX_SCORE,
+  TRIVIA_QUESTION_BANK,
   TRIVIA_TOTAL_ROUNDS,
   TriviaCategoryId,
   TriviaChipUsage,
@@ -360,7 +361,9 @@ export const TriviaPracticeArena: React.FC<TriviaPracticeArenaProps> = ({
                   onChange={(e) => setCategory(e.target.value as TriviaCategoryId)}
                   className="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-400 px-3.5 py-3 text-sm font-bold text-slate-100 outline-none"
                 >
-                  <option value="MIXED">Executive Mix (All 12 Domains · 324 Briefings)</option>
+                  <option value="MIXED">
+                    Pinoy Executive Mix (All {TRIVIA_CATEGORIES.length} Domains · {TRIVIA_QUESTION_BANK.length} Briefings)
+                  </option>
                   {TRIVIA_CATEGORIES.map((c) => (
                     <option key={c.id} value={c.id}>
                       [{c.shortCode}] {c.label}

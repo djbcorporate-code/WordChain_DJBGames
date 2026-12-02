@@ -71,8 +71,8 @@ export function normalizeTriviaText(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Strip leading English articles
-  s = s.replace(/^(the|a|an)\s+/i, '').trim();
+  // Strip leading English and Filipino articles
+  s = s.replace(/^(the|a|an|ang|si|mga)\s+/i, '').trim();
 
   if (!s) return '';
 

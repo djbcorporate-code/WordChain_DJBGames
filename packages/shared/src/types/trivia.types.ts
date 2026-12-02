@@ -5,18 +5,16 @@ export type TriviaDifficultyTier = 'EASY' | 'MEDIUM' | 'HARD';
 export type TriviaDifficultyFilter = 'ALL' | TriviaDifficultyTier;
 
 export type TriviaConcreteCategoryId =
-  | 'GENERAL_KNOWLEDGE'
-  | 'SCIENCE_NATURE'
-  | 'HISTORY_CIVILIZATIONS'
-  | 'GEOGRAPHY_WORLD'
-  | 'MOVIES_CINEMA'
-  | 'MUSIC_ARTS'
-  | 'SPORTS_ATHLETICS'
-  | 'TECH_INNOVATION'
-  | 'GAMING_ESPORTS'
-  | 'MYTHOLOGY_FOLKLORE'
-  | 'LITERATURE_LANGUAGE'
-  | 'BUSINESS_ECONOMICS';
+  | 'PH_GENERAL_TERMS'
+  | 'NBA'
+  | 'PBA'
+  | 'GEOGRAPHY'
+  | 'PH_LAW'
+  | 'PBB_2018_2026'
+  | 'BRANDS'
+  | 'PH_HISTORY'
+  | 'PH_SHOWBIZ_OPM'
+  | 'PH_FOOD_LIFESTYLE';
 
 export type TriviaCategoryId = 'MIXED' | TriviaConcreteCategoryId;
 
