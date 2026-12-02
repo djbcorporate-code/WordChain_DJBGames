@@ -271,7 +271,7 @@ export class AuthService {
 
   private static async initializeGameRanks(userId: string, seasonId: number): Promise<void> {
     const db = await getDb();
-    const games: RankedGameType[] = ['WORDCHAIN', 'MATHRACE', 'CHESS', 'TRIVIA'];
+    const games: RankedGameType[] = ['WORDCHAIN', 'MATHRACE', 'CHESS', 'TRIVIA', 'LYRICS'];
     for (const gameType of games) {
       await db
         .insert(playerRankProfiles)
@@ -339,6 +339,7 @@ export class AuthService {
     const mathRankRow = rankProfiles.find((r) => r.gameType === 'MATHRACE');
     const chessRankRow = rankProfiles.find((r) => r.gameType === 'CHESS');
     const triviaRankRow = rankProfiles.find((r) => r.gameType === 'TRIVIA');
+    const lyricsRankRow = rankProfiles.find((r) => r.gameType === 'LYRICS');
 
     const mapRankRow = (row?: typeof rankProfiles[number]): GameRankStanding =>
       row
@@ -357,6 +358,7 @@ export class AuthService {
     const mathRank = mapRankRow(mathRankRow);
     const chessRank = mapRankRow(chessRankRow);
     const triviaRank = mapRankRow(triviaRankRow);
+    const lyricsRank = mapRankRow(lyricsRankRow);
 
     return {
       id: user.id,
@@ -387,6 +389,7 @@ export class AuthService {
         MATHRACE: mathRank,
         CHESS: chessRank,
         TRIVIA: triviaRank,
+        LYRICS: lyricsRank,
       },
     };
   }

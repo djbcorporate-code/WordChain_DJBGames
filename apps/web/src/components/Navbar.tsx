@@ -6,6 +6,7 @@ import {
   Fingerprint,
   LayoutGrid,
   LogOut,
+  Music,
   ShieldAlert,
   Swords,
   Trophy,
@@ -64,6 +65,12 @@ const NAV_GAMES: {
     activeClass: 'bg-violet-500/15 text-violet-200 border-violet-400/35',
     icon: <Brain className="w-3.5 h-3.5 text-violet-400" />,
   },
+  {
+    id: 'LYRICS',
+    label: 'Lyrics',
+    activeClass: 'bg-fuchsia-500/15 text-fuchsia-200 border-fuchsia-400/35',
+    icon: <Music className="w-3.5 h-3.5 text-fuchsia-400" />,
+  },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -87,6 +94,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       ? user?.gameRanks?.CHESS || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
       : activeGame === 'TRIVIA'
       ? user?.gameRanks?.TRIVIA || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
+      : activeGame === 'LYRICS'
+      ? user?.gameRanks?.LYRICS || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
       : user?.gameRanks?.WORDCHAIN || user?.currentRank;
 
   return (
@@ -122,6 +131,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? '04 // Spy Deduction'
                 : activeGame === 'TRIVIA'
                 ? '05 // TriviaLab Wager'
+                : activeGame === 'LYRICS'
+                ? '06 // Guess The Lyrics'
                 : activeGame === 'WORDCHAIN'
                 ? '01 // WordChain Survival'
                 : 'Executive Multi-Game Suite'}
@@ -130,12 +141,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         {/* Center Command Bar: Quick Game Switcher (Desktop) */}
-        <nav className="hidden xl:flex items-center gap-1 p-1 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+        <nav className="hidden xl:flex items-center gap-0.5 p-1 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
           <button
             type="button"
             disabled={!canSwitchGames}
             onClick={onReturnToCatalog}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-50 ${
+            className={`px-2 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all border cursor-pointer disabled:opacity-50 ${
               activeGame === 'CATALOG'
                 ? 'bg-amber-400/15 text-amber-200 border-amber-400/35'
                 : 'text-slate-400 hover:text-white border-transparent hover:bg-white/[0.04]'
@@ -153,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 disabled={!canSwitchGames && !isActive}
                 onClick={() => canSwitchGames && onSelectGame?.(item.id)}
-                className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`px-2 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition-all border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                   isActive
                     ? item.activeClass
                     : 'text-slate-400 hover:text-slate-100 border-transparent hover:bg-white/[0.04]'
@@ -181,11 +192,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={onOpenLeaderboard}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-400/35 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-400/35 transition-all cursor-pointer"
             title="Global Leaderboards"
           >
             <Trophy className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden md:inline">Ranks</span>
+            <span className="hidden 2xl:inline">Ranks</span>
           </button>
 
           {user ? (

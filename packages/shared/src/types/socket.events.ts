@@ -42,6 +42,13 @@ import {
   TriviaRoundResultPayload,
   TriviaSettings,
 } from './trivia.types.js';
+import {
+  LyricsCategoryId,
+  LyricsPlayerInGame,
+  LyricsRoomSettings,
+  LyricsRoomSummary,
+  LyricsRoundResultPayload,
+} from './lyrics.types.js';
 import { RankProgressionDelta } from './ranking.types.js';
 
 export interface ClientToServerEvents {
@@ -55,6 +62,7 @@ export interface ClientToServerEvents {
     chessVariant?: ChessVariant;
     clockSec?: number;
     triviaCategory?: TriviaCategoryId;
+    lyricsCategory?: LyricsCategoryId;
   }) => void;
   LOBBY_LEAVE_QUEUE: () => void;
   ROOM_CREATE_PRIVATE: (payload?: {
@@ -67,6 +75,7 @@ export interface ClientToServerEvents {
     incrementSec?: number;
     impostorSettings?: Partial<ImpostorSettings>;
     triviaSettings?: Partial<TriviaSettings>;
+    lyricsSettings?: Partial<LyricsRoomSettings>;
   }) => void;
   ROOM_JOIN: (payload: { roomCode: string }) => void;
   ROOM_LEAVE: () => void;
@@ -103,6 +112,10 @@ export interface ClientToServerEvents {
   TRIVIA_SUBMIT_ANSWER: (payload: { answer: string }) => void;
   TRIVIA_SKIP_ANSWER: () => void;
 
+  // Guess The Lyrics Setup & Active Gameplay
+  LYRICS_UPDATE_SETTINGS: (payload: Partial<LyricsRoomSettings>) => void;
+  LYRICS_SUBMIT_ANSWER: (payload: { choiceIndex: number }) => void;
+
   // Reconnection
   ROOM_RECONNECT: (payload: { roomId: string; sessionToken?: string }) => void;
 
@@ -124,6 +137,7 @@ export interface ServerToClientEvents {
     difficulty?: MathDifficulty;
     chessVariant?: ChessVariant;
     triviaCategory?: TriviaCategoryId;
+    lyricsCategory?: LyricsCategoryId;
     position?: number;
     estimatedWaitSec?: number;
   }) => void;
@@ -136,6 +150,7 @@ export interface ServerToClientEvents {
     difficulty?: MathDifficulty;
     chessVariant?: ChessVariant;
     triviaCategory?: TriviaCategoryId;
+    lyricsCategory?: LyricsCategoryId;
     countdownSec: number;
   }) => void;
 
@@ -277,6 +292,17 @@ export interface ServerToClientEvents {
     winnerId: string;
     isDraw?: boolean;
     standings: TriviaPlayerInGame[];
+    deltas: Record<string, RankProgressionDelta>;
+  }) => void;
+
+  // Guess The Lyrics Room & Match Events
+  LYRICS_ROOM_STATE_UPDATE: (payload: LyricsRoomSummary | null) => void;
+  LYRICS_PLAYER_ANSWERED: (payload: { userId: string }) => void;
+  LYRICS_ROUND_ENDED: (payload: LyricsRoundResultPayload) => void;
+  LYRICS_MATCH_ENDED: (payload: {
+    winnerId: string;
+    isDraw?: boolean;
+    standings: LyricsPlayerInGame[];
     deltas: Record<string, RankProgressionDelta>;
   }) => void;
 

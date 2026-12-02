@@ -20,6 +20,8 @@ import {
   TRIVIA_CATEGORY_MAP,
   TRIVIA_MAX_PLAYERS,
   TriviaCategoryId,
+  LYRICS_CATEGORIES,
+  LyricsCategoryId,
   getMathDifficultyForRankTier,
   getMathDifficultyForTiers,
 } from '@wordchain/shared';
@@ -40,6 +42,7 @@ interface QueuedPlayer {
   chessVariant: ChessVariant;
   clockSec: number;
   triviaCategory: TriviaCategoryId;
+  lyricsCategory: LyricsCategoryId;
   mmr: number;
   enqueuedAt: number;
 }
@@ -82,7 +85,8 @@ export class MatchmakingService {
     difficulty: MathDifficulty = DEFAULT_MATH_DIFFICULTY,
     chessVariant: ChessVariant = '2P',
     clockSec: number = CHESS_DEFAULT_CLOCK_SEC,
-    triviaCategory: TriviaCategoryId = 'MIXED'
+    triviaCategory: TriviaCategoryId = 'MIXED',
+    lyricsCategory: LyricsCategoryId = 'ALL_RANDOM'
   ): Promise<boolean> {
     const resolvedDifficulty: MathDifficulty =
       mode === 'RANKED'
@@ -100,6 +104,13 @@ export class MatchmakingService {
         : triviaCategory === 'MIXED' || triviaCategory in TRIVIA_CATEGORY_MAP
         ? triviaCategory
         : 'MIXED';
+    const validLyricsIds = new Set<string>(['ALL_RANDOM', ...LYRICS_CATEGORIES.map((c) => c.id)]);
+    const resolvedLyricsCategory: LyricsCategoryId =
+      mode === 'RANKED'
+        ? 'ALL_RANDOM'
+        : validLyricsIds.has(lyricsCategory)
+        ? lyricsCategory
+        : 'ALL_RANDOM';
 
     // Who Is The Impostor is strictly unranked
     if (gameType === 'IMPOSTOR' && mode === 'RANKED') {
@@ -133,6 +144,7 @@ export class MatchmakingService {
       this.queue[existingIndex].chessVariant = resolvedVariant;
       this.queue[existingIndex].clockSec = resolvedClockSec;
       this.queue[existingIndex].triviaCategory = resolvedTriviaCategory;
+      this.queue[existingIndex].lyricsCategory = resolvedLyricsCategory;
       this.queue[existingIndex].mode = mode;
       this.queue[existingIndex].mmr = mmr;
       return true;
@@ -150,6 +162,7 @@ export class MatchmakingService {
       chessVariant: resolvedVariant,
       clockSec: resolvedClockSec,
       triviaCategory: resolvedTriviaCategory,
+      lyricsCategory: resolvedLyricsCategory,
       mmr,
       enqueuedAt: Date.now(),
     });
@@ -163,6 +176,7 @@ export class MatchmakingService {
       difficulty: gameType === 'MATHRACE' ? resolvedDifficulty : undefined,
       chessVariant: gameType === 'CHESS' ? resolvedVariant : undefined,
       triviaCategory: gameType === 'TRIVIA' ? resolvedTriviaCategory : undefined,
+      lyricsCategory: gameType === 'LYRICS' ? resolvedLyricsCategory : undefined,
       position: this.queue.filter(
         (p) =>
           p.gameType === gameType &&
@@ -174,6 +188,8 @@ export class MatchmakingService {
             ? p.chessVariant === resolvedVariant
             : gameType === 'TRIVIA'
             ? mode === 'RANKED' || p.triviaCategory === resolvedTriviaCategory
+            : gameType === 'LYRICS'
+            ? mode === 'RANKED' || p.lyricsCategory === resolvedLyricsCategory
             : gameType === 'IMPOSTOR'
             ? true
             : p.language === language)
@@ -212,6 +228,8 @@ export class MatchmakingService {
     this.processImpostorCasualQueue();
     this.processTriviaCasualQueue();
     this.processTriviaRankedQueue();
+    this.processLyricsCasualQueue();
+    this.processLyricsRankedQueue();
   }
 
   private generateBotScholar(tier: AcademicRankTier = 'NURSERY', division: number = 3): PlayerInGame {
@@ -780,6 +798,188 @@ export class MatchmakingService {
     room.startCountdown();
     console.log(
       `[Matchmaking] TriviaLab ${mode} (${room.settings.category}) created: ${room.roomCode} with ${totalCount} players`
+    );
+  }
+
+  private generateBotSinger(tier: AcademicRankTier = 'NURSERY', division: number = 3): PlayerInGame {
+    const names = [
+      'OPM_Maestro',
+      'VocalBot_Aria',
+      'VinylBot_80s',
+      'ChartBot_Nova',
+      'QueenFan_Fred',
+      'BalladBot_Leo',
+      'VevoStar_Mia',
+      'KaraokeKing',
+    ];
+    const name = `${names[Math.floor(Math.random() * names.length)]}_${Math.floor(10 + Math.random() * 89)}`;
+    const avatarNum = Math.floor(1 + Math.random() * 4);
+    return {
+      userId: `guest-bot-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      username: name,
+      avatarId: `avatar_0${avatarNum}`,
+      tier,
+      division,
+      lives: 3,
+      isAlive: true,
+      isReady: true,
+      wordsSubmitted: 0,
+      isDisconnected: false,
+    };
+  }
+
+  private processLyricsCasualQueue(): void {
+    const casualQueue = this.queue.filter(
+      (p) => p.gameType === 'LYRICS' && p.mode === 'CASUAL'
+    );
+    if (casualQueue.length === 0) return;
+
+    const now = Date.now();
+    const byCategory = new Map<LyricsCategoryId, QueuedPlayer[]>();
+    for (const p of casualQueue) {
+      const list = byCategory.get(p.lyricsCategory) || [];
+      list.push(p);
+      byCategory.set(p.lyricsCategory, list);
+    }
+
+    for (const [category, group] of byCategory.entries()) {
+      const oldestWaitMs = now - group[0].enqueuedAt;
+      const hasFullRoom = group.length >= 8;
+      const shouldStartWithFewer = group.length >= 2 && oldestWaitMs >= 2500;
+
+      if (hasFullRoom || shouldStartWithFewer) {
+        const batch = group.slice(0, 8);
+        this.removeFromQueue(batch);
+        this.createLyricsMatch(batch, 'CASUAL', category);
+        continue;
+      }
+
+      if (group.length === 1 && oldestWaitMs >= 3500) {
+        const solo = group[0];
+        this.removeFromQueue([solo]);
+        const bots = [
+          this.generateBotSinger('NURSERY', 3),
+          this.generateBotSinger('KINDER', 2),
+        ];
+        this.createLyricsMatch([solo], 'CASUAL', category, bots);
+        continue;
+      }
+
+      this.emitQueueWaitingStatus(group, 'LYRICS', 'CASUAL', { lyricsCategory: category } as any, 3, 1);
+    }
+  }
+
+  private processLyricsRankedQueue(): void {
+    const rankedQueue = this.queue.filter(
+      (p) => p.gameType === 'LYRICS' && p.mode === 'RANKED'
+    );
+    if (rankedQueue.length === 0) return;
+
+    const now = Date.now();
+    if (rankedQueue.length < 2) {
+      const solo = rankedQueue[0];
+      if (solo && now - solo.enqueuedAt >= 5000) {
+        this.removeFromQueue([solo]);
+        const bots = [
+          this.generateBotSinger(solo.playerInfo.tier, solo.playerInfo.division),
+          this.generateBotSinger(solo.playerInfo.tier, solo.playerInfo.division),
+        ];
+        this.createLyricsMatch([solo], 'RANKED', 'ALL_RANDOM', bots);
+        return;
+      }
+      this.emitQueueWaitingStatus(rankedQueue, 'LYRICS', 'RANKED', { lyricsCategory: 'ALL_RANDOM' } as any, 5, 1);
+      return;
+    }
+
+    const sorted = [...rankedQueue].sort((a, b) => a.mmr - b.mmr);
+    const oldestWaitMs = now - sorted[0].enqueuedAt;
+
+    if (sorted.length >= 8) {
+      const pod = sorted.slice(0, 8);
+      this.removeFromQueue(pod);
+      this.createLyricsMatch(pod, 'RANKED', 'ALL_RANDOM');
+      return;
+    }
+
+    if (oldestWaitMs >= 2500) {
+      const pod = sorted.slice(0, 8);
+      const mmrSpread = pod[pod.length - 1].mmr - pod[0].mmr;
+      const maxWait = Math.max(...pod.map((p) => now - p.enqueuedAt));
+      const allowedTolerance = Math.min(400, 150 + Math.floor(maxWait / 2000) * 50);
+
+      if (mmrSpread <= allowedTolerance || maxWait >= 4000) {
+        this.removeFromQueue(pod);
+        this.createLyricsMatch(pod, 'RANKED', 'ALL_RANDOM');
+        return;
+      }
+    }
+
+    this.emitQueueWaitingStatus(rankedQueue, 'LYRICS', 'RANKED', { lyricsCategory: 'ALL_RANDOM' } as any, 6, 2);
+  }
+
+  private createLyricsMatch(
+    players: QueuedPlayer[],
+    mode: 'CASUAL' | 'RANKED',
+    category: LyricsCategoryId = 'ALL_RANDOM',
+    botOpponents: PlayerInGame[] = []
+  ): void {
+    const roomManager = RoomManager.getInstance();
+    const host = players[0];
+    const totalCount = players.length + botOpponents.length;
+
+    const room = roomManager.createLyricsRoom({
+      mode,
+      hostUserId: host.user.userId,
+      maxPlayers: Math.max(2, Math.min(8, totalCount)),
+      settings:
+        mode === 'RANKED'
+          ? { category: 'ALL_RANDOM', difficulty: 'ALL', questionCount: 15, timePerQuestionSec: 15 }
+          : { category, difficulty: 'ALL', questionCount: 10, timePerQuestionSec: 15 },
+    });
+
+    this.bindCallbacksFn!(room);
+
+    for (const p of players) {
+      room.addPlayer({
+        userId: p.playerInfo.userId,
+        username: p.playerInfo.username,
+        avatarId: p.playerInfo.avatarId,
+        tier: p.playerInfo.tier,
+        division: p.playerInfo.division,
+        isReady: true,
+      });
+
+      p.socket.join(room.roomId);
+      p.socket.data.roomId = room.roomId;
+
+      p.socket.emit('QUEUE_STATUS', { inQueue: false });
+      p.socket.emit('MATCH_FOUND', {
+        roomId: room.roomId,
+        gameType: 'LYRICS',
+        mode,
+        lyricsCategory: room.settings.category,
+        countdownSec: 3,
+      });
+    }
+
+    for (const bot of botOpponents) {
+      room.addPlayer({
+        userId: bot.userId,
+        username: bot.username,
+        avatarId: bot.avatarId,
+        tier: bot.tier,
+        division: bot.division,
+        isReady: true,
+      });
+    }
+
+    for (const p of players) {
+      p.socket.emit('LYRICS_ROOM_STATE_UPDATE', room.getSummaryForUser(p.playerInfo.userId));
+    }
+
+    room.startCountdown();
+    console.log(
+      `[Matchmaking] Guess The Lyrics ${mode} (${room.settings.category}) created: ${room.roomCode} with ${totalCount} players`
     );
   }
 

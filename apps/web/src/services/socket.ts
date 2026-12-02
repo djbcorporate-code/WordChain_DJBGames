@@ -18,6 +18,8 @@ import {
   SkillType,
   TriviaCategoryId,
   TriviaSettings,
+  LyricsCategoryId,
+  LyricsRoomSettings,
   WordRejectionReason,
 } from '@wordchain/shared';
 import { io, Socket } from 'socket.io-client';
@@ -275,6 +277,30 @@ class SocketService {
 
   public skipTriviaAnswer(): void {
     this.getSocket().emit('TRIVIA_SKIP_ANSWER');
+  }
+
+  // Guess The Lyrics Emitters
+  public joinLyricsQueue(mode: GameMode = 'CASUAL', lyricsCategory: LyricsCategoryId = 'ALL_RANDOM'): void {
+    this.getSocket().emit('LOBBY_JOIN_QUEUE', {
+      gameType: 'LYRICS',
+      mode,
+      lyricsCategory,
+    });
+  }
+
+  public createLyricsPrivateRoom(lyricsSettings?: Partial<LyricsRoomSettings>): void {
+    this.getSocket().emit('ROOM_CREATE_PRIVATE', {
+      gameType: 'LYRICS',
+      lyricsSettings,
+    });
+  }
+
+  public updateLyricsSettings(patch: Partial<LyricsRoomSettings>): void {
+    this.getSocket().emit('LYRICS_UPDATE_SETTINGS', patch);
+  }
+
+  public submitLyricsAnswer(choiceIndex: number): void {
+    this.getSocket().emit('LYRICS_SUBMIT_ANSWER', { choiceIndex });
   }
 
   // Voice Chat Emitters

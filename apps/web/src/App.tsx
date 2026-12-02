@@ -1,14 +1,23 @@
-import { GameType, TriviaCategoryId } from '@wordchain/shared';
+import {
+  GameType,
+  LyricsCategoryId,
+  LyricsDifficultyFilter,
+  LyricsSoloMode,
+  TriviaCategoryId,
+} from '@wordchain/shared';
 import React, { useState } from 'react';
 import { AdminModal } from './components/admin/AdminModal.js';
 import { AuthModal } from './components/AuthModal.js';
 import { BrandLogo } from './components/BrandLogo.js';
 import { LeaderboardModal } from './components/leaderboard/LeaderboardModal.js';
 import { ImpostorIntroOverlay } from './components/impostor/ImpostorIntroOverlay.js';
+import { LyricsSplashOverlay } from './components/lyrics/LyricsSplashOverlay.js';
 import { ChessLobbyRoomView } from './components/lobby/ChessLobbyRoomView.js';
 import { ChessPrivateRoomModal } from './components/lobby/ChessPrivateRoomModal.js';
 import { ImpostorLobbyView } from './components/lobby/ImpostorLobbyView.js';
 import { LobbyRoomView } from './components/lobby/LobbyRoomView.js';
+import { LyricsLobbyRoomView } from './components/lobby/LyricsLobbyRoomView.js';
+import { LyricsPrivateRoomModal } from './components/lobby/LyricsPrivateRoomModal.js';
 import { MathLobbyRoomView } from './components/lobby/MathLobbyRoomView.js';
 import { MathPrivateRoomModal } from './components/lobby/MathPrivateRoomModal.js';
 import { PrivateRoomModal } from './components/lobby/PrivateRoomModal.js';
@@ -21,6 +30,7 @@ import { AuthProvider } from './context/AuthContext.js';
 import { ChessGameProvider, useChessGame } from './context/ChessGameContext.js';
 import { GameProvider, useGame } from './context/GameContext.js';
 import { ImpostorGameProvider, useImpostorGame } from './context/ImpostorGameContext.js';
+import { LyricsGameProvider, useLyricsGame } from './context/LyricsGameContext.js';
 import { MathGameProvider, useMathGame } from './context/MathGameContext.js';
 import { TriviaGameProvider, useTriviaGame } from './context/TriviaGameContext.js';
 import { VoiceChatProvider } from './context/VoiceChatContext.js';
@@ -32,6 +42,9 @@ import { GameCatalogPage } from './pages/GameCatalogPage.js';
 import { ImpostorDashboard } from './pages/ImpostorDashboard.js';
 import { ImpostorLiveArena } from './pages/ImpostorLiveArena.js';
 import { LiveMultiplayerArena } from './pages/LiveMultiplayerArena.js';
+import { LyricsDashboard } from './pages/LyricsDashboard.js';
+import { LyricsLiveArena } from './pages/LyricsLiveArena.js';
+import { LyricsSoloArena } from './pages/LyricsSoloArena.js';
 import { MathDashboard } from './pages/MathDashboard.js';
 import { MathLiveArena } from './pages/MathLiveArena.js';
 import { MathPracticeArena } from './pages/MathPracticeArena.js';
@@ -46,14 +59,18 @@ export const AppContent: React.FC = () => {
   const { chessRoom } = useChessGame();
   const { impostorRoom } = useImpostorGame();
   const { triviaRoom } = useTriviaGame();
+  const { lyricsRoom } = useLyricsGame();
   const [selectedGame, setSelectedGame] = useState<'CATALOG' | GameType>('CATALOG');
   const [showImpostorIntro, setShowImpostorIntro] = useState(false);
+  const [showLyricsSplash, setShowLyricsSplash] = useState(false);
+  const [lyricsSplashSeen, setLyricsSplashSeen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authInitialTab, setAuthInitialTab] = useState<'login' | 'register' | 'verify'>('login');
   const [privateRoomModalOpen, setPrivateRoomModalOpen] = useState(false);
   const [mathPrivateModalOpen, setMathPrivateModalOpen] = useState(false);
   const [chessPrivateModalOpen, setChessPrivateModalOpen] = useState(false);
   const [triviaPrivateModalOpen, setTriviaPrivateModalOpen] = useState(false);
+  const [lyricsPrivateModalOpen, setLyricsPrivateModalOpen] = useState(false);
   const [leaderboardModalOpen, setLeaderboardModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
@@ -63,6 +80,11 @@ export const AppContent: React.FC = () => {
   const [inChessPracticeArena, setInChessPracticeArena] = useState(false);
   const [inTriviaPracticeArena, setInTriviaPracticeArena] = useState(false);
   const [triviaPracticeCategory, setTriviaPracticeCategory] = useState<TriviaCategoryId>('MIXED');
+  const [lyricsSoloConfig, setLyricsSoloConfig] = useState<{
+    mode: LyricsSoloMode;
+    category: LyricsCategoryId;
+    difficulty: LyricsDifficultyFilter;
+  } | null>(null);
 
   const handleOpenAuth = (tab: 'login' | 'register' | 'verify' = 'login') => {
     setAuthInitialTab(tab);
@@ -81,12 +103,14 @@ export const AppContent: React.FC = () => {
   const isWaitingInImpostorLobby =
     impostorRoom && (impostorRoom.status === 'WAITING' || impostorRoom.status === 'COUNTDOWN');
   const isWaitingInTriviaLobby = triviaRoom && triviaRoom.status === 'WAITING';
+  const isWaitingInLyricsLobby = lyricsRoom && lyricsRoom.status === 'WAITING';
   const isWaitingInLobby =
     isWaitingInWordLobby ||
     isWaitingInMathLobby ||
     isWaitingInChessLobby ||
     isWaitingInImpostorLobby ||
-    isWaitingInTriviaLobby;
+    isWaitingInTriviaLobby ||
+    isWaitingInLyricsLobby;
 
   const isInWordLiveMatch =
     currentRoom && (currentRoom.status === 'IN_PROGRESS' || currentRoom.status === 'COUNTDOWN' || currentRoom.status === 'FINISHED');
@@ -101,17 +125,24 @@ export const AppContent: React.FC = () => {
     (triviaRoom.status === 'IN_PROGRESS' ||
       triviaRoom.status === 'COUNTDOWN' ||
       triviaRoom.status === 'FINISHED');
+  const isInLyricsLiveMatch =
+    lyricsRoom &&
+    (lyricsRoom.status === 'IN_PROGRESS' ||
+      lyricsRoom.status === 'COUNTDOWN' ||
+      lyricsRoom.status === 'FINISHED');
 
   const isInMatchMode =
     inPracticeArena ||
     inMathPracticeArena ||
     inChessPracticeArena ||
     inTriviaPracticeArena ||
+    Boolean(lyricsSoloConfig) ||
     isInWordLiveMatch ||
     isInMathLiveMatch ||
     isInChessLiveMatch ||
     isInImpostorLiveMatch ||
-    isInTriviaLiveMatch;
+    isInTriviaLiveMatch ||
+    isInLyricsLiveMatch;
   const hideNavbar = isInMatchMode;
   const showFooter = !isInMatchMode && !isWaitingInLobby;
 
@@ -125,11 +156,14 @@ export const AppContent: React.FC = () => {
     ? 'IMPOSTOR'
     : triviaRoom
     ? 'TRIVIA'
+    : lyricsRoom
+    ? 'LYRICS'
     : selectedGame;
 
   const handleReturnToCatalog = () => {
-    if (!currentRoom && !mathRoom && !chessRoom && !impostorRoom && !triviaRoom) {
+    if (!currentRoom && !mathRoom && !chessRoom && !impostorRoom && !triviaRoom && !lyricsRoom) {
       setShowImpostorIntro(false);
+      setShowLyricsSplash(false);
       setSelectedGame('CATALOG');
     }
   };
@@ -138,6 +172,9 @@ export const AppContent: React.FC = () => {
     setSelectedGame(game);
     if (game === 'IMPOSTOR') {
       setShowImpostorIntro(true);
+    } else if (game === 'LYRICS' && !lyricsSplashSeen) {
+      setShowLyricsSplash(true);
+      setLyricsSplashSeen(true);
     }
   };
 
@@ -146,7 +183,7 @@ export const AppContent: React.FC = () => {
       {!hideNavbar && (
         <Navbar
           activeGame={activeNavGame}
-          canSwitchGames={!currentRoom && !mathRoom && !chessRoom && !impostorRoom && !triviaRoom}
+          canSwitchGames={!currentRoom && !mathRoom && !chessRoom && !impostorRoom && !triviaRoom && !lyricsRoom}
           onSelectGame={handleSelectGame}
           onReturnToCatalog={handleReturnToCatalog}
           onOpenAuth={handleOpenAuth}
@@ -167,6 +204,8 @@ export const AppContent: React.FC = () => {
           <ImpostorLiveArena />
         ) : isInTriviaLiveMatch ? (
           <TriviaLiveArena />
+        ) : isInLyricsLiveMatch ? (
+          <LyricsLiveArena />
         ) : isWaitingInWordLobby ? (
           <LobbyRoomView />
         ) : isWaitingInMathLobby ? (
@@ -177,6 +216,8 @@ export const AppContent: React.FC = () => {
           <ImpostorLobbyView />
         ) : isWaitingInTriviaLobby ? (
           <TriviaLobbyRoomView />
+        ) : isWaitingInLyricsLobby ? (
+          <LyricsLobbyRoomView />
         ) : inPracticeArena ? (
           <PracticeArena onExit={() => setInPracticeArena(false)} />
         ) : inMathPracticeArena ? (
@@ -187,6 +228,13 @@ export const AppContent: React.FC = () => {
           <TriviaPracticeArena
             initialCategory={triviaPracticeCategory}
             onExit={() => setInTriviaPracticeArena(false)}
+          />
+        ) : lyricsSoloConfig ? (
+          <LyricsSoloArena
+            mode={lyricsSoloConfig.mode}
+            category={lyricsSoloConfig.category}
+            difficulty={lyricsSoloConfig.difficulty}
+            onExit={() => setLyricsSoloConfig(null)}
           />
         ) : selectedGame === 'WORDCHAIN' ? (
           <Dashboard
@@ -221,6 +269,14 @@ export const AppContent: React.FC = () => {
               setInTriviaPracticeArena(true);
             }}
           />
+        ) : selectedGame === 'LYRICS' ? (
+          <LyricsDashboard
+            onStartSolo={(cfg) => setLyricsSoloConfig(cfg)}
+            onOpenPrivateRoom={() => setLyricsPrivateModalOpen(true)}
+            onOpenLeaderboard={() => setLeaderboardModalOpen(true)}
+            onOpenProfile={() => handleOpenProfile(undefined)}
+            onOpenAuth={handleOpenAuth}
+          />
         ) : (
           <GameCatalogPage
             onSelectGame={handleSelectGame}
@@ -243,7 +299,7 @@ export const AppContent: React.FC = () => {
               <span>&copy; 2026 Executive Multi-Game Portal</span>
             </div>
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
-              WordChain · MathBlitz · Sovereign Chess · Impostor · TriviaLab
+              WordChain · MathBlitz · Sovereign Chess · Impostor · TriviaLab · Guess The Lyrics
             </span>
           </div>
         </footer>
@@ -252,6 +308,11 @@ export const AppContent: React.FC = () => {
       {/* Animated Classified Briefing Intro when Who Is The Impostor opens */}
       {showImpostorIntro && selectedGame === 'IMPOSTOR' && !impostorRoom && (
         <ImpostorIntroOverlay onComplete={() => setShowImpostorIntro(false)} />
+      )}
+
+      {/* Animated Equalizer Splash Screen when Guess The Lyrics opens (Reference Image 2) */}
+      {showLyricsSplash && selectedGame === 'LYRICS' && !lyricsRoom && !lyricsSoloConfig && (
+        <LyricsSplashOverlay onEnter={() => setShowLyricsSplash(false)} />
       )}
 
       {/* Auth Modal */}
@@ -285,6 +346,12 @@ export const AppContent: React.FC = () => {
         onClose={() => setTriviaPrivateModalOpen(false)}
       />
 
+      {/* Guess The Lyrics Private Room Modal */}
+      <LyricsPrivateRoomModal
+        isOpen={lyricsPrivateModalOpen}
+        onClose={() => setLyricsPrivateModalOpen(false)}
+      />
+
       {/* Global Leaderboards Modal */}
       <LeaderboardModal
         isOpen={leaderboardModalOpen}
@@ -295,6 +362,8 @@ export const AppContent: React.FC = () => {
             ? 'CHESS'
             : activeNavGame === 'TRIVIA'
             ? 'TRIVIA'
+            : activeNavGame === 'LYRICS'
+            ? 'LYRICS'
             : 'WORDCHAIN'
         }
         onClose={() => setLeaderboardModalOpen(false)}
@@ -331,9 +400,11 @@ export const App: React.FC = () => {
           <ChessGameProvider>
             <ImpostorGameProvider>
               <TriviaGameProvider>
-                <VoiceChatProvider>
-                  <AppContent />
-                </VoiceChatProvider>
+                <LyricsGameProvider>
+                  <VoiceChatProvider>
+                    <AppContent />
+                  </VoiceChatProvider>
+                </LyricsGameProvider>
               </TriviaGameProvider>
             </ImpostorGameProvider>
           </ChessGameProvider>

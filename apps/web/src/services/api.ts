@@ -220,4 +220,31 @@ export const api = {
       return request(`/admin/audit-logs?limit=${limit}`);
     },
   },
+
+  lyrics: {
+    async getDailyLeaderboard(date?: string): Promise<{ dateKey: string; entries: any[] }> {
+      const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+      return request(`/lyrics/daily-leaderboard${qs}`);
+    },
+
+    async submitDailyScore(payload: {
+      score: number;
+      correctCount: number;
+      bestStreak: number;
+      avgAnswerTimeMs: number;
+      xpEarned: number;
+    }): Promise<{ dateKey: string; rank: number; alreadySubmitted: boolean; entries: any[] }> {
+      return request('/lyrics/daily-score', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    async submitSoloXp(xpEarned: number): Promise<{ ok: boolean; xpAdded: number }> {
+      return request('/lyrics/solo-xp', {
+        method: 'POST',
+        body: JSON.stringify({ xpEarned }),
+      });
+    },
+  },
 };

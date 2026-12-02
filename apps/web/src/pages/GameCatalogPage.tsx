@@ -1,4 +1,10 @@
-import { GameType, TRIVIA_CATEGORIES, TRIVIA_QUESTION_BANK } from '@wordchain/shared';
+import {
+  GameType,
+  LYRICS_CATEGORIES,
+  LYRICS_QUESTION_BANK,
+  TRIVIA_CATEGORIES,
+  TRIVIA_QUESTION_BANK,
+} from '@wordchain/shared';
 import {
   ArrowUpRight,
   Brain,
@@ -8,6 +14,7 @@ import {
   Hash,
   KeyRound,
   LogIn,
+  Music,
   ShieldCheck,
   Sparkles,
   Swords,
@@ -65,6 +72,13 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
     hiddenMmr: 1000,
   };
   const triviaRank = user?.gameRanks?.TRIVIA || {
+    tier: 'NURSERY' as const,
+    division: 3,
+    rankExp: 0,
+    scientistPoints: 0,
+    hiddenMmr: 1000,
+  };
+  const lyricsRank = user?.gameRanks?.LYRICS || {
     tier: 'NURSERY' as const,
     division: 3,
     rankExp: 0,
@@ -194,19 +208,45 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
       icon: <Brain className="w-6 h-6" />,
       rank: triviaRank,
       filters: ['ALL', 'RANKED', 'STRATEGY_TRIVIA'] as CatalogFilter[],
-      spanClass: 'lg:col-span-12',
-      featured: true,
+      spanClass: 'lg:col-span-6',
+      featured: false,
+    },
+    {
+      id: 'LYRICS' as GameType,
+      code: '06',
+      name: 'Guess The Lyrics',
+      tagline: 'Know the Song. Finish the Line.',
+      description: `Finish iconic lines across ${LYRICS_QUESTION_BANK.length} tracks & ${LYRICS_CATEGORIES.length + 1} categories — OPM 2000–2026, Air Supply, Queen, Kenny Rogers, 80s/90s Classics, Vevo & 2020s hits — with Classic, Ranked, Time Attack, Survival, Daily Challenge & 2–8P Multiplayer.`,
+      players: '1–8 Players',
+      modeLabel: 'NEW · Ranked + 6 Modes',
+      tags: [
+        `${LYRICS_QUESTION_BANK.length} Songs · 9 Genres`,
+        'OPM · 80s/90s · Vevo',
+        'Daily + Time Attack',
+        '2–8P Multiplayer',
+      ],
+      cta: 'Enter Lyrics Studio',
+      accentBar: 'from-pink-500 via-violet-500 to-cyan-400',
+      iconWrap: 'bg-fuchsia-500/15 border-fuchsia-400/35 text-fuchsia-300',
+      hoverBorder: 'hover:border-fuchsia-400/55',
+      ctaStyle:
+        'bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-black shadow-[0_10px_28px_rgba(124,58,237,0.4)]',
+      icon: <Music className="w-6 h-6" />,
+      rank: lyricsRank,
+      filters: ['ALL', 'RANKED', 'STRATEGY_TRIVIA', 'SOCIAL'] as CatalogFilter[],
+      spanClass: 'lg:col-span-6',
+      featured: false,
     },
   ];
 
   const visibleGames = games.filter((g) => g.filters.includes(activeFilter));
 
   const filterButtons: { id: CatalogFilter; label: string; count: number }[] = [
-    { id: 'ALL', label: 'All Arenas', count: 5 },
-    { id: 'RANKED', label: 'Ranked Ladders', count: 4 },
-    { id: 'STRATEGY_TRIVIA', label: 'Strategy & Trivia', count: 2 },
+    { id: 'ALL', label: 'All Arenas', count: 6 },
+    { id: 'RANKED', label: 'Ranked Ladders', count: 5 },
+    { id: 'STRATEGY_TRIVIA', label: 'Strategy & Trivia', count: 3 },
     { id: 'SPEED_WORD', label: 'Word & Speed', count: 2 },
-    { id: 'SOCIAL', label: 'Social Party', count: 1 },
+    { id: 'SOCIAL', label: 'Social Party', count: 2 },
   ];
 
   return (
@@ -226,12 +266,12 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-[0.14em]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                5 Playable Arenas Live
+                6 Playable Arenas Live
               </span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.08]">
-              Five Arenas. <span className="text-gradient">One Executive</span> Profile.
+              Six Arenas. <span className="text-gradient">One Executive</span> Profile.
             </h1>
 
             <p className="text-sm sm:text-[15px] text-slate-400 max-w-2xl leading-relaxed">
@@ -250,7 +290,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                   Direct Room Access
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  Auto-routes any 6-char code into WordChain, MathBlitz, Chess, Impostor, or TriviaLab.
+                  Auto-routes any 6-char code into WordChain, MathBlitz, Chess, Impostor, TriviaLab, or Lyrics.
                 </span>
               </div>
             </div>
@@ -543,7 +583,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
           <ShieldCheck className="w-3.5 h-3.5 text-amber-400" /> Authoritative Real-Time Servers
         </span>
         <span className="hidden sm:inline text-slate-700">•</span>
-        <span>Shared Level &amp; Cosmetics Across All 5 Titles</span>
+        <span>Shared Level &amp; Cosmetics Across All 6 Titles</span>
         <span className="hidden sm:inline text-slate-700">•</span>
         <span>Independent Nursery → Scientist Ladders</span>
       </div>

@@ -4,8 +4,15 @@ import { GameRoom, GameRoomOptions } from './GameRoom.js';
 import { ImpostorGameRoom, ImpostorGameRoomOptions } from './impostor/ImpostorGameRoom.js';
 import { MathGameRoom, MathGameRoomOptions } from './math/MathGameRoom.js';
 import { TriviaGameRoom, TriviaGameRoomOptions } from './trivia/TriviaGameRoom.js';
+import { LyricsGameRoom, LyricsGameRoomOptions } from './lyrics/LyricsGameRoom.js';
 
-export type AnyGameRoom = GameRoom | MathGameRoom | ChessGameRoom | ImpostorGameRoom | TriviaGameRoom;
+export type AnyGameRoom =
+  | GameRoom
+  | MathGameRoom
+  | ChessGameRoom
+  | ImpostorGameRoom
+  | TriviaGameRoom
+  | LyricsGameRoom;
 
 export class RoomManager {
   private static instance: RoomManager | null = null;
@@ -54,6 +61,13 @@ export class RoomManager {
     return room;
   }
 
+  public createLyricsRoom(options: LyricsGameRoomOptions): LyricsGameRoom {
+    const room = new LyricsGameRoom(options);
+    this.rooms.set(room.roomId, room);
+    this.codeIndex.set(room.roomCode.toUpperCase(), room.roomId);
+    return room;
+  }
+
   public getRoom(roomId: string): AnyGameRoom | undefined {
     if (!roomId || typeof roomId !== 'string') return undefined;
     return this.rooms.get(roomId);
@@ -82,6 +96,11 @@ export class RoomManager {
   public getTriviaRoom(roomId: string): TriviaGameRoom | undefined {
     const room = this.getRoom(roomId);
     return room && room.gameType === 'TRIVIA' ? room : undefined;
+  }
+
+  public getLyricsRoom(roomId: string): LyricsGameRoom | undefined {
+    const room = this.getRoom(roomId);
+    return room && room.gameType === 'LYRICS' ? room : undefined;
   }
 
   public getRoomByCode(code: string): AnyGameRoom | undefined {

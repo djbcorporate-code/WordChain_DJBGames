@@ -8,6 +8,7 @@ import {
   Flame,
   Loader2,
   Medal,
+  Music,
   Swords,
   Trophy,
   Users,
@@ -112,7 +113,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Top contenders across all 11 Academic Tiers &amp; 4 Ranked Ladders
+                Top contenders across all 11 Academic Tiers &amp; 5 Ranked Ladders
               </p>
             </div>
           </div>
@@ -126,7 +127,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         </div>
 
         {/* Game Filter Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 obsidian-inset p-1.5 rounded-2xl text-xs font-bold">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 obsidian-inset p-1.5 rounded-2xl text-xs font-bold">
           <button
             onClick={() => {
               setGameType('WORDCHAIN');
@@ -182,6 +183,20 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
           >
             <Brain className="w-3.5 h-3.5" />
             <span>TriviaLab</span>
+          </button>
+          <button
+            onClick={() => {
+              setGameType('LYRICS');
+              setPage(1);
+            }}
+            className={`py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              gameType === 'LYRICS'
+                ? 'bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Music className="w-3.5 h-3.5" />
+            <span>Lyrics</span>
           </button>
         </div>
 

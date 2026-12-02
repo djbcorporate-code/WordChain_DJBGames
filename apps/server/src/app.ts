@@ -10,6 +10,7 @@ import adminRoutes from './modules/admin/admin.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import profileRoutes from './modules/profile/profile.routes.js';
 import leaderboardRoutes from './modules/ranking/leaderboard.routes.js';
+import { lyricsRouter } from './modules/lyrics/lyrics.routes.js';
 import { isAllowedOrigin } from './utils/cors.js';
 
 dotenv.config();
@@ -100,6 +101,9 @@ app.use('/api/v1/profile', profileRoutes);
 
 // Global & Seasonal Leaderboard Routes
 app.use('/api/v1/leaderboards', leaderboardRoutes);
+
+// Guess The Lyrics Daily Challenge & Solo XP Routes
+app.use('/api/v1/lyrics', lyricsRouter);
 
 // Admin Telemetry & Moderation Routes
 app.use('/api/v1/admin', adminRoutes);

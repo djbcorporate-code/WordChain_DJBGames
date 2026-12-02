@@ -18,6 +18,8 @@ import {
   ServerToClientEvents,
   TRIVIA_CATEGORY_MAP,
   TriviaCategoryId,
+  LYRICS_CATEGORIES,
+  LyricsCategoryId,
 } from '@wordchain/shared';
 import { Server, Socket } from 'socket.io';
 import { ChessGameRoom, ChessGameRoomCallbacks } from '../game/chess/ChessGameRoom.js';
@@ -25,6 +27,7 @@ import { GameRoom, GameRoomCallbacks } from '../game/GameRoom.js';
 import { ImpostorGameRoom, ImpostorGameRoomCallbacks } from '../game/impostor/ImpostorGameRoom.js';
 import { MathGameRoom, MathGameRoomCallbacks } from '../game/math/MathGameRoom.js';
 import { TriviaGameRoom, TriviaGameRoomCallbacks } from '../game/trivia/TriviaGameRoom.js';
+import { LyricsGameRoom, LyricsGameRoomCallbacks } from '../game/lyrics/LyricsGameRoom.js';
 import { AnyGameRoom, RoomManager } from '../game/RoomManager.js';
 import { AuthService } from '../modules/auth/auth.service.js';
 import { MatchmakingService } from '../modules/matchmaking/MatchmakingService.js';
@@ -63,6 +66,16 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           candidate.emit('TRIVIA_ROOM_STATE_UPDATE', room.getSummaryForUser(recipientId));
         }
       }
+    } else if (room.gameType === 'LYRICS') {
+      const roomSockets = io.sockets.adapter.rooms.get(room.roomId);
+      if (!roomSockets) return;
+      for (const socketId of roomSockets) {
+        const candidate = io.sockets.sockets.get(socketId) as AuthenticatedSocket | undefined;
+        const recipientId = candidate?.data?.user?.userId;
+        if (candidate && recipientId) {
+          candidate.emit('LYRICS_ROOM_STATE_UPDATE', room.getSummaryForUser(recipientId));
+        }
+      }
     } else {
       io.to(room.roomId).emit('ROOM_STATE_UPDATE', room.getSummary());
     }
@@ -77,6 +90,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       socket.emit('IMPOSTOR_ROOM_STATE_UPDATE', room.getSummaryForUser(socket.data.user.userId));
     } else if (room.gameType === 'TRIVIA') {
       socket.emit('TRIVIA_ROOM_STATE_UPDATE', room.getSummaryForUser(socket.data.user.userId));
+    } else if (room.gameType === 'LYRICS') {
+      socket.emit('LYRICS_ROOM_STATE_UPDATE', room.getSummaryForUser(socket.data.user.userId));
     } else {
       socket.emit('ROOM_STATE_UPDATE', room.getSummary());
     }
@@ -88,6 +103,7 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
     socket.emit('CHESS_ROOM_STATE_UPDATE', null);
     socket.emit('IMPOSTOR_ROOM_STATE_UPDATE', null);
     socket.emit('TRIVIA_ROOM_STATE_UPDATE', null);
+    socket.emit('LYRICS_ROOM_STATE_UPDATE', null);
   }
 
   function findSocketInRoom(roomId: string, targetUserId: string): AuthenticatedSocket | undefined {
@@ -357,6 +373,58 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
     room.setCallbacks(callbacks);
   }
 
+  function bindLyricsRoomCallbacks(room: LyricsGameRoom): void {
+    const callbacks: LyricsGameRoomCallbacks = {
+      onStateChange: () => {
+        emitRoomStateToRoom(room);
+      },
+      onCountdownTick: (payload) => {
+        io.to(room.roomId).emit('ROOM_COUNTDOWN_TICK', payload);
+      },
+      onPlayerAnswered: (payload) => {
+        io.to(room.roomId).emit('LYRICS_PLAYER_ANSWERED', payload);
+      },
+      onRoundEnded: (payload) => {
+        io.to(room.roomId).emit('LYRICS_ROUND_ENDED', payload);
+      },
+      onMatchEnded: async (payload) => {
+        try {
+          const deltas = await RankingService.settleMatchSummary(room.roomId, {
+            roomCode: room.roomCode,
+            gameType: 'LYRICS',
+            mode: room.mode,
+            roundNumber: room.roundNumber,
+            createdAt: room.createdAt,
+            isDraw: payload.isDraw,
+            participants: payload.standings.map((p, idx) => ({
+              userId: p.userId,
+              tier: p.tier,
+              division: p.division,
+              placement: p.placement || idx + 1,
+              activityCount: p.correctCount,
+              eliminatedReason: p.placement === 1 ? 'WINNER' : 'COMPLETED',
+            })),
+          });
+          io.to(room.roomId).emit('LYRICS_MATCH_ENDED', {
+            winnerId: payload.winnerId,
+            isDraw: payload.isDraw,
+            standings: payload.standings,
+            deltas,
+          });
+        } catch (err: any) {
+          console.error(`[Socket] Error settling Guess The Lyrics match ${room.roomId}:`, err);
+          io.to(room.roomId).emit('LYRICS_MATCH_ENDED', {
+            winnerId: payload.winnerId,
+            isDraw: payload.isDraw,
+            standings: payload.standings,
+            deltas: {},
+          });
+        }
+      },
+    };
+    room.setCallbacks(callbacks);
+  }
+
   function bindRoomCallbacks(room: AnyGameRoom): void {
     if (room.gameType === 'MATHRACE') {
       bindMathRoomCallbacks(room);
@@ -366,6 +434,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       bindImpostorRoomCallbacks(room);
     } else if (room.gameType === 'TRIVIA') {
       bindTriviaRoomCallbacks(room);
+    } else if (room.gameType === 'LYRICS') {
+      bindLyricsRoomCallbacks(room);
     } else {
       bindWordRoomCallbacks(room);
     }
@@ -389,7 +459,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           room.gameType === 'MATHRACE' ||
           room.gameType === 'CHESS' ||
           room.gameType === 'IMPOSTOR' ||
-          room.gameType === 'TRIVIA'
+          room.gameType === 'TRIVIA' ||
+          room.gameType === 'LYRICS'
             ? Boolean(player && player.isDisconnected)
             : Boolean(player && (player as PlayerInGame).isAlive && player.isDisconnected);
 
@@ -431,6 +502,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
             ? 'IMPOSTOR'
             : payload?.gameType === 'TRIVIA'
             ? 'TRIVIA'
+            : payload?.gameType === 'LYRICS'
+            ? 'LYRICS'
             : 'WORDCHAIN';
         const mode = payload?.mode || 'CASUAL';
         const language = payload?.language || 'ENGLISH';
@@ -447,6 +520,10 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           rawTriviaCat === 'MIXED' || (rawTriviaCat && rawTriviaCat in TRIVIA_CATEGORY_MAP)
             ? rawTriviaCat
             : 'MIXED';
+        const validLyricsCats = new Set<string>(['ALL_RANDOM', ...LYRICS_CATEGORIES.map((c) => c.id)]);
+        const rawLyricsCat = payload?.lyricsCategory;
+        const lyricsCategory: LyricsCategoryId =
+          rawLyricsCat && validLyricsCats.has(rawLyricsCat) ? rawLyricsCat : 'ALL_RANDOM';
 
         const fullUser = await AuthService.getFullUserProfile(user.userId).catch(() => ({
           id: user.userId,
@@ -486,7 +563,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           difficulty,
           chessVariant,
           clockSec,
-          triviaCategory
+          triviaCategory,
+          lyricsCategory
         );
       } catch (err: any) {
         socket.emit('SOCKET_ERROR', { code: 'QUEUE_FAILED', message: err.message });
@@ -525,6 +603,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
             ? 'IMPOSTOR'
             : payload?.gameType === 'TRIVIA'
             ? 'TRIVIA'
+            : payload?.gameType === 'LYRICS'
+            ? 'LYRICS'
             : 'WORDCHAIN';
 
         const fullUser = await AuthService.getFullUserProfile(user.userId).catch(() => ({
@@ -539,6 +619,32 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           gameType === 'IMPOSTOR'
             ? fullUser.currentRank
             : fullUser.gameRanks?.[gameType] || fullUser.currentRank;
+
+        if (gameType === 'LYRICS') {
+          const lyricsRoom = roomManager.createLyricsRoom({
+            mode: 'PRIVATE',
+            hostUserId: user.userId,
+            settings: payload?.lyricsSettings,
+          });
+
+          bindRoomCallbacks(lyricsRoom);
+          lyricsRoom.addPlayer({
+            userId: user.userId,
+            username: user.username,
+            avatarId: fullUser.profile.avatarId,
+            tier: gameRank.tier,
+            division: gameRank.division,
+            isReady: true,
+          });
+
+          socket.join(lyricsRoom.roomId);
+          socket.data.roomId = lyricsRoom.roomId;
+          emitRoomStateToRoom(lyricsRoom);
+          console.log(
+            `[Socket] Guess The Lyrics private room created: ${lyricsRoom.roomCode} (${lyricsRoom.roomId}) by ${user.username}`
+          );
+          return;
+        }
 
         if (gameType === 'TRIVIA') {
           const triviaRoom = roomManager.createTriviaRoom({
@@ -727,7 +833,12 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
             avatarId: fullUser.profile.avatarId,
             isReady: false,
           });
-        } else if (room.gameType === 'MATHRACE' || room.gameType === 'CHESS' || room.gameType === 'TRIVIA') {
+        } else if (
+          room.gameType === 'MATHRACE' ||
+          room.gameType === 'CHESS' ||
+          room.gameType === 'TRIVIA' ||
+          room.gameType === 'LYRICS'
+        ) {
           added = room.addPlayer({
             userId: user.userId,
             username: user.username,
@@ -836,11 +947,19 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
         return;
       }
 
-      const guestNames = ['Guest_Hypatia', 'Guest_Aristotle', 'Guest_Curie', 'Guest_Newton', 'Guest_Tesla', 'Guest_Ada', 'Guest_Pascal'];
+      const guestNames =
+        room.gameType === 'LYRICS'
+          ? ['OPM_King', 'MusicLover', 'Vinyl_80s', 'QueenFan', 'VevoStar', 'BalladBot', 'KaraokePro']
+          : ['Guest_Hypatia', 'Guest_Aristotle', 'Guest_Curie', 'Guest_Newton', 'Guest_Tesla', 'Guest_Ada', 'Guest_Pascal'];
       const guestIndex = room.players.size;
       const guestUsername = `${guestNames[guestIndex % guestNames.length]}_${Math.floor(100 + Math.random() * 900)}`;
 
-      if (room.gameType === 'MATHRACE' || room.gameType === 'CHESS' || room.gameType === 'TRIVIA') {
+      if (
+        room.gameType === 'MATHRACE' ||
+        room.gameType === 'CHESS' ||
+        room.gameType === 'TRIVIA' ||
+        room.gameType === 'LYRICS'
+      ) {
         room.addPlayer({
           userId: `guest-bot-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
           username: guestUsername,
@@ -1214,6 +1333,41 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       room.skipAnswer(user.userId);
     });
 
+    // GUESS THE LYRICS: LIVE HOST SETTINGS UPDATE
+    socket.on('LYRICS_UPDATE_SETTINGS', (patch) => {
+      const roomId = socket.data.roomId;
+      if (!roomId || !patch || typeof patch !== 'object') return;
+
+      const room = roomManager.getLyricsRoom(roomId);
+      if (!room) return;
+
+      const updated = room.updateSettings(user.userId, patch);
+      if (!updated) {
+        socket.emit('SOCKET_ERROR', {
+          code: 'SETTINGS_REJECTED',
+          message: 'Only the host can update Guess The Lyrics settings while in the lobby.',
+        });
+      }
+    });
+
+    // GUESS THE LYRICS: SUBMIT MULTIPLE-CHOICE ANSWER (0-3)
+    socket.on('LYRICS_SUBMIT_ANSWER', ({ choiceIndex }) => {
+      if (typeof choiceIndex !== 'number') return;
+      const roomId = socket.data.roomId;
+      if (!roomId) return;
+
+      const room = roomManager.getLyricsRoom(roomId);
+      if (!room) return;
+
+      const result = room.submitAnswer(user.userId, choiceIndex);
+      if (!result.accepted && result.reason !== 'ALREADY_ANSWERED') {
+        socket.emit('SOCKET_ERROR', {
+          code: result.reason || 'ANSWER_REJECTED',
+          message: 'Could not lock your lyric choice right now.',
+        });
+      }
+    });
+
     // PRIVATE ROOM REMATCH (Reset room to lobby without changing room code)
     socket.on('ROOM_RESET_REMATCH', () => {
       const roomId = socket.data.roomId;
@@ -1269,7 +1423,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
         room.gameType === 'MATHRACE' ||
         room.gameType === 'CHESS' ||
         room.gameType === 'IMPOSTOR' ||
-        room.gameType === 'TRIVIA'
+        room.gameType === 'TRIVIA' ||
+        room.gameType === 'LYRICS'
           ? Boolean(player)
           : Boolean(player && (player as PlayerInGame).isAlive);
 
@@ -1459,11 +1614,12 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           room.gameType === 'MATHRACE' ||
           room.gameType === 'CHESS' ||
           room.gameType === 'IMPOSTOR' ||
-          room.gameType === 'TRIVIA'
+          room.gameType === 'TRIVIA' ||
+          room.gameType === 'LYRICS'
         ) {
           const player = room.players.get(user.userId);
           if (player) {
-            if (room.gameType === 'TRIVIA') {
+            if (room.gameType === 'TRIVIA' || room.gameType === 'LYRICS') {
               room.markPlayerDisconnected(user.userId);
             } else {
               player.isDisconnected = true;
@@ -1480,6 +1636,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
                   ? roomManager.getImpostorRoom(roomId)
                   : room.gameType === 'TRIVIA'
                   ? roomManager.getTriviaRoom(roomId)
+                  : room.gameType === 'LYRICS'
+                  ? roomManager.getLyricsRoom(roomId)
                   : roomManager.getMathRoom(roomId);
               if (targetRoom && targetRoom.status === 'IN_PROGRESS') {
                 let connectedHumansCount = 0;

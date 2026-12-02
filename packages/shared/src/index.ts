@@ -7,6 +7,7 @@ export * from './types/math.types.js';
 export * from './types/ranking.types.js';
 export * from './types/socket.events.js';
 export * from './types/trivia.types.js';
+export * from './types/lyrics.types.js';
 
 // Re-export constants
 export * from './constants/cosmetics.constants.js';
@@ -24,6 +25,10 @@ export * from './impostor/ImpostorWordBank.js';
 // Re-export TriviaLab bank & fuzzy answer matcher
 export * from './trivia/TriviaAnswerMatcher.js';
 export * from './trivia/TriviaQuestionBank.js';
+
+// Re-export Guess The Lyrics bank & scoring
+export * from './lyrics/LyricsQuestionBank.js';
+export * from './lyrics/LyricsScoring.js';
 
 // Re-export validators
 export * from './validators/auth.schema.js';
