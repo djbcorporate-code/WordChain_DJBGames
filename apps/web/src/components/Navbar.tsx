@@ -79,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { user, logout, loginAsGuest } = useAuth();
 
   const activeRank =
-    activeGame === 'IMPOSTOR'
+    activeGame === 'CATALOG' || activeGame === 'IMPOSTOR'
       ? null
       : activeGame === 'MATHRACE'
       ? user?.gameRanks?.MATHRACE || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
