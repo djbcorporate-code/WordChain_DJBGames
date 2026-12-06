@@ -7,7 +7,11 @@ export type NoRepeatConcreteCategoryId =
   | 'ANIMALS_NATURE'
   | 'POP_CULTURE'
   | 'SPORTS_GAMING'
-  | 'EVERYDAY';
+  | 'EVERYDAY'
+  | 'WORLD_GEOGRAPHY'
+  | 'WORLD_FOOD'
+  | 'WORLD_POP_CULTURE'
+  | 'WORLD_SPORTS_GAMING';
 
 export type NoRepeatCategoryId = 'ALL' | NoRepeatConcreteCategoryId;
 
@@ -108,6 +112,38 @@ export const NOREPEAT_CATEGORIES: NoRepeatCategoryMeta[] = [
     emoji: '🇵🇭',
     description: 'Presidents, heroes, gov agencies, universities, festivals, holidays & traditions.',
     accentClass: 'text-amber-300 border-amber-400/35 bg-amber-500/10',
+  },
+  {
+    id: 'WORLD_GEOGRAPHY',
+    label: 'World Geography & Travel',
+    shortLabel: 'World Travel',
+    emoji: '🌏',
+    description: 'ASEAN, world capitals, landmarks, currencies and travel destinations.',
+    accentClass: 'text-cyan-300 border-cyan-400/35 bg-cyan-500/10',
+  },
+  {
+    id: 'WORLD_FOOD',
+    label: 'Global Food & Drinks',
+    shortLabel: 'Global Food',
+    emoji: '🍜',
+    description: 'Ramen, samgyupsal, dim sum, pasta, and café and milk tea favorites.',
+    accentClass: 'text-lime-300 border-lime-400/35 bg-lime-500/10',
+  },
+  {
+    id: 'WORLD_POP_CULTURE',
+    label: 'International Pop Culture',
+    shortLabel: 'Global Pop',
+    emoji: '🎤',
+    description: 'K-pop, K-dramas, anime, family movies, superheroes, and karaoke favorites.',
+    accentClass: 'text-fuchsia-300 border-fuchsia-400/35 bg-fuchsia-500/10',
+  },
+  {
+    id: 'WORLD_SPORTS_GAMING',
+    label: 'International Sports & Games',
+    shortLabel: 'Sports & Games',
+    emoji: '🎮',
+    description: 'NBA, Olympics, World Cup, Mobile Legends, Valorant, and other favorite games.',
+    accentClass: 'text-indigo-300 border-indigo-400/35 bg-indigo-500/10',
   },
 ];
 

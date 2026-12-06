@@ -15,8 +15,12 @@ import { FOOD_DRINKS_BANK } from './banks/foodDrinksBank.js';
 import { GEOGRAPHY_BANK } from './banks/geographyBank.js';
 import { POP_CULTURE_BANK } from './banks/popCultureBank.js';
 import { SPORTS_GAMING_BANK } from './banks/sportsGamingBank.js';
+import { WORLD_FOOD_BANK } from './banks/worldFoodBank.js';
+import { WORLD_GEOGRAPHY_BANK } from './banks/worldGeographyBank.js';
+import { WORLD_POP_CULTURE_BANK } from './banks/worldPopCultureBank.js';
+import { WORLD_SPORTS_GAMING_BANK } from './banks/worldSportsGamingBank.js';
 
-export const NOREPEAT_PROMPT_BANK: NoRepeatPrompt[] = [
+const PH_PROMPT_BANK: NoRepeatPrompt[] = [
   ...GEOGRAPHY_BANK,
   ...FOOD_DRINKS_BANK,
   ...ANIMALS_NATURE_BANK,
@@ -24,6 +28,17 @@ export const NOREPEAT_PROMPT_BANK: NoRepeatPrompt[] = [
   ...SPORTS_GAMING_BANK,
   ...EVERYDAY_BANK,
 ];
+
+export const NOREPEAT_PROMPT_BANK: NoRepeatPrompt[] = [
+  ...PH_PROMPT_BANK,
+  ...WORLD_GEOGRAPHY_BANK,
+  ...WORLD_FOOD_BANK,
+  ...WORLD_POP_CULTURE_BANK,
+  ...WORLD_SPORTS_GAMING_BANK,
+];
+
+// Keep seeded runs started before the international bank rollout comparable on the daily board.
+const INTERNATIONAL_DAILY_START = '2026-12-07';
 
 const PROMPT_BY_ID = new Map<string, NoRepeatPrompt>(
   NOREPEAT_PROMPT_BANK.map((prompt) => [prompt.id, prompt])
@@ -75,7 +90,7 @@ export function buildDailyNoRepeatRun(
   totalLevels: number = NOREPEAT_DAILY_LEVELS
 ): NoRepeatSeededLevel[] {
   const rng = createSeededRng(`djb-norepeat-daily:${dateKey}`);
-  const pool = [...NOREPEAT_PROMPT_BANK];
+  const pool = [...(dateKey < INTERNATIONAL_DAILY_START ? PH_PROMPT_BANK : NOREPEAT_PROMPT_BANK)];
 
   // Fisher-Yates deterministic shuffle
   for (let i = pool.length - 1; i > 0; i--) {

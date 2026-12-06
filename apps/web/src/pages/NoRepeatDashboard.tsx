@@ -143,7 +143,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
                 <span>Arena 07 · MindDodge</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lime-500/10 border border-lime-400/30 text-lime-300 text-[10px] font-mono font-bold uppercase">
-                🇵🇭 {NOREPEAT_PROMPT_BANK.length} PH Hints · 6 Themes
+                {NOREPEAT_PROMPT_BANK.length} Prompts · {NOREPEAT_CATEGORIES.length} Themes
               </span>
             </div>
 
@@ -157,7 +157,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             </div>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              Philippines General Knowledge edition! You get a <strong>3-second read timer</strong> before typing unlocks. Read the hint (like <em>&ldquo;Name a city in Metro Manila&rdquo;</em>) and dodge the System&apos;s secret popular pick (like <strong>Manila</strong>) — shortened words &amp; acronyms (like <strong>QC</strong>, <strong>BGC</strong>, <strong>UP</strong>, <strong>CamSur</strong>) are accepted!
+              Play Filipino and international trivia. Read the hint during the <strong>3-second countdown</strong>, then name a valid answer that dodges the System&apos;s secret pick. If the hint asks for a city in Metro Manila and the System picks <strong>Manila</strong>, <strong>QC</strong> is safe. Familiar acronyms and short names are accepted.
             </p>
 
             {/* Primary Instant-Play Bar + Collapsible How to Play (Krillion Flow) */}
@@ -367,6 +367,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             <button
               key={cat.id}
               type="button"
+              title={cat.description}
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                 selectedCategory === cat.id
@@ -418,7 +419,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             </div>
             <h3 className="text-lg font-display font-bold text-white">Competitive Ladder</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Standard 3s read countdown + 20s → 5s clock, 3 lives, All Mixed PH hints. Climb your independent MindDodge Academic Rank &amp; Global Leaderboard.
+              Play All Mixed with Filipino and international prompts, 3 lives, and a 20s timer that drops to 5s. Climb the MindDodge ranked leaderboard.
             </p>
           </div>
 

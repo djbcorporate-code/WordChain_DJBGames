@@ -1,6 +1,7 @@
 import {
   buildDailyNoRepeatRun,
   getNoRepeatPromptById,
+  getNoRepeatPromptsForCategory,
   getNoRepeatTimerForLevel,
   NOREPEAT_CATEGORIES,
   NOREPEAT_DAILY_LEVELS,
@@ -9,19 +10,20 @@ import {
   NOREPEAT_PROMPT_BANK,
   NoRepeatPrompt,
   NoRepeatRoundResultPayload,
+  pickNextNoRepeatPrompt,
   pickWeightedSystemWord,
   validateNoRepeatAnswer,
 } from '@wordchain/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NoRepeatGameRoom } from '../NoRepeatGameRoom.js';
 
-describe('MindDodge (PH General Knowledge) — Shared Bank & Matcher', () => {
-  it('provides 108 curated Philippines general knowledge prompts across all 6 themes with unique answers', () => {
-    expect(NOREPEAT_PROMPT_BANK.length).toBeGreaterThanOrEqual(108);
-    expect(NOREPEAT_CATEGORIES).toHaveLength(6);
+describe('MindDodge shared bank and matcher', () => {
+  it('provides at least 18 prompts per theme and unique answers per prompt', () => {
+    expect(NOREPEAT_PROMPT_BANK.length).toBeGreaterThanOrEqual(180);
+    expect(NOREPEAT_CATEGORIES).toHaveLength(10);
 
     for (const cat of NOREPEAT_CATEGORIES) {
-      const catPrompts = NOREPEAT_PROMPT_BANK.filter((p) => p.category === cat.id);
+      const catPrompts = getNoRepeatPromptsForCategory(cat.id);
       expect(catPrompts.length, `Category ${cat.id} should have >= 18 prompts`).toBeGreaterThanOrEqual(18);
     }
 
@@ -50,6 +52,24 @@ describe('MindDodge (PH General Knowledge) — Shared Bank & Matcher', () => {
     expect(ncr!.prompt).toContain('Metro Manila');
     expect(ncr!.answers).toHaveLength(16);
     expect(ncr!.answers.some((a) => a.word === 'Manila' && a.rarity === 'COMMON')).toBe(true);
+  });
+
+  it.each([
+    ['WORLD_GEOGRAPHY', 'East Timor', 'Timor-Leste'],
+    ['WORLD_FOOD', 'samgyup', 'Samgyeopsal'],
+    ['WORLD_POP_CULTURE', 'CLOY', 'Crash Landing on You'],
+    ['WORLD_SPORTS_GAMING', 'OKC', 'Oklahoma City Thunder'],
+  ] as const)('can play the %s pool with familiar aliases', (category, alias, canonicalWord) => {
+    const prompts = getNoRepeatPromptsForCategory(category);
+    const prompt = prompts.find((entry) => entry.answers.some((answer) => answer.word === canonicalWord));
+    expect(prompt).toBeDefined();
+    expect(validateNoRepeatAnswer(prompt!, alias)).toMatchObject({ valid: true, canonicalWord, matchType: 'ALIAS' });
+
+    const used = new Set<string>();
+    for (const expected of prompts) {
+      expect(pickNextNoRepeatPrompt(category, used, () => 0)).toBe(expected);
+    }
+    expect(used.size).toBe(prompts.length);
   });
 
   it('validates exact matches, aliases, acronyms, consonant codes, shortened words, and fuzzy typos', () => {
@@ -242,6 +262,20 @@ describe('MindDodge (PH General Knowledge) — Shared Bank & Matcher', () => {
     expect(runA).toHaveLength(NOREPEAT_DAILY_LEVELS);
     expect(runA.map((l) => l.prompt.id)).toEqual(runB.map((l) => l.prompt.id));
     expect(runA.map((l) => l.systemWord.word)).toEqual(runB.map((l) => l.systemWord.word));
+    expect(runA.some(({ prompt }) => prompt.id.startsWith('world-'))).toBe(true);
+
+    expect(buildDailyNoRepeatRun('2026-12-06').map(({ prompt, systemWord }) => [prompt.id, systemWord.word])).toEqual([
+      ['ph-nat-12', 'Jellyfish'],
+      ['ph-spt-13', 'InfiniVAN'],
+      ['ph-spt-12', 'Temu'],
+      ['ph-spt-07', 'San Beda University'],
+      ['ph-food-11', 'KFC'],
+      ['ph-civ-18', 'Forda Ferson'],
+      ['ph-civ-10', 'Waling-Waling'],
+      ['ph-food-17', 'Barcelo'],
+      ['ph-spt-02', 'Pepsi'],
+      ['ph-geo-10', 'Rizal Park'],
+    ]);
 
     const weightedSample = pickWeightedSystemWord(getNoRepeatPromptById('ph-geo-01')!, () => 0.01);
     expect(weightedSample.rarity).toBe('COMMON');
