@@ -144,14 +144,6 @@ export const NoRepeatGameProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const handleRoundEnded = (payload: NoRepeatRoundResultPayload) => {
       setLastRoundResult(payload);
       setSubmitFeedback(null);
-      const myOutcome = payload.outcomes.find((o) => o.userId === user.id);
-      if (myOutcome) {
-        if (myOutcome.lostLife) {
-          soundManager.playWordRejected();
-        } else if (myOutcome.status === 'SAFE') {
-          soundManager.playWordAccepted();
-        }
-      }
     };
 
     const handleMatchEnded = (payload: NoRepeatMatchEndedPayload) => {

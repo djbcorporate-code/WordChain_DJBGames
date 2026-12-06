@@ -667,6 +667,124 @@ class SoundSynthesizer {
   public playTriviaWrong(): void {
     this.playWordRejected();
   }
+
+  /**
+   * MindDodge: Crisp downward synth warp / air-whoosh as the Ghost Probe drops to a deeper layer.
+   */
+  public playMindDodgeDive(): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.36);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.44);
+
+    // Subtle high shimmer confirming layer breach
+    const ping = ctx.createOscillator();
+    const pingGain = ctx.createGain();
+    ping.type = 'sine';
+    ping.frequency.setValueAtTime(880, now + 0.24);
+    ping.frequency.exponentialRampToValueAtTime(1174.66, now + 0.38);
+    pingGain.gain.setValueAtTime(0.06, now + 0.24);
+    pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+    ping.connect(pingGain);
+    pingGain.connect(ctx.destination);
+    ping.start(now + 0.24);
+    ping.stop(now + 0.43);
+  }
+
+  /**
+   * MindDodge: Euphoric holographic triad when the probe sidesteps the System laser.
+   */
+  public playMindDodgeSafe(rarity: 'COMMON' | 'MEDIUM' | 'RARE' = 'COMMON'): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes =
+      rarity === 'RARE'
+        ? [523.25, 659.25, 783.99, 1046.5]
+        : rarity === 'MEDIUM'
+        ? [440, 554.37, 659.25]
+        : [392, 523.25];
+
+    notes.forEach((freq, idx) => {
+      const t = now + idx * 0.055;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = rarity === 'RARE' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.28);
+    });
+  }
+
+  /**
+   * MindDodge: Punchy crimson laser-lock hit when player repeats the System Word or times out.
+   */
+  public playMindDodgeLaserHit(): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const saw = ctx.createOscillator();
+    const sawGain = ctx.createGain();
+    saw.type = 'sawtooth';
+    saw.frequency.setValueAtTime(240, now);
+    saw.frequency.exponentialRampToValueAtTime(52, now + 0.34);
+    sawGain.gain.setValueAtTime(0.16, now);
+    sawGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    saw.connect(sawGain);
+    sawGain.connect(ctx.destination);
+    saw.start(now);
+    saw.stop(now + 0.4);
+
+    const buzz = ctx.createOscillator();
+    const buzzGain = ctx.createGain();
+    buzz.type = 'square';
+    buzz.frequency.setValueAtTime(145, now);
+    buzz.frequency.setValueAtTime(108, now + 0.11);
+    buzzGain.gain.setValueAtTime(0.07, now);
+    buzzGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    buzz.connect(buzzGain);
+    buzzGain.connect(ctx.destination);
+    buzz.start(now);
+    buzz.stop(now + 0.3);
+  }
+
+  /**
+   * MindDodge: Subtle rapid keystroke/decrypt pulse.
+   */
+  public playMindDodgeDecryptTick(): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(980 + Math.random() * 420, now);
+    gain.gain.setValueAtTime(0.025, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
 }
 
 export const soundManager = new SoundSynthesizer();

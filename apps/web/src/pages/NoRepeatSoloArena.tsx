@@ -16,8 +16,8 @@ import {
   validateNoRepeatAnswer,
 } from '@wordchain/shared';
 import {
+  ArrowDown,
   ArrowLeft,
-  ArrowRight,
   Calendar,
   Check,
   CheckCircle2,
@@ -31,9 +31,22 @@ import {
   ShieldAlert,
   Sparkles,
   Trophy,
+  Volume2,
+  VolumeX,
   Zap,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ProbeMood } from '../components/norepeat/GhostProbeMascot.js';
+import {
+  CircularTimerRing,
+  DecryptWordText,
+  MindDodgeDiveChart,
+} from '../components/norepeat/MindDodgeDiveChart.js';
+import {
+  getDepthGainForRarity,
+  getMindBearingForDepth,
+} from '../components/norepeat/mindDodgeDepth.js';
+import { MindDodgeVaultStage } from '../components/norepeat/MindDodgeVaultStage.js';
 import {
   NoRepeatAnswerSheet,
   NoRepeatReviewEntry,
@@ -48,7 +61,7 @@ interface NoRepeatSoloArenaProps {
   onExit: () => void;
 }
 
-type SoloStage = 'ACTIVE' | 'REVEAL' | 'SUMMARY';
+type SoloStage = 'ACTIVE' | 'REVEAL' | 'DESCENDING' | 'SUMMARY';
 
 interface ActiveLevelData {
   level: number;
@@ -58,6 +71,7 @@ interface ActiveLevelData {
 }
 
 const STARTING_LIVES = 3;
+const DESCENT_WARP_MS = 680;
 
 export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
   mode,
@@ -75,6 +89,8 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
   const usedPromptIdsRef = useRef<Set<string>>(new Set());
   const inputRef = useRef<HTMLInputElement>(null);
   const xpSubmittedRef = useRef(false);
+  const descentTimerRef = useRef<number | null>(null);
+  const typingTimerRef = useRef<number | null>(null);
 
   const buildLevel = useCallback(
     (levelNum: number): ActiveLevelData => {
@@ -101,14 +117,20 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
 
   const [stage, setStage] = useState<SoloStage>('ACTIVE');
   const [activeLevel, setActiveLevel] = useState<ActiveLevelData>(() => buildLevel(1));
-  const [timeLeftMs, setTimeLeftMs] = useState<number>(() => getNoRepeatTimerForLevel(1, 15, 5) * 1000);
+  const [timeLeftMs, setTimeLeftMs] = useState<number>(
+    () => getNoRepeatTimerForLevel(1, 15, 5) * 1000
+  );
   const [lives, setLives] = useState<number>(STARTING_LIVES);
   const [score, setScore] = useState<number>(0);
+  const [depthMeters, setDepthMeters] = useState<number>(0);
+  const [lastDepthDelta, setLastDepthDelta] = useState<number>(0);
   const [streak, setStreak] = useState<number>(0);
   const [bestStreak, setBestStreak] = useState<number>(0);
   const [inputValue, setInputValue] = useState<string>('');
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [shakeInput, setShakeInput] = useState<boolean>(false);
+  const [typingActive, setTypingActive] = useState<boolean>(false);
+  const [isMuted, setIsMuted] = useState<boolean>(() => soundManager.getMuted());
   const [history, setHistory] = useState<NoRepeatReviewEntry[]>([]);
   const [latestReveal, setLatestReveal] = useState<NoRepeatReviewEntry | null>(null);
   const [copiedShare, setCopiedShare] = useState<boolean>(false);
@@ -116,10 +138,24 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
   const [xpAwarded, setXpAwarded] = useState<number>(0);
 
   const levelStartMsRef = useRef<number>(Date.now());
-  const levelDeadlineMsRef = useRef<number>(Date.now() + getNoRepeatTimerForLevel(1, 15, 5) * 1000);
+  const levelDeadlineMsRef = useRef<number>(
+    Date.now() + getNoRepeatTimerForLevel(1, 15, 5) * 1000
+  );
+
+  useEffect(() => {
+    return () => {
+      if (descentTimerRef.current) window.clearTimeout(descentTimerRef.current);
+      if (typingTimerRef.current) window.clearTimeout(typingTimerRef.current);
+    };
+  }, []);
 
   const finishRun = useCallback(
-    (finalHistory: NoRepeatReviewEntry[], finalScore: number, finalLives: number, finalBestStreak: number) => {
+    (
+      finalHistory: NoRepeatReviewEntry[],
+      finalScore: number,
+      finalLives: number,
+      finalBestStreak: number
+    ) => {
       setStage('SUMMARY');
       const cleared = finalHistory.filter((h) => h.status === 'SAFE').length;
       const computedXp = Math.min(350, Math.max(25, cleared * 22 + (finalLives > 0 ? 40 : 0)));
@@ -169,6 +205,7 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
       let nextStreak = streak;
       let nextBestStreak = bestStreak;
       let pointsAwarded = 0;
+      let depthDelta = 0;
 
       if (outcomeType === 'SAFE' && matchedRarity) {
         nextStreak = streak + 1;
@@ -180,11 +217,12 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
           streak: nextStreak,
           rarity: matchedRarity,
         });
-        soundManager.playWordAccepted();
+        depthDelta = getDepthGainForRarity(matchedRarity);
+        soundManager.playMindDodgeSafe(matchedRarity);
       } else {
         nextLives = Math.max(0, lives - 1);
         nextStreak = 0;
-        soundManager.playWordRejected();
+        soundManager.playMindDodgeLaserHit();
       }
 
       const nextScore = score + pointsAwarded;
@@ -207,12 +245,15 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
       const nextHistory = [...history, entry];
       setLives(nextLives);
       setScore(nextScore);
+      setDepthMeters((prev) => prev + depthDelta);
+      setLastDepthDelta(depthDelta);
       setStreak(nextStreak);
       setBestStreak(nextBestStreak);
       setHistory(nextHistory);
       setLatestReveal(entry);
       setInlineError(null);
       setInputValue('');
+      setTypingActive(false);
       setStage('REVEAL');
     },
     [activeLevel, lives, streak, bestStreak, score, history]
@@ -236,7 +277,7 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
     return () => clearInterval(interval);
   }, [stage, resolveLevel]);
 
-  // Focus input on new level
+  // Focus input when entering a new ACTIVE level
   useEffect(() => {
     if (stage === 'ACTIVE') {
       const t = setTimeout(() => inputRef.current?.focus(), 40);
@@ -255,19 +296,28 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
       return;
     }
 
+    // Trigger dramatic Krillion-inspired descent warp before next shrinking clock begins!
+    setStage('DESCENDING');
+    soundManager.playMindDodgeDive();
+
     const nextNum = activeLevel.level + 1;
     const nextData = buildLevel(nextNum);
-    setActiveLevel(nextData);
-    levelStartMsRef.current = Date.now();
-    levelDeadlineMsRef.current = levelStartMsRef.current + nextData.durationSec * 1000;
-    setTimeLeftMs(nextData.durationSec * 1000);
-    setLatestReveal(null);
-    setInlineError(null);
-    setInputValue('');
-    setStage('ACTIVE');
+
+    if (descentTimerRef.current) window.clearTimeout(descentTimerRef.current);
+    descentTimerRef.current = window.setTimeout(() => {
+      setActiveLevel(nextData);
+      levelStartMsRef.current = Date.now();
+      levelDeadlineMsRef.current = levelStartMsRef.current + nextData.durationSec * 1000;
+      setTimeLeftMs(nextData.durationSec * 1000);
+      setLatestReveal(null);
+      setLastDepthDelta(0);
+      setInlineError(null);
+      setInputValue('');
+      setStage('ACTIVE');
+    }, DESCENT_WARP_MS);
   }, [stage, lives, mode, activeLevel.level, history, score, bestStreak, buildLevel, finishRun]);
 
-  // Allow pressing Enter to advance cleanly from Reveal stage (Krillion ergonomic flow)
+  // Allow pressing Enter to descend from Reveal stage
   useEffect(() => {
     if (stage !== 'REVEAL') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -280,6 +330,14 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [stage, handleAdvance]);
 
+  const handleInputChange = (val: string) => {
+    setInputValue(val);
+    if (inlineError) setInlineError(null);
+    setTypingActive(true);
+    if (typingTimerRef.current) window.clearTimeout(typingTimerRef.current);
+    typingTimerRef.current = window.setTimeout(() => setTypingActive(false), 320);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (stage !== 'ACTIVE') return;
@@ -291,7 +349,7 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
       setInlineError(
         validation.reason === 'EMPTY'
           ? 'Type a word before locking in!'
-          : `"${trimmed}" isn't a valid match for this hint — try again!`
+          : `"${trimmed}" — no echo detected. Try another valid match!`
       );
       setShakeInput(true);
       soundManager.playWordRejected();
@@ -310,6 +368,7 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
   };
 
   const handleRestart = () => {
+    if (descentTimerRef.current) window.clearTimeout(descentTimerRef.current);
     usedPromptIdsRef.current.clear();
     xpSubmittedRef.current = false;
     const first = buildLevel(1);
@@ -319,6 +378,8 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
     setTimeLeftMs(first.durationSec * 1000);
     setLives(STARTING_LIVES);
     setScore(0);
+    setDepthMeters(0);
+    setLastDepthDelta(0);
     setStreak(0);
     setBestStreak(0);
     setHistory([]);
@@ -327,10 +388,12 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
     setInputValue('');
     setDailyRank(null);
     setStage('ACTIVE');
+    soundManager.playMindDodgeDive();
   };
 
   const handleCopyResult = () => {
     const dodgedCount = history.filter((h) => h.status === 'SAFE').length;
+    const bearing = getMindBearingForDepth(depthMeters);
     const tiles = history
       .map((h) => (h.status === 'SAFE' ? '🟩' : h.status === 'REPEATED' ? '🟥' : '🟨'))
       .join('');
@@ -338,10 +401,14 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
       mode === 'DAILY'
         ? `DJB Arcade · MindDodge Daily #${dailyNumber}`
         : `DJB Arcade · MindDodge (Endless Survival)`;
-    const text = `${header}\nLevel Reached: ${history.length} · Dodged: ${dodgedCount} · Score: ${score.toLocaleString()}\nLives Left: ${'❤️'.repeat(lives)}${'🖤'.repeat(STARTING_LIVES - lives)}\n${tiles}`;
+    const text = `${header}\nDepth: −${depthMeters}m (${bearing.label})\nLevel: ${history.length} · Dodged: ${dodgedCount} · Score: ${score.toLocaleString()}\nLives: ${'❤️'.repeat(lives)}${'🖤'.repeat(STARTING_LIVES - lives)}\n${tiles}`;
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopiedShare(true);
     setTimeout(() => setCopiedShare(false), 1800);
+  };
+
+  const handleToggleMute = () => {
+    setIsMuted(soundManager.toggleMute());
   };
 
   const timeLeftSec = Math.max(0, timeLeftMs / 1000);
@@ -349,35 +416,73 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
     0,
     Math.min(100, (timeLeftMs / (activeLevel.durationSec * 1000)) * 100)
   );
-  const isUrgent = timeLeftSec <= 4;
+  const isUrgent = stage === 'ACTIVE' && timeLeftSec <= 4;
   const catMeta = NOREPEAT_CATEGORIES.find((c) => c.id === activeLevel.prompt.category);
 
+  const probeMood: ProbeMood =
+    stage === 'DESCENDING'
+      ? 'DESCENDING'
+      : stage === 'REVEAL' && latestReveal
+      ? latestReveal.status === 'SAFE'
+        ? 'SAFE'
+        : latestReveal.status === 'REPEATED'
+        ? 'REPEATED'
+        : 'TIMEOUT'
+      : shakeInput
+      ? 'DEFLECT'
+      : isUrgent
+      ? 'URGENT'
+      : 'IDLE';
+
+  const nextLevelClockSec = getNoRepeatTimerForLevel(activeLevel.level + 1, 15, 5);
+
   return (
-    <div className="min-h-[100dvh] w-full min-w-0 bg-[#05070E] text-slate-100 flex flex-col">
-      {/* Top Krillion-Style Focused Telemetry Bar */}
+    <div className="min-h-[100dvh] w-full min-w-0 bg-[#05070E] text-slate-100 flex flex-col relative">
+      {/* Subtle Crimson Vignette under 4s remaining */}
+      {isUrgent && (
+        <div
+          className="pointer-events-none fixed inset-0 z-20 animate-pulse"
+          style={{
+            boxShadow: 'inset 0 0 90px rgba(244, 63, 94, 0.28)',
+          }}
+        />
+      )}
+
+      {/* Top Focused Telemetry Bar */}
       <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#060913]/95 backdrop-blur-xl">
         <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onExit}
-            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-bold text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Exit</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onExit}
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-bold text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden xs:inline sm:inline">Exit</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleMute}
+              title={isMuted ? 'Unmute Sound FX' : 'Mute Sound FX'}
+              aria-label={isMuted ? 'Unmute Sound FX' : 'Mute Sound FX'}
+              className="p-1.5 sm:p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-slate-300 hover:text-white transition-colors cursor-pointer"
+            >
+              {isMuted ? <VolumeX className="w-3.5 h-3.5 text-slate-500" /> : <Volume2 className="w-3.5 h-3.5 text-orange-300" />}
+            </button>
+          </div>
 
           {/* Center Progress / Mode Pill */}
           <div className="flex flex-col items-center min-w-0">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-orange-400 inline-flex items-center gap-1">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-orange-400 inline-flex items-center gap-1 truncate max-w-full">
               {mode === 'DAILY' ? (
                 <>
-                  <Calendar className="w-3 h-3" />
-                  Daily #{dailyNumber} · Level {activeLevel.level}/{NOREPEAT_DAILY_LEVELS}
+                  <Calendar className="w-3 h-3 shrink-0" />
+                  Daily #{dailyNumber} · L{activeLevel.level}/{NOREPEAT_DAILY_LEVELS}
                 </>
               ) : (
                 <>
-                  <InfinityIcon className="w-3 h-3" />
-                  Endless · Level {activeLevel.level}
+                  <InfinityIcon className="w-3 h-3 shrink-0" />
+                  MindDodge · Level {activeLevel.level}
                 </>
               )}
             </span>
@@ -389,7 +494,7 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                   return (
                     <span
                       key={idx}
-                      className={`h-1.5 w-3 sm:w-4 rounded-full transition-all ${
+                      className={`h-1.5 w-2.5 sm:w-4 rounded-full transition-all ${
                         done
                           ? done.status === 'SAFE'
                             ? 'bg-lime-400'
@@ -413,10 +518,10 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
               {Array.from({ length: STARTING_LIVES }).map((_, idx) => (
                 <Heart
                   key={idx}
-                  className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-all ${
+                  className={`w-4 h-4 transition-all duration-300 ${
                     idx < lives
-                      ? 'text-rose-500 fill-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.45)]'
-                      : 'text-slate-700'
+                      ? 'text-rose-500 fill-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.45)] scale-100'
+                      : 'text-slate-700 scale-90'
                   }`}
                 />
               ))}
@@ -429,7 +534,7 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
       </header>
 
       {/* Main Centered Stage */}
-      <div className="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-6 py-5 sm:py-8 flex flex-col justify-center">
+      <div className="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col justify-center">
         {stage === 'SUMMARY' ? (
           <div className="space-y-5 animate-fadeIn w-full min-w-0">
             {/* End-of-Run Summary Card */}
@@ -443,18 +548,21 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                       ? lives > 0
                         ? `Daily #${dailyNumber} Cleared!`
                         : `Daily #${dailyNumber} Ended`
-                      : `Run Complete · Reached Level ${history.length}`}
+                      : `Descent Complete · Level ${history.length}`}
                   </span>
                 </div>
 
                 <div>
-                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
-                    {score.toLocaleString()} <span className="text-orange-400">PTS</span>
+                  <h1 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
+                    −{depthMeters.toLocaleString()}m{' '}
+                    <span className="text-orange-400 text-2xl sm:text-3xl">
+                      · {score.toLocaleString()} PTS
+                    </span>
                   </h1>
-                  <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                  <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
                     {lives > 0
-                      ? 'You outsmarted the System across all 10 daily levels!'
-                      : 'All 3 lives depleted — review every System Word below.'}
+                      ? 'Your Ghost Probe breached all 10 daily layers without falling!'
+                      : 'All 3 shield lives depleted — inspect every Oracle word below.'}
                   </p>
                 </div>
 
@@ -519,7 +627,7 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                       className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition-all cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Play Again</span>
+                      <span>Dive Again</span>
                     </button>
                   )}
 
@@ -534,11 +642,27 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
               </div>
             </div>
 
-            {/* Krillion-style Expandable Answer Sheet */}
+            {/* Krillion-inspired Depth Trajectory Graph & Bearing Tier Scale */}
+            <MindDodgeDiveChart entries={history} totalDepth={depthMeters} />
+
+            {/* Expandable Answer Sheet */}
             <NoRepeatAnswerSheet entries={history} />
           </div>
         ) : (
-          <div className="space-y-5 w-full min-w-0 animate-fadeIn">
+          <div className="space-y-3.5 sm:space-y-4 w-full min-w-0 animate-fadeIn">
+            {/* LIVE KINETIC NEURAL VAULT DESCENT STAGE (Ghost Probe + Laser + Vertical Depth Ruler) */}
+            <MindDodgeVaultStage
+              mood={probeMood}
+              depthMeters={depthMeters}
+              level={activeLevel.level}
+              lastDepthDelta={lastDepthDelta}
+              lastPointsDelta={latestReveal?.pointsAwarded ?? 0}
+              lastRarity={latestReveal?.playerRarity ?? null}
+              systemWord={stage === 'REVEAL' ? latestReveal?.systemWord ?? null : null}
+              nextTimerSec={nextLevelClockSec}
+              typingActive={typingActive}
+            />
+
             {/* Level Telemetry Strip */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
@@ -563,11 +687,13 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
               </span>
             </div>
 
-            {/* Center Prompt Stage Card */}
+            {/* Center Prompt & Input / Reveal Card */}
             <div className="rounded-3xl obsidian-panel bg-obsidian-grid overflow-hidden relative">
               <div
                 className={`h-1.5 transition-all duration-75 ${
-                  stage === 'REVEAL'
+                  stage === 'DESCENDING'
+                    ? 'bg-gradient-to-r from-amber-300 via-orange-400 to-lime-400 animate-pulse'
+                    : stage === 'REVEAL'
                     ? latestReveal?.status === 'SAFE'
                       ? 'bg-lime-400'
                       : 'bg-rose-500'
@@ -578,41 +704,39 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                 style={{ width: stage === 'ACTIVE' ? `${timerPercent}%` : '100%' }}
               />
 
-              <div className="p-5 sm:p-8 space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-2 min-w-0">
+              <div className="p-4 sm:p-5 space-y-3.5">
+                <div className="flex items-start justify-between gap-3 sm:gap-4">
+                  <div className="space-y-1.5 min-w-0">
                     <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-orange-400 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                      System Hint · Level {activeLevel.level}
+                      {stage === 'DESCENDING'
+                        ? `Engaging Thrusters · Dropping to Level ${activeLevel.level + 1}...`
+                        : `System Hint · Level ${activeLevel.level}`}
                     </span>
-                    <h2 className="text-xl sm:text-3xl font-display font-bold text-white leading-snug">
+                    <h2
+                      className={`text-lg sm:text-3xl font-display font-bold text-white leading-snug transition-opacity duration-200 ${
+                        stage === 'DESCENDING' ? 'opacity-30' : 'opacity-100'
+                      }`}
+                    >
                       {activeLevel.prompt.prompt}
                     </h2>
                     <p className="text-xs text-slate-400">
-                      The System has secretly locked 1 popular answer. Type a different valid match before time runs out!
+                      Rarer valid words sink your Ghost Probe deeper (−100m Common · −160m Medium · −240m Rare).
                     </p>
                   </div>
 
-                  {/* Live Countdown Badge */}
+                  {/* Tactile Circular SVG Countdown Ring */}
                   {stage === 'ACTIVE' && (
-                    <div
-                      className={`shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border flex flex-col items-center justify-center font-mono transition-colors ${
-                        isUrgent
-                          ? 'border-rose-500/70 bg-rose-500/20 text-rose-200 animate-pulse'
-                          : 'border-orange-400/35 bg-orange-500/10 text-orange-200'
-                      }`}
-                    >
-                      <span className="text-xl sm:text-2xl font-black tabular-nums leading-none">
-                        {timeLeftSec.toFixed(1)}
-                      </span>
-                      <span className="text-[9px] uppercase tracking-widest opacity-80 mt-0.5">
-                        SEC
-                      </span>
-                    </div>
+                    <CircularTimerRing
+                      timeLeftSec={timeLeftSec}
+                      durationSec={activeLevel.durationSec}
+                      isUrgent={isUrgent}
+                      size={72}
+                    />
                   )}
                 </div>
 
-                {/* ACTIVE INPUT OR REVEAL VERDICT */}
+                {/* ACTIVE INPUT / REVEAL / DESCENDING */}
                 {stage === 'ACTIVE' ? (
                   <form onSubmit={handleSubmit} className="space-y-2.5">
                     {inlineError && (
@@ -631,29 +755,33 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                         ref={inputRef}
                         type="text"
                         value={inputValue}
-                        onChange={(e) => {
-                          setInputValue(e.target.value);
-                          if (inlineError) setInlineError(null);
-                        }}
+                        onChange={(e) => handleInputChange(e.target.value)}
                         autoComplete="off"
                         autoCorrect="off"
                         spellCheck={false}
-                        placeholder="Type one valid answer..."
+                        placeholder="Type one valid answer to dodge..."
                         className="flex-1 min-w-0 px-4 py-3.5 rounded-2xl bg-[#05070E]/95 border border-white/[0.15] focus:border-orange-400 outline-none text-sm sm:text-base font-bold text-white placeholder:text-slate-500"
                       />
                       <button
                         type="submit"
                         className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black uppercase tracking-wider text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 active:scale-[0.98] transition-all cursor-pointer shrink-0"
                       >
-                        <span>Lock In</span>
+                        <span>Dive</span>
                         <Send className="w-4 h-4" />
                       </button>
                     </div>
                   </form>
+                ) : stage === 'DESCENDING' ? (
+                  <div className="py-5 text-center font-mono text-xs uppercase tracking-[0.22em] text-amber-200 flex items-center justify-center gap-2">
+                    <ArrowDown className="w-4 h-4 animate-bounce text-orange-400" />
+                    <span>
+                      Descending · Clock starts at {nextLevelClockSec}s...
+                    </span>
+                  </div>
                 ) : (
                   latestReveal && (
                     <div className="space-y-4 animate-fadeIn">
-                      {/* Dramatic System vs You Comparison Card */}
+                      {/* System vs You Comparison Card with Cipher Decrypt */}
                       <div
                         className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
                           latestReveal.status === 'SAFE'
@@ -676,16 +804,17 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                               }`}
                             >
                               {latestReveal.status === 'SAFE'
-                                ? `SAFE! Dodged the System`
+                                ? `SAFE! Probe Dodged the Laser`
                                 : latestReveal.status === 'REPEATED'
-                                ? `REPEATED SYSTEM WORD · -1 LIFE`
-                                : `TIME'S UP · -1 LIFE`}
+                                ? `REPEATED SYSTEM WORD · −1 LIFE`
+                                : `TIME'S UP · −1 LIFE`}
                             </span>
                           </div>
 
                           {latestReveal.pointsAwarded > 0 && (
                             <span className="px-3 py-1 rounded-full bg-lime-500/20 border border-lime-400/40 font-mono font-black text-xs text-lime-200 inline-flex items-center gap-1">
-                              <Zap className="w-3.5 h-3.5" />+{latestReveal.pointsAwarded} PTS
+                              <Zap className="w-3.5 h-3.5" />+{latestReveal.pointsAwarded} PTS · −
+                              {lastDepthDelta}m
                             </span>
                           )}
                         </div>
@@ -696,8 +825,8 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                               System&apos;s Secret Word
                             </span>
                             <div className="text-lg sm:text-xl font-display font-black text-white mt-1 flex items-center justify-between gap-2">
-                              <span>{latestReveal.systemWord}</span>
-                              <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">
+                              <DecryptWordText word={latestReveal.systemWord} playSound={true} />
+                              <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30 shrink-0">
                                 {latestReveal.systemWordRarity}
                               </span>
                             </div>
@@ -710,7 +839,7 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                             <div className="text-lg sm:text-xl font-display font-black text-white mt-1 flex items-center justify-between gap-2">
                               <span>{latestReveal.playerAnswer || '— No Answer —'}</span>
                               {latestReveal.playerRarity && (
-                                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-lime-500/20 text-lime-300 border border-lime-400/30">
+                                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-lime-500/20 text-lime-300 border border-lime-400/30 shrink-0">
                                   {latestReveal.playerRarity}
                                 </span>
                               )}
@@ -719,20 +848,20 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                         </div>
                       </div>
 
-                      {/* Explicit Next Level CTA (Krillion Flow) */}
+                      {/* Signature Krillion-style DESCEND CTA */}
                       <button
                         type="button"
                         onClick={handleAdvance}
-                        className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black uppercase tracking-[0.18em] text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 active:scale-[0.99] transition-all cursor-pointer"
+                        className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black uppercase tracking-[0.18em] text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 active:scale-[0.99] transition-all cursor-pointer"
                       >
                         <span>
                           {lives <= 0
-                            ? 'View Run Summary'
+                            ? 'View Descent Summary'
                             : mode === 'DAILY' && activeLevel.level >= NOREPEAT_DAILY_LEVELS
-                            ? 'Finish Daily Challenge'
-                            : `Next Level (${getNoRepeatTimerForLevel(activeLevel.level + 1, 15, 5)}s Clock)`}
+                            ? 'Complete Daily Descent'
+                            : `Descend to Level ${activeLevel.level + 1} (${nextLevelClockSec}s Clock)`}
                         </span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowDown className="w-4 h-4" />
                       </button>
                     </div>
                   )

@@ -16,9 +16,22 @@ import {
   Sparkles,
   Trophy,
   Users,
+  Volume2,
+  VolumeX,
   Zap,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ProbeMood } from '../components/norepeat/GhostProbeMascot.js';
+import {
+  CircularTimerRing,
+  DecryptWordText,
+  MindDodgeDiveChart,
+} from '../components/norepeat/MindDodgeDiveChart.js';
+import { getDepthGainForRarity } from '../components/norepeat/mindDodgeDepth.js';
+import {
+  MindDodgeVaultStage,
+  RivalDepthMarker,
+} from '../components/norepeat/MindDodgeVaultStage.js';
 import {
   NoRepeatAnswerSheet,
   NoRepeatReviewEntry,
@@ -27,6 +40,7 @@ import { RankEmblem } from '../components/RankEmblem.js';
 import { OpenMicControlBar } from '../components/voice/OpenMicControlBar.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useNoRepeatGame } from '../context/NoRepeatGameContext.js';
+import { soundManager } from '../utils/sound.js';
 
 export const NoRepeatLiveArena: React.FC = () => {
   const { user } = useAuth();
@@ -44,7 +58,13 @@ export const NoRepeatLiveArena: React.FC = () => {
 
   const [inputValue, setInputValue] = useState('');
   const [timeLeftMs, setTimeLeftMs] = useState(0);
+  const [typingActive, setTypingActive] = useState(false);
+  const [isDivingBetweenLevels, setIsDivingBetweenLevels] = useState(false);
+  const [deflectPulse, setDeflectPulse] = useState(false);
+  const [isMuted, setIsMuted] = useState(() => soundManager.getMuted());
   const inputRef = useRef<HTMLInputElement>(null);
+  const prevLevelRef = useRef<number>(0);
+  const typingTimerRef = useRef<number | null>(null);
 
   const roundState = noRepeatRoom?.roundState;
   const me = noRepeatRoom?.players.find((p) => p.userId === user?.id);
@@ -64,14 +84,52 @@ export const NoRepeatLiveArena: React.FC = () => {
     return () => clearInterval(interval);
   }, [roundState?.level, roundState?.phase, roundState?.phaseDeadlineUtc, roundState?.serverNowUtc]);
 
-  // Reset input & focus on each new level prompt
+  // Brief hyperspeed dive animation whenever entering a new level
   useEffect(() => {
-    if (roundState?.phase === 'PROMPT') {
-      setInputValue('');
-      const t = setTimeout(() => inputRef.current?.focus(), 60);
-      return () => clearTimeout(t);
+    if (!roundState || roundState.phase !== 'PROMPT') return;
+    setInputValue('');
+    const tFocus = window.setTimeout(() => inputRef.current?.focus(), 60);
+
+    let tDive: number | undefined;
+    if (roundState.level > prevLevelRef.current) {
+      prevLevelRef.current = roundState.level;
+      setIsDivingBetweenLevels(true);
+      soundManager.playMindDodgeDive();
+      tDive = window.setTimeout(() => setIsDivingBetweenLevels(false), 540);
     }
+
+    return () => {
+      window.clearTimeout(tFocus);
+      if (tDive) window.clearTimeout(tDive);
+    };
   }, [roundState?.level, roundState?.phase]);
+
+  // Trigger probe deflect wobble when an invalid answer is rejected
+  useEffect(() => {
+    if (submitFeedback && !submitFeedback.accepted) {
+      setDeflectPulse(true);
+      const t = window.setTimeout(() => setDeflectPulse(false), 360);
+      return () => window.clearTimeout(t);
+    }
+  }, [submitFeedback]);
+
+  // Play thematic MindDodge SFX when a round reveals
+  useEffect(() => {
+    if (!lastRoundResult || !user) return;
+    const myOutcome = lastRoundResult.outcomes.find((o) => o.userId === user.id);
+    if (!myOutcome || myOutcome.status === 'ELIMINATED') return;
+    if (myOutcome.status === 'SAFE') {
+      soundManager.playMindDodgeSafe(myOutcome.rarity || 'COMMON');
+    } else if (myOutcome.lostLife) {
+      soundManager.playMindDodgeLaserHit();
+    }
+  }, [lastRoundResult?.level, user?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (typingTimerRef.current) window.clearTimeout(typingTimerRef.current);
+    };
+  }, []);
 
   const sortedPlayers = useMemo(() => {
     if (!noRepeatRoom) return [] as NoRepeatPlayerInGame[];
@@ -81,6 +139,31 @@ export const NoRepeatLiveArena: React.FC = () => {
       return b.score - a.score;
     });
   }, [noRepeatRoom]);
+
+  // Compute cumulative depth per player from roundHistory for the shared vertical shaft ruler
+  const playerDepthMap = useMemo(() => {
+    const map = new Map<string, number>();
+    const historySource = matchEnded?.roundHistory || noRepeatRoom?.roundHistory || [];
+    for (const r of historySource) {
+      for (const o of r.outcomes) {
+        if (o.status === 'SAFE') {
+          map.set(o.userId, (map.get(o.userId) || 0) + getDepthGainForRarity(o.rarity));
+        }
+      }
+    }
+    return map;
+  }, [matchEnded?.roundHistory, noRepeatRoom?.roundHistory]);
+
+  const rivalMarkers: RivalDepthMarker[] = useMemo(() => {
+    if (!noRepeatRoom || !user) return [];
+    return noRepeatRoom.players.map((p) => ({
+      userId: p.userId,
+      username: p.username,
+      depthMeters: playerDepthMap.get(p.userId) || 0,
+      isAlive: p.isAlive,
+      isMe: p.userId === user.id,
+    }));
+  }, [noRepeatRoom, user, playerDepthMap]);
 
   const reviewEntries: NoRepeatReviewEntry[] = useMemo(() => {
     const historySource = matchEnded?.roundHistory || noRepeatRoom?.roundHistory || [];
@@ -103,6 +186,8 @@ export const NoRepeatLiveArena: React.FC = () => {
 
   if (!noRepeatRoom || !user) return null;
 
+  const myDepthMeters = playerDepthMap.get(user.id) || 0;
+
   // COUNTDOWN OVERLAY
   if (noRepeatRoom.status === 'COUNTDOWN') {
     return (
@@ -115,7 +200,7 @@ export const NoRepeatLiveArena: React.FC = () => {
             {countdownRemaining ?? 3}
           </div>
           <p className="text-xs sm:text-sm text-slate-400">
-            3 lives each · Clock starts at {noRepeatRoom.settings.initialTimerSec}s and drops 1s per level. Dodge the System Word!
+            3 lives each · Clock starts at {noRepeatRoom.settings.initialTimerSec}s and drops 1s per level. Dodge the Oracle&apos;s secret word!
           </p>
         </div>
       </div>
@@ -137,13 +222,14 @@ export const NoRepeatLiveArena: React.FC = () => {
               <div className="space-y-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-orange-400 inline-flex items-center gap-1.5">
                   <Trophy className="w-3.5 h-3.5" />
-                  {noRepeatRoom.mode} Match Complete · {reviewEntries.length} Levels Played
+                  {noRepeatRoom.mode} Match Complete · {reviewEntries.length} Levels · Your Depth −
+                  {myDepthMeters.toLocaleString()}m
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-display font-bold text-white">
                   {matchEnded?.isDraw
                     ? 'Match Draw!'
                     : winner?.userId === user.id
-                    ? 'Victory! You Outsmarted the System'
+                    ? 'Victory! You Outsmarted the Oracle'
                     : `${winner?.username || 'Champion'} Wins Last One Standing!`}
                 </h1>
               </div>
@@ -210,6 +296,7 @@ export const NoRepeatLiveArena: React.FC = () => {
               {standings.map((p, idx) => {
                 const isMe = p.userId === user.id;
                 const isBot = p.userId.startsWith('guest-bot-');
+                const pDepth = playerDepthMap.get(p.userId) || 0;
                 return (
                   <div
                     key={p.userId}
@@ -245,13 +332,13 @@ export const NoRepeatLiveArena: React.FC = () => {
                           )}
                         </div>
                         <div className="text-[11px] font-mono text-slate-400 flex flex-wrap items-center gap-2">
+                          <span>−{pDepth}m</span>
+                          <span>·</span>
                           <span>Survived {p.levelsSurvived} lvls</span>
                           <span>·</span>
                           <span>
-                            {p.lives}/{p.maxLives} lives left
+                            {p.lives}/{p.maxLives} ❤️
                           </span>
-                          <span>·</span>
-                          <span>Best streak {p.bestStreak}</span>
                         </div>
                       </div>
                     </div>
@@ -269,6 +356,7 @@ export const NoRepeatLiveArena: React.FC = () => {
           </div>
         </div>
 
+        <MindDodgeDiveChart entries={reviewEntries} totalDepth={myDepthMeters} />
         <NoRepeatAnswerSheet entries={reviewEntries} />
       </div>
     );
@@ -289,6 +377,32 @@ export const NoRepeatLiveArena: React.FC = () => {
   const aliveCount = noRepeatRoom.players.filter((p) => p.isAlive).length;
   const myRevealOutcome = lastRoundResult?.outcomes.find((o) => o.userId === user.id);
 
+  const probeMood: ProbeMood = isRevealPhase && myRevealOutcome
+    ? myRevealOutcome.status === 'SAFE'
+      ? 'SAFE'
+      : myRevealOutcome.status === 'REPEATED'
+      ? 'REPEATED'
+      : myRevealOutcome.status === 'TIMEOUT'
+      ? 'TIMEOUT'
+      : 'IDLE'
+    : isDivingBetweenLevels
+    ? 'DESCENDING'
+    : deflectPulse
+    ? 'DEFLECT'
+    : me?.hasLockedAnswer && isPromptPhase
+    ? 'LOCKED'
+    : isUrgent
+    ? 'URGENT'
+    : 'IDLE';
+
+  const handleInputChange = (val: string) => {
+    setInputValue(val);
+    if (submitFeedback && !submitFeedback.accepted) clearFeedback();
+    setTypingActive(true);
+    if (typingTimerRef.current) window.clearTimeout(typingTimerRef.current);
+    typingTimerRef.current = window.setTimeout(() => setTypingActive(false), 320);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isPromptPhase || !me?.isAlive || me.hasLockedAnswer) return;
@@ -297,7 +411,14 @@ export const NoRepeatLiveArena: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full min-w-0 bg-[#05070E] text-slate-100 flex flex-col">
+    <div className="min-h-[100dvh] w-full min-w-0 bg-[#05070E] text-slate-100 flex flex-col relative">
+      {isUrgent && me?.isAlive && !me.hasLockedAnswer && (
+        <div
+          className="pointer-events-none fixed inset-0 z-20 animate-pulse"
+          style={{ boxShadow: 'inset 0 0 90px rgba(244, 63, 94, 0.25)' }}
+        />
+      )}
+
       {/* Top Arena HUD */}
       <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#060913]/95 backdrop-blur-xl">
         <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
@@ -311,7 +432,7 @@ export const NoRepeatLiveArena: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {me && (
               <>
                 <div className="flex items-center gap-0.5">
@@ -332,6 +453,19 @@ export const NoRepeatLiveArena: React.FC = () => {
 
             <button
               type="button"
+              onClick={() => setIsMuted(soundManager.toggleMute())}
+              className="p-2 rounded-xl border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 cursor-pointer"
+              title={isMuted ? 'Unmute Sound FX' : 'Mute Sound FX'}
+            >
+              {isMuted ? (
+                <VolumeX className="w-4 h-4 text-slate-500" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-orange-300" />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={leaveRoom}
               className="p-2 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-rose-500/15 hover:text-rose-300 text-slate-400 transition-colors cursor-pointer"
               title="Leave Match"
@@ -342,14 +476,31 @@ export const NoRepeatLiveArena: React.FC = () => {
         </div>
       </header>
 
-      <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 space-y-4">
+      <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-5 flex-1 space-y-4">
         <OpenMicControlBar compact={true} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT: Main Single-Stage Prompt & Reveal Console (8 cols) */}
+          {/* LEFT: Kinetic Vault Stage + Prompt/Reveal Console (8 cols) */}
           <div className="lg:col-span-8 space-y-4 min-w-0">
+            <MindDodgeVaultStage
+              mood={probeMood}
+              depthMeters={myDepthMeters}
+              level={roundState?.level ? roundState.level - (isDivingBetweenLevels ? 1 : 0) : 1}
+              lastDepthDelta={
+                isRevealPhase && myRevealOutcome?.status === 'SAFE'
+                  ? getDepthGainForRarity(myRevealOutcome.rarity)
+                  : 0
+              }
+              lastPointsDelta={isRevealPhase ? myRevealOutcome?.pointsAwarded ?? 0 : 0}
+              lastRarity={isRevealPhase ? myRevealOutcome?.rarity ?? null : null}
+              systemWord={isRevealPhase ? lastRoundResult?.systemWord ?? null : null}
+              nextTimerSec={roundState?.durationSec ?? null}
+              typingActive={typingActive}
+              rivalMarkers={rivalMarkers}
+              compact={true}
+            />
+
             <div className="rounded-3xl obsidian-panel bg-obsidian-grid overflow-hidden">
-              {/* Countdown / Reveal Progress Hairline */}
               <div
                 className={`h-1.5 transition-all duration-75 ${
                   isRevealPhase
@@ -362,48 +513,45 @@ export const NoRepeatLiveArena: React.FC = () => {
               />
 
               <div className="p-4 sm:p-7 space-y-5">
-                {/* Category + Clock Header */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    {catMeta && (
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase border ${catMeta.accentClass}`}
-                      >
-                        {catMeta.emoji} {catMeta.label}
-                      </span>
-                    )}
-                    {me && me.streak >= 2 && (
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/15 border border-amber-400/35 text-amber-300 inline-flex items-center gap-1">
-                        <Flame className="w-3 h-3" /> {me.streak} Streak
-                      </span>
-                    )}
-                  </div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-2 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {catMeta && (
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase border ${catMeta.accentClass}`}
+                        >
+                          {catMeta.emoji} {catMeta.label}
+                        </span>
+                      )}
+                      {me && me.streak >= 2 && (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/15 border border-amber-400/35 text-amber-300 inline-flex items-center gap-1">
+                          <Flame className="w-3 h-3" /> {me.streak} Streak
+                        </span>
+                      )}
+                    </div>
 
-                  <div
-                    className={`px-3 py-1 rounded-xl font-mono font-black text-xs border inline-flex items-center gap-1.5 tabular-nums ${
-                      isUrgent
-                        ? 'border-rose-500/60 bg-rose-500/20 text-rose-200 animate-pulse'
-                        : 'border-orange-400/35 bg-orange-500/10 text-orange-200'
-                    }`}
-                  >
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>
-                      {isRevealPhase
-                        ? `Next in ${timeLeftSec.toFixed(1)}s`
-                        : `${timeLeftSec.toFixed(1)}s / ${roundState?.durationSec || 15}s`}
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-orange-400 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      System Hint · Level {roundState?.level || 1}
                     </span>
+                    <h2 className="text-xl sm:text-3xl font-display font-bold text-white leading-snug">
+                      {roundState?.promptText}
+                    </h2>
                   </div>
-                </div>
 
-                {/* Hint Prompt */}
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-orange-400 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    System Hint · Level {roundState?.level || 1}
-                  </span>
-                  <h2 className="text-xl sm:text-3xl font-display font-bold text-white leading-snug">
-                    {roundState?.promptText}
-                  </h2>
+                  {isPromptPhase ? (
+                    <CircularTimerRing
+                      timeLeftSec={timeLeftSec}
+                      durationSec={roundState?.durationSec || 15}
+                      isUrgent={isUrgent}
+                      size={70}
+                    />
+                  ) : (
+                    <div className="px-3 py-1.5 rounded-xl font-mono font-black text-xs border border-orange-400/35 bg-orange-500/10 text-orange-200 inline-flex items-center gap-1.5 tabular-nums shrink-0">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>Next {timeLeftSec.toFixed(1)}s</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* PROMPT PHASE INPUT OR LOCKED STATUS */}
@@ -411,20 +559,20 @@ export const NoRepeatLiveArena: React.FC = () => {
                   <>
                     {!me?.isAlive ? (
                       <div className="rounded-2xl border border-slate-700/80 bg-black/50 p-4 text-center text-xs text-slate-400">
-                        You have 0 lives remaining — spectating surviving players!
+                        You have 0 lives remaining — spectating surviving probes!
                       </div>
                     ) : me.hasLockedAnswer ? (
-                      <div className="rounded-2xl border border-lime-400/40 bg-lime-950/20 p-4 flex items-center justify-between gap-3">
+                      <div className="rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-4 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5">
-                          <CheckCircle2 className="w-5 h-5 text-lime-400 shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-cyan-300 shrink-0" />
                           <div>
-                            <span className="text-xs font-black uppercase tracking-wider text-lime-300 block">
-                              Answer Locked In!
+                            <span className="text-xs font-black uppercase tracking-wider text-cyan-200 block">
+                              Stealth Answer Locked!
                             </span>
                             <span className="text-xs text-slate-300">
                               {submitFeedback?.matchedCanonical
-                                ? `Locked "${submitFeedback.matchedCanonical}" — awaiting remaining players for System reveal...`
-                                : 'Awaiting remaining players for System reveal...'}
+                                ? `Locked "${submitFeedback.matchedCanonical}" — awaiting remaining players for Oracle scan...`
+                                : 'Awaiting remaining players for Oracle scan...'}
                             </span>
                           </div>
                         </div>
@@ -438,26 +586,27 @@ export const NoRepeatLiveArena: React.FC = () => {
                           </div>
                         )}
 
-                        <div className="flex flex-col sm:flex-row gap-2.5">
+                        <div
+                          className={`flex flex-col sm:flex-row gap-2.5 ${
+                            deflectPulse ? 'animate-shake' : ''
+                          }`}
+                        >
                           <input
                             ref={inputRef}
                             type="text"
                             value={inputValue}
-                            onChange={(e) => {
-                              setInputValue(e.target.value);
-                              if (submitFeedback && !submitFeedback.accepted) clearFeedback();
-                            }}
+                            onChange={(e) => handleInputChange(e.target.value)}
                             autoComplete="off"
                             autoCorrect="off"
                             spellCheck={false}
-                            placeholder="Type a valid word (not the System's!)..."
+                            placeholder="Type a valid word (dodge the Oracle!)..."
                             className="flex-1 min-w-0 px-4 py-3.5 rounded-2xl bg-[#05070E]/95 border border-white/[0.15] focus:border-orange-400 outline-none text-sm sm:text-base font-bold text-white placeholder:text-slate-500"
                           />
                           <button
                             type="submit"
                             className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black uppercase tracking-wider text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 active:scale-[0.98] transition-all cursor-pointer shrink-0"
                           >
-                            <span>Lock In</span>
+                            <span>Dive</span>
                             <Send className="w-4 h-4" />
                           </button>
                         </div>
@@ -475,7 +624,7 @@ export const NoRepeatLiveArena: React.FC = () => {
                           System&apos;s Forbidden Word Was
                         </span>
                         <span className="text-2xl sm:text-3xl font-display font-black text-white">
-                          {lastRoundResult.systemWord}
+                          <DecryptWordText word={lastRoundResult.systemWord} playSound={true} />
                         </span>
                       </div>
 
@@ -488,15 +637,16 @@ export const NoRepeatLiveArena: React.FC = () => {
                           }`}
                         >
                           {myRevealOutcome.status === 'SAFE'
-                            ? `SAFE · +${myRevealOutcome.pointsAwarded} PTS`
+                            ? `SAFE · +${myRevealOutcome.pointsAwarded} PTS · −${getDepthGainForRarity(
+                                myRevealOutcome.rarity
+                              )}m`
                             : myRevealOutcome.status === 'REPEATED'
-                            ? 'REPEATED · -1 LIFE'
-                            : 'TIMEOUT · -1 LIFE'}
+                            ? 'REPEATED · −1 LIFE'
+                            : 'TIMEOUT · −1 LIFE'}
                         </span>
                       )}
                     </div>
 
-                    {/* All Players' Revealed Answers */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {lastRoundResult.outcomes
                         .filter((o) => o.status !== 'ELIMINATED')
@@ -531,7 +681,7 @@ export const NoRepeatLiveArena: React.FC = () => {
                                   <Zap className="w-3 h-3" />+{o.pointsAwarded}
                                 </span>
                               ) : (
-                                '-1 ❤️'
+                                '−1 ❤️'
                               )}
                             </span>
                           </div>
@@ -543,12 +693,12 @@ export const NoRepeatLiveArena: React.FC = () => {
             </div>
           </div>
 
-          {/* RIGHT: Live Survivors & Hearts Board (4 cols) */}
+          {/* RIGHT: Live Survivors & Depth Board (4 cols) */}
           <aside className="lg:col-span-4 rounded-3xl obsidian-panel p-4 sm:p-5 space-y-3 min-w-0">
             <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
               <span className="text-xs font-mono font-black uppercase tracking-[0.16em] text-slate-300 flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-orange-400" />
-                Live Survivors ({aliveCount}/{noRepeatRoom.players.length})
+                Live Probes ({aliveCount}/{noRepeatRoom.players.length})
               </span>
             </div>
 
@@ -556,6 +706,7 @@ export const NoRepeatLiveArena: React.FC = () => {
               {sortedPlayers.map((p) => {
                 const isMe = p.userId === user.id;
                 const isBot = p.userId.startsWith('guest-bot-');
+                const pDepth = playerDepthMap.get(p.userId) || 0;
                 return (
                   <div
                     key={p.userId}
@@ -572,18 +723,21 @@ export const NoRepeatLiveArena: React.FC = () => {
                         {isBot && <Bot className="w-3.5 h-3.5 text-cyan-300 shrink-0" />}
                         <span className="truncate">{p.username}</span>
                         {p.isAlive && p.hasLockedAnswer && isPromptPhase && (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-lime-400 shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
                         )}
                       </div>
-                      <div className="flex items-center gap-0.5 mt-1">
-                        {Array.from({ length: p.maxLives }).map((_, idx) => (
-                          <Heart
-                            key={idx}
-                            className={`w-3 h-3 ${
-                              idx < p.lives ? 'text-rose-500 fill-rose-500' : 'text-slate-700'
-                            }`}
-                          />
-                        ))}
+                      <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-0.5">
+                          {Array.from({ length: p.maxLives }).map((_, idx) => (
+                            <Heart
+                              key={idx}
+                              className={`w-3 h-3 ${
+                                idx < p.lives ? 'text-rose-500 fill-rose-500' : 'text-slate-700'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[10px] font-mono text-slate-500">−{pDepth}m</span>
                       </div>
                     </div>
 
@@ -592,7 +746,7 @@ export const NoRepeatLiveArena: React.FC = () => {
                         {p.score.toLocaleString()}
                       </span>
                       <span className="text-[9px] font-mono uppercase text-slate-500">
-                        {p.isAlive ? (p.hasLockedAnswer && isPromptPhase ? 'Locked' : 'Alive') : 'Out'}
+                        {p.isAlive ? (p.hasLockedAnswer && isPromptPhase ? 'Cloaked' : 'Alive') : 'Out'}
                       </span>
                     </div>
                   </div>

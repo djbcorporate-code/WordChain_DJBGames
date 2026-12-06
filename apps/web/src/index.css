@@ -368,3 +368,286 @@
 .animate-shrink-width-3600 {
   animation: shrinkWidthLinear 3.6s linear forwards;
 }
+
+/* ==========================================
+ * MINDDODGE — NEURAL VAULT DESCENT ANIMATIONS
+ * ========================================== */
+
+@keyframes probeHover {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(1.5deg);
+  }
+}
+
+.animate-probe-hover {
+  animation: probeHover 2.8s ease-in-out infinite;
+}
+
+@keyframes probeUrgent {
+  0%, 100% {
+    transform: translate(0, 0) rotate(-2deg) scale(1.03);
+  }
+  25% {
+    transform: translate(-2.5px, 1.5px) rotate(2deg) scale(1.04);
+  }
+  50% {
+    transform: translate(2.5px, -2px) rotate(-2.5deg) scale(1.03);
+  }
+  75% {
+    transform: translate(-1.5px, -1px) rotate(1.5deg) scale(1.05);
+  }
+}
+
+.animate-probe-urgent {
+  animation: probeUrgent 0.24s linear infinite;
+}
+
+@keyframes probeDive {
+  0% {
+    transform: translateY(-10px) scale(1) rotate(0deg);
+  }
+  35% {
+    transform: translateY(18px) scale(0.92, 1.14) rotate(0deg);
+  }
+  70% {
+    transform: translateY(24px) scale(0.9, 1.16) rotate(0deg);
+  }
+  100% {
+    transform: translateY(0px) scale(1) rotate(0deg);
+  }
+}
+
+.animate-probe-dive {
+  animation: probeDive 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes probeDodge {
+  0% {
+    transform: translateX(0) translateY(0) rotate(0deg);
+  }
+  28% {
+    transform: translateX(92px) translateY(4px) rotate(18deg) scale(1.06);
+  }
+  65% {
+    transform: translateX(80px) translateY(8px) rotate(9deg) scale(1.02);
+  }
+  100% {
+    transform: translateX(76px) translateY(5px) rotate(6deg) scale(1);
+  }
+}
+
+.animate-probe-dodge {
+  animation: probeDodge 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes probeImpact {
+  0%, 100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  15% {
+    transform: translate(-9px, 5px) scale(0.9) rotate(-14deg);
+  }
+  30% {
+    transform: translate(10px, -4px) scale(1.08) rotate(11deg);
+  }
+  45% {
+    transform: translate(-7px, -3px) scale(0.94) rotate(-8deg);
+  }
+  65% {
+    transform: translate(5px, 3px) scale(1.02) rotate(5deg);
+  }
+  82% {
+    transform: translate(-3px, 1px) scale(0.98) rotate(-2deg);
+  }
+}
+
+.animate-probe-impact {
+  animation: probeImpact 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+}
+
+@keyframes probeDeflect {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-14px) rotate(-9deg);
+  }
+  65% {
+    transform: translateX(10px) rotate(6deg);
+  }
+}
+
+.animate-probe-deflect {
+  animation: probeDeflect 0.34s ease-out;
+}
+
+@keyframes shaftScroll {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 -144px;
+  }
+}
+
+.animate-shaft-drift {
+  animation: shaftScroll 4.8s linear infinite;
+}
+
+.animate-shaft-warp {
+  animation: shaftScroll 0.28s linear infinite;
+}
+
+@keyframes moteRise {
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-230px);
+    opacity: 0;
+  }
+}
+
+.animate-mote-rise {
+  animation: moteRise var(--mote-dur, 4.2s) linear infinite;
+  animation-delay: var(--mote-delay, 0s);
+}
+
+@keyframes streakWarp {
+  0% {
+    transform: translateY(30px) scaleY(1.4);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-260px) scaleY(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-streak-warp {
+  animation: streakWarp 0.42s linear infinite;
+  animation-delay: var(--mote-delay, 0s);
+}
+
+@keyframes laserStrike {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  22% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0.92;
+  }
+}
+
+.animate-laser-strike {
+  transform-origin: top center;
+  animation: laserStrike 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shockwaveRing {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-shockwave {
+  animation: shockwaveRing 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes depthDeltaFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1);
+  }
+}
+
+.animate-depth-pop {
+  animation: depthDeltaFloat 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes stageShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-6px, 2px, 0); }
+  30% { transform: translate3d(6px, -2px, 0); }
+  45% { transform: translate3d(-5px, -1px, 0); }
+  60% { transform: translate3d(4px, 2px, 0); }
+  75% { transform: translate3d(-2px, 0, 0); }
+}
+
+.animate-stage-shake {
+  animation: stageShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes thrusterFlicker {
+  0%, 100% {
+    transform: scaleY(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleY(1.38);
+    opacity: 1;
+  }
+}
+
+.animate-thruster {
+  transform-origin: top center;
+  animation: thrusterFlicker 0.18s ease-in-out infinite;
+}
+
+@keyframes orbitSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbitSpinSlow 9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-probe-hover,
+  .animate-probe-urgent,
+  .animate-probe-dive,
+  .animate-shaft-drift,
+  .animate-shaft-warp,
+  .animate-mote-rise,
+  .animate-streak-warp,
+  .animate-thruster,
+  .animate-orbit-slow {
+    animation: none !important;
+  }
+}

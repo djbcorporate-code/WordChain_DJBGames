@@ -11,6 +11,7 @@ import {
 } from '@wordchain/shared';
 import {
   AlertCircle,
+  ArrowDown,
   Calendar,
   ChevronDown,
   ChevronUp,
@@ -28,10 +29,12 @@ import {
   Users,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
+import { GhostProbeMascot, ProbeMood } from '../components/norepeat/GhostProbeMascot.js';
 import { RankEmblem } from '../components/RankEmblem.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useNoRepeatGame } from '../context/NoRepeatGameContext.js';
 import { api } from '../services/api.js';
+import { soundManager } from '../utils/sound.js';
 
 interface NoRepeatDashboardProps {
   onOpenAuth: (tab?: 'login' | 'register') => void;
@@ -50,6 +53,13 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<NoRepeatCategoryId>('ALL');
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [dailyEntries, setDailyEntries] = useState<NoRepeatDailyLeaderboardEntry[]>([]);
+  const [previewMood, setPreviewMood] = useState<ProbeMood>('IDLE');
+
+  const triggerPreviewDodge = () => {
+    setPreviewMood((curr) => (curr === 'SAFE' ? 'DESCENDING' : 'SAFE'));
+    soundManager.playMindDodgeDive();
+    window.setTimeout(() => setPreviewMood('IDLE'), 750);
+  };
 
   const dailyDateKey = useMemo(() => getNoRepeatDailyDateKey(), []);
   const dailyNumber = useMemo(() => getNoRepeatDailyPuzzleNumber(dailyDateKey), [dailyDateKey]);
@@ -154,20 +164,27 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => onStartSolo('DAILY', 'ALL')}
+                onClick={() => {
+                  soundManager.playMindDodgeDive();
+                  onStartSolo('DAILY', 'ALL');
+                }}
                 className="px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black uppercase tracking-wider text-xs inline-flex items-center gap-2 shadow-lg shadow-orange-500/25 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Calendar className="w-4 h-4" />
-                <span>Begin Daily #{dailyNumber}</span>
+                <span>Begin Daily #{dailyNumber} Descent</span>
+                <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
               </button>
 
               <button
                 type="button"
-                onClick={() => onStartSolo('ENDLESS', selectedCategory)}
+                onClick={() => {
+                  soundManager.playMindDodgeDive();
+                  onStartSolo('ENDLESS', selectedCategory);
+                }}
                 className="px-4 py-3 rounded-2xl bg-white/[0.06] hover:bg-lime-400/20 border border-lime-400/35 text-lime-200 hover:text-white font-bold text-xs inline-flex items-center gap-2 transition-all cursor-pointer"
               >
                 <InfinityIcon className="w-4 h-4 text-lime-400" />
-                <span>Solo Endless Survival</span>
+                <span>Solo Endless Dive</span>
               </button>
 
               <button
@@ -219,8 +236,53 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             )}
           </div>
 
-          {/* Standing Card */}
-          <div className="shrink-0 w-full lg:w-72 rounded-2xl obsidian-inset p-4 sm:p-5 space-y-3">
+          {/* Right Column: Interactive Ghost Probe Preview Chamber + Standing Card */}
+          <div className="shrink-0 w-full lg:w-72 space-y-3">
+            <button
+              type="button"
+              onClick={triggerPreviewDodge}
+              title="Tap Ghost Probe to test thrusters!"
+              className="group relative w-full h-28 rounded-2xl border border-orange-400/25 bg-gradient-to-b from-[#0b0e1a] via-[#130f22] to-[#060911] overflow-hidden flex items-center justify-between px-4 cursor-pointer hover:border-lime-400/45 transition-colors text-left"
+            >
+              <div
+                className={`pointer-events-none absolute inset-0 ${
+                  previewMood === 'DESCENDING' ? 'animate-shaft-warp opacity-80' : 'animate-shaft-drift opacity-45'
+                }`}
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, rgba(251,146,60,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(251,146,60,0.09) 1px, transparent 1px)',
+                  backgroundSize: '36px 28px',
+                }}
+              />
+              <div className="relative z-10 space-y-1">
+                <span className="text-[9px] font-mono font-black uppercase tracking-[0.18em] text-orange-300 block">
+                  Ghost Probe Mk-I
+                </span>
+                <span className="text-xs font-bold text-white block">
+                  {previewMood === 'SAFE'
+                    ? 'Laser Dodged! −240m'
+                    : previewMood === 'DESCENDING'
+                    ? 'Thrusters Full Burn!'
+                    : 'Tap to Test Dodge'}
+                </span>
+                <span className="text-[10px] font-mono text-slate-400 block">
+                  Rarer words sink deeper
+                </span>
+              </div>
+              <div
+                className={`relative z-10 ${
+                  previewMood === 'SAFE'
+                    ? 'animate-probe-deflect'
+                    : previewMood === 'DESCENDING'
+                    ? 'animate-probe-dive'
+                    : 'animate-probe-hover'
+                }`}
+              >
+                <GhostProbeMascot mood={previewMood} size={64} />
+              </div>
+            </button>
+
+            <div className="w-full rounded-2xl obsidian-inset p-4 sm:p-5 space-y-3">
             {user ? (
               <>
                 <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-slate-400 font-bold">
@@ -265,6 +327,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
                 </button>
               </div>
             )}
+            </div>
           </div>
         </div>
       </section>
