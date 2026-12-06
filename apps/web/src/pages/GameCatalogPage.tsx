@@ -250,31 +250,31 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 space-y-8 animate-fadeIn">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-9 space-y-6 sm:space-y-8 animate-fadeIn">
       {/* TOP EXECUTIVE BENTO HERO (12-Col) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         {/* Main Hero Command Panel (8 cols) */}
-        <div className="lg:col-span-8 relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-8 relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid p-4 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
           <div className="absolute -top-28 -right-24 w-80 h-80 bg-violet-600/15 blur-[100px] rounded-full pointer-events-none" />
           <div className="absolute -bottom-28 -left-20 w-72 h-72 bg-amber-400/10 blur-[100px] rounded-full pointer-events-none" />
 
-          <div className="relative z-10 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-[0.18em]">
-                <Sparkles className="w-3 h-3" />
-                DJB Arcade · Executive Command Portal
+          <div className="relative z-10 space-y-3 sm:space-y-4">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em]">
+                <Sparkles className="w-3 h-3 shrink-0" />
+                DJB Arcade · Portal
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-[0.14em]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-[0.12em]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                6 Playable Arenas Live
+                6 Arenas Live
               </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.08]">
+            <h1 className="font-display text-2xl sm:text-5xl font-bold tracking-tight text-white leading-[1.1]">
               Six Arenas. <span className="text-gradient">One Executive</span> Profile.
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-[15px] text-slate-400 max-w-2xl leading-relaxed">
               Carry your permanent Account Level, Lifetime XP, and Cosmetics seamlessly across every title — each with its own dedicated seasonal Academic Ladder, real-time matchmaking, and Open Mic voice rooms.
             </p>
           </div>
@@ -405,7 +405,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                   </div>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Register once to unlock Casual, Ranked ladders, Private rooms, and Voice chat across all 5 arenas — or jump straight in with an Instant Guest Pass.
+                  Register once to unlock Casual, Ranked ladders, Private rooms, and Voice chat across all 6 arenas — or jump straight in with an Instant Guest Pass.
                 </p>
               </div>
 
@@ -449,14 +449,14 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
             </h2>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 pb-1 md:pb-0">
             {filterButtons.map((btn) => {
               const active = activeFilter === btn.id;
               return (
                 <button
                   key={btn.id}
                   onClick={() => setActiveFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold whitespace-nowrap border transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold whitespace-nowrap border transition-all cursor-pointer shrink-0 ${
                     active
                       ? 'bg-amber-400/15 text-amber-200 border-amber-400/40'
                       : 'bg-white/[0.03] text-slate-400 border-white/[0.07] hover:text-white hover:bg-white/[0.06]'
@@ -470,7 +470,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
         </div>
 
         {/* 12-COLUMN EXECUTIVE BENTO GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
           {visibleGames.map((game) => {
             const isWideFeatured = Boolean(game.featured && activeFilter === 'ALL');
             return (
@@ -484,24 +484,24 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                 <div className={`h-[2px] w-full bg-gradient-to-r ${game.accentBar} opacity-75 group-hover:opacity-100 transition-opacity`} />
 
                 <div
-                  className={`p-6 sm:p-7 flex flex-col justify-between gap-6 flex-1 ${
+                  className={`p-4 sm:p-7 flex flex-col justify-between gap-4 sm:gap-6 flex-1 ${
                     isWideFeatured ? 'lg:flex-row lg:items-center' : ''
                   }`}
                 >
-                  <div className={`space-y-4 ${isWideFeatured ? 'lg:max-w-2xl' : ''}`}>
+                  <div className={`space-y-3.5 sm:space-y-4 ${isWideFeatured ? 'lg:max-w-2xl' : ''}`}>
                     {/* Header Metadata Row */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${game.iconWrap}`}
+                          className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border flex items-center justify-center shrink-0 ${game.iconWrap}`}
                         >
                           {game.icon}
                         </div>
-                        <div>
-                          <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 font-bold block">
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-mono uppercase tracking-[0.14em] sm:tracking-[0.18em] text-slate-500 font-bold block truncate">
                             ARENA {game.code} · {game.modeLabel}
                           </span>
-                          <h3 className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">
+                          <h3 className="text-lg sm:text-2xl font-display font-bold text-white tracking-tight leading-tight">
                             {game.name}
                           </h3>
                         </div>

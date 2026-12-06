@@ -45,12 +45,12 @@ export const LyricsPrivateRoomModal: React.FC<LyricsPrivateRoomModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070510]/85 backdrop-blur-xl animate-fadeIn">
-      <div className="relative w-full max-w-md rounded-[28px] bg-[#0B0816] border border-violet-500/30 shadow-[0_24px_80px_rgba(124,58,237,0.28)] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#070510]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-[28px] bg-[#0B0816] border border-violet-500/30 shadow-[0_24px_80px_rgba(124,58,237,0.28)]">
         <div className="h-[3px] w-full bg-gradient-to-r from-pink-500 via-violet-500 to-cyan-400" />
 
         {/* Header */}
-        <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-violet-500/20 border border-violet-400/35 flex items-center justify-center text-violet-300">
               <Music className="w-5 h-5" />

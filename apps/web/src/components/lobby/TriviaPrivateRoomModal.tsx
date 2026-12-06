@@ -51,22 +51,22 @@ export const TriviaPrivateRoomModal: React.FC<TriviaPrivateRoomModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
-      <div className="relative w-full max-w-lg rounded-3xl obsidian-panel shadow-obsidian overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl obsidian-panel shadow-obsidian">
         <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         <div className="absolute -top-24 -right-24 w-64 h-64 bg-violet-500/15 blur-3xl rounded-full pointer-events-none" />
 
         {/* Header */}
-        <div className="relative z-10 px-6 py-5 border-b border-slate-800/90 flex items-center justify-between">
+        <div className="relative z-10 px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-800/90 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300">
+            <div className="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300 shrink-0">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
               <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-amber-400 block">
-                CEO Labs · Private Briefing
+                Private Briefing
               </span>
-              <h2 className="text-lg font-black text-white">TriviaLab Private Room</h2>
+              <h2 className="text-base sm:text-lg font-black text-white">TriviaLab Private Room</h2>
             </div>
           </div>
           <button

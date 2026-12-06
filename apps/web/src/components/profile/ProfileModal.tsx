@@ -154,8 +154,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
-      <div className="relative w-full max-w-2xl max-h-[90vh] obsidian-panel rounded-3xl p-5 sm:p-8 shadow-obsidian flex flex-col space-y-5 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-2xl max-h-[92dvh] obsidian-panel rounded-3xl p-4 sm:p-8 shadow-obsidian flex flex-col space-y-4 sm:space-y-5 overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />
         {/* Modal Header */}
         <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
@@ -245,43 +245,46 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 obsidian-inset p-1.5 rounded-2xl text-xs font-bold">
+        <div className="flex items-center gap-1.5 sm:gap-2 obsidian-inset p-1 sm:p-1.5 rounded-2xl text-[11px] sm:text-xs font-bold">
           <button
             onClick={() => setActiveTab('OVERVIEW')}
-            className={`flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 py-2 px-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
               activeTab === 'OVERVIEW'
                 ? 'bg-gradient-to-r from-accent-primary to-accent-secondary text-slate-950 shadow-md font-black'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <User className="w-4 h-4" />
-            <span>Career Overview</span>
+            <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="sm:hidden">Overview</span>
+            <span className="hidden sm:inline">Career Overview</span>
           </button>
 
           {isSelf && (
             <button
               onClick={() => setActiveTab('LOCKER')}
-              className={`flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-2 px-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 activeTab === 'LOCKER'
                   ? 'bg-gradient-to-r from-accent-primary to-accent-secondary text-slate-950 shadow-md font-black'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Palette className="w-4 h-4" />
-              <span>Cosmetics Locker</span>
+              <Palette className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="sm:hidden">Locker</span>
+              <span className="hidden sm:inline">Cosmetics Locker</span>
             </button>
           )}
 
           <button
             onClick={() => setActiveTab('HISTORY')}
-            className={`flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 py-2 px-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
               activeTab === 'HISTORY'
                 ? 'bg-gradient-to-r from-accent-primary to-accent-secondary text-slate-950 shadow-md font-black'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <History className="w-4 h-4" />
-            <span>Match History</span>
+            <History className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="sm:hidden">History</span>
+            <span className="hidden sm:inline">Match History</span>
           </button>
         </div>
 
@@ -375,6 +378,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           tier={profileData.gameRanks?.TRIVIA?.tier || 'NURSERY'}
                           division={profileData.gameRanks?.TRIVIA?.division ?? 3}
                           scientistPoints={profileData.gameRanks?.TRIVIA?.scientistPoints ?? 0}
+                          size="sm"
+                        />
+                      </div>
+
+                      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2 sm:col-span-2">
+                        <span className="text-[10px] font-mono font-black uppercase tracking-wider text-fuchsia-400 block">
+                          Guess The Lyrics Rank
+                        </span>
+                        <RankEmblem
+                          tier={profileData.gameRanks?.LYRICS?.tier || 'NURSERY'}
+                          division={profileData.gameRanks?.LYRICS?.division ?? 3}
+                          scientistPoints={profileData.gameRanks?.LYRICS?.scientistPoints ?? 0}
                           size="sm"
                         />
                       </div>

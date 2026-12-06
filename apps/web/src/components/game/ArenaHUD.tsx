@@ -151,21 +151,21 @@ export const ArenaHUD: React.FC<ArenaHUDProps> = ({
       )}
 
       {/* Top Header: Clean, Uncluttered Arena Navigation */}
-      <div className="flex items-center justify-between obsidian-panel rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 backdrop-blur-xl">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-lg bg-accent-primary/20 text-indigo-300 border border-accent-primary/30 uppercase tracking-wider flex items-center gap-1.5">
+      <div className="flex items-center justify-between gap-2 obsidian-panel rounded-2xl px-2.5 py-2 sm:px-4 sm:py-2.5 backdrop-blur-xl">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+          <span className="text-[10px] sm:text-xs font-mono font-black px-2 sm:px-2.5 py-0.5 rounded-lg bg-accent-primary/20 text-indigo-300 border border-accent-primary/30 uppercase tracking-wider flex items-center gap-1.5 truncate">
             <span>{mode} ARENA</span>
             {language && language !== 'ENGLISH' && (
               <span className="px-1.5 py-0.2 rounded bg-indigo-500/30 text-accent-secondary text-[9px] font-black border border-accent-secondary/40">
-                {language === 'TAGALOG' ? '🇵🇭 TAGALOG' : language === 'BISAYA' ? '🇵🇭 BISAYA' : '🌐 MIXED (3 LANGS)'}
+                {language === 'TAGALOG' ? '🇵🇭 TAGALOG' : language === 'BISAYA' ? '🇵🇭 BISAYA' : '🌐 MIXED'}
               </span>
             )}
           </span>
-          <span className="text-[11px] sm:text-xs text-slate-400 font-mono">
-            {alivePlayers.length} / {players.length} Alive
+          <span className="text-[10px] sm:text-xs text-slate-400 font-mono whitespace-nowrap">
+            {alivePlayers.length}/{players.length} Alive
           </span>
           {isRound20Plus && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse whitespace-nowrap">
               <Flame className="w-3 h-3 text-rose-400" /> SUDDEN DEATH
             </span>
           )}

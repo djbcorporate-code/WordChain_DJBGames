@@ -86,7 +86,7 @@ export const LyricsLiveArena: React.FC = () => {
   // COUNTDOWN SCREEN (3 - 2 - 1)
   if (lyricsRoom.status === 'COUNTDOWN') {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-8">
+      <div className="min-h-[100dvh] flex items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pb-safe">
         <div className="w-full max-w-md rounded-[30px] bg-[#0B0816] border border-violet-500/30 p-10 text-center space-y-6 shadow-[0_24px_80px_rgba(124,58,237,0.3)] animate-fadeIn">
           <LyricsWaveform theme={wallet.equippedTheme} barCount={19} heightPx={68} animated />
           <div className="space-y-1">
@@ -145,7 +145,7 @@ export const LyricsLiveArena: React.FC = () => {
         : 0;
 
     return (
-      <div className="min-h-screen px-4 py-8 max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="min-h-[100dvh] px-3 sm:px-4 py-5 sm:py-8 pb-safe max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         <div className="lg:col-span-6">
           <LyricsResultsView
             modeLabel={lyricsRoom.mode === 'RANKED' ? 'RANKED MODE' : 'MULTIPLAYER'}
@@ -236,7 +236,7 @@ export const LyricsLiveArena: React.FC = () => {
   const myLastOutcome = roundResult?.outcomes.find((o) => o.userId === user.id);
 
   return (
-    <div className="min-h-screen px-4 py-6 max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="min-h-[100dvh] px-3 sm:px-4 py-4 sm:py-6 pb-safe max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
       <div className="lg:col-span-7">
         {roundState && (
           <LyricsGameplayView

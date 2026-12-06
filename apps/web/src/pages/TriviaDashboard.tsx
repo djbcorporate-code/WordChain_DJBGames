@@ -79,7 +79,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fadeIn">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
       {/* Alerts */}
       {(error || kickedNotice) && (
         <div className="rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-rose-200">
@@ -105,14 +105,14 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
         <div className="absolute -top-28 -right-28 w-80 h-80 bg-violet-500/15 blur-[110px] rounded-full pointer-events-none" />
         <div className="absolute -bottom-28 -left-24 w-72 h-72 bg-amber-500/10 blur-[110px] rounded-full pointer-events-none" />
 
-        <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-300 text-[11px] font-mono font-bold uppercase tracking-[0.14em]">
-              <Brain className="w-3.5 h-3.5 text-amber-400" />
+        <div className="relative z-10 p-4 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+          <div className="space-y-3 sm:space-y-3.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-300 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em]">
+              <Brain className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>TriviaLab Strategic Wager Arena</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
               Stake Your <span className="text-violet-400">Conviction</span>. Command{' '}
               <span className="text-amber-400">10 Briefings</span>.
             </h1>

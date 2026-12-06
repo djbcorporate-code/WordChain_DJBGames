@@ -50,13 +50,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
     LANGUAGE_OPTIONS.find((l) => l.id === lang)?.label || lang;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fadeIn">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
       {/* Executive Obsidian Hero */}
       <section className="relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid">
         <div className="h-[2px] w-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500" />
         <div className="absolute -top-24 -right-24 w-80 h-80 bg-cyan-500/12 blur-[110px] rounded-full pointer-events-none" />
 
-        <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="relative z-10 p-4 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
           <div className="space-y-3.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-[0.16em] bg-cyan-500/12 text-cyan-300 border border-cyan-400/30">

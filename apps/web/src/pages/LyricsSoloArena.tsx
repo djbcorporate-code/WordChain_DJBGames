@@ -356,7 +356,7 @@ export const LyricsSoloArena: React.FC<LyricsSoloArenaProps> = ({
     reviewEntries.length > 0 ? totalAnswerTimeMs / reviewEntries.length / 1000 : 0;
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 bg-transparent">
+    <div className="min-h-[100dvh] flex items-center justify-center px-3 sm:px-4 py-4 sm:py-8 pb-safe bg-transparent">
       {/* 3 - 2 - 1 - GO! Countdown (Reference Image 8) */}
       {stage === 'COUNTDOWN' && (
         <div className="w-full max-w-md rounded-[30px] bg-[#0B0816] border border-violet-500/30 p-10 text-center space-y-6 shadow-[0_24px_80px_rgba(124,58,237,0.3)] animate-fadeIn">

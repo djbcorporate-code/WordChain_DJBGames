@@ -12,13 +12,21 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #05070E;
     background-image:
       radial-gradient(ellipse 80% 50% at 50% -15%, rgba(124, 58, 237, 0.14), transparent 65%),
       radial-gradient(ellipse 50% 35% at 85% 8%, rgba(245, 196, 81, 0.07), transparent 60%);
     background-attachment: fixed;
     @apply text-slate-100 font-sans;
+  }
+  @media (max-width: 768px) {
+    html, body {
+      background-attachment: scroll;
+    }
+  }
+  button, a, input, select, textarea {
+    touch-action: manipulation;
   }
   h1, h2, h3 {
     @apply font-display;

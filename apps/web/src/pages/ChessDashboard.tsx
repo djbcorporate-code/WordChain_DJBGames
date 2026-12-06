@@ -85,20 +85,20 @@ export const ChessDashboard: React.FC<ChessDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fadeIn">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
       {/* Executive Obsidian Hero */}
       <section className="relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid">
         <div className="h-[2px] w-full bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400" />
         <div className="absolute -top-24 -right-24 w-80 h-80 bg-emerald-500/12 blur-[110px] rounded-full pointer-events-none" />
 
-        <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/30 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-[0.16em]">
-              <Crown className="w-3.5 h-3.5" />
+        <div className="relative z-10 p-4 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+          <div className="space-y-3 sm:space-y-3.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/30 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em]">
+              <Crown className="w-3.5 h-3.5 shrink-0" />
               <span>Arena 03 · Sovereign Chess (2P / 3P / 4P)</span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
               Classic <span className="text-emerald-400">8×8</span>,{' '}
               <span className="text-cyan-300">3P Hex</span> &amp;{' '}
               <span className="text-amber-300">4P Cross</span> Strategy.

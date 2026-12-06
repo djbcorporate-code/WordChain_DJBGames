@@ -45,12 +45,12 @@ export const MathPrivateRoomModal: React.FC<MathPrivateRoomModalProps> = ({ isOp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
-      <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto obsidian-panel rounded-3xl p-6 sm:p-7 shadow-obsidian space-y-5 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
+      <div className="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto obsidian-panel rounded-3xl p-4 sm:p-7 shadow-obsidian space-y-4 sm:space-y-5">
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500" />
         <button
           onClick={onClose}
-          className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.07] transition-colors absolute right-5 top-5 cursor-pointer"
+          className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.07] transition-colors absolute right-3.5 top-3.5 sm:right-5 sm:top-5 cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>

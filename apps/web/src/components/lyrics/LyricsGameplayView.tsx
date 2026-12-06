@@ -127,9 +127,9 @@ export const LyricsGameplayView: React.FC<LyricsGameplayViewProps> = ({
       : null;
 
   return (
-    <div className="w-full max-w-lg mx-auto rounded-[30px] bg-[#0B0816] border border-violet-500/25 shadow-[0_24px_80px_rgba(10,6,24,0.85)] overflow-hidden">
+    <div className="w-full max-w-lg mx-auto rounded-[26px] sm:rounded-[30px] bg-[#0B0816] border border-violet-500/25 shadow-[0_24px_80px_rgba(10,6,24,0.85)] overflow-hidden">
       {/* Top Mode Header (Reference Image 5) */}
-      <div className="px-5 pt-5 pb-3 flex items-center justify-between border-b border-white/[0.06]">
+      <div className="px-3.5 sm:px-5 pt-4 sm:pt-5 pb-2.5 sm:pb-3 flex items-center justify-between gap-2 border-b border-white/[0.06]">
         <div className="flex items-center gap-2">
           {onExit ? (
             <button
@@ -265,23 +265,23 @@ export const LyricsGameplayView: React.FC<LyricsGameplayViewProps> = ({
       </div>
 
       {/* Central Lyric Prompt Card (Reference Image 5) */}
-      <div className="px-5 pb-3.5">
-        <div className="relative rounded-3xl bg-[#16102B] border border-violet-500/20 px-5 py-5 sm:py-6 text-center space-y-3 overflow-hidden">
+      <div className="px-3.5 sm:px-5 pb-3 sm:pb-3.5">
+        <div className="relative rounded-3xl bg-[#16102B] border border-violet-500/20 px-4 sm:px-5 py-4 sm:py-6 text-center space-y-2.5 sm:space-y-3 overflow-hidden">
           <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-56 h-24 bg-violet-500/15 blur-2xl rounded-full pointer-events-none" />
 
           <div className="relative z-10 flex justify-center">
-            <LyricsWaveform theme={waveformTheme} barCount={7} heightPx={32} animated={!isLocked} />
+            <LyricsWaveform theme={waveformTheme} barCount={7} heightPx={28} animated={!isLocked} />
           </div>
 
-          <span className="relative z-10 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400 block">
+          <span className="relative z-10 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400 block">
             COMPLETE THE LYRICS
           </span>
 
           <div className="relative z-10 space-y-1.5">
-            <p className="text-lg sm:text-xl font-bold text-white leading-snug">
+            <p className="text-base sm:text-xl font-bold text-white leading-snug">
               {lyricLine1}
             </p>
-            <p className="text-lg sm:text-xl font-bold text-white leading-snug">
+            <p className="text-base sm:text-xl font-bold text-white leading-snug">
               {renderLine2()}
             </p>
           </div>
@@ -315,7 +315,7 @@ export const LyricsGameplayView: React.FC<LyricsGameplayViewProps> = ({
       </div>
 
       {/* 4 Tap-to-Answer Option Cards (Reference Image 5) */}
-      <div className="px-5 pb-3.5 space-y-2">
+      <div className="px-3.5 sm:px-5 pb-3 sm:pb-3.5 space-y-2">
         {choices.map((choiceText, idx) => {
           const isEliminated = eliminatedIndices.includes(idx);
           const isSelected = selectedChoiceIndex === idx;
@@ -358,7 +358,7 @@ export const LyricsGameplayView: React.FC<LyricsGameplayViewProps> = ({
                 >
                   {CHOICE_LETTERS[idx]}
                 </span>
-                <span className={`font-bold text-sm sm:text-base truncate ${isEliminated ? 'line-through' : ''}`}>
+                <span className={`font-bold text-sm sm:text-base leading-snug break-words ${isEliminated ? 'line-through' : ''}`}>
                   {choiceText}
                 </span>
               </div>

@@ -32,10 +32,10 @@ export const PrivateRoomModal: React.FC<PrivateRoomModalProps> = ({ isOpen, onCl
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#03050A]/85 backdrop-blur-xl animate-fadeIn">
-      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto obsidian-panel rounded-3xl shadow-obsidian overflow-hidden">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto obsidian-panel rounded-3xl shadow-obsidian">
         <div className="h-[2px] w-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500" />
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-white/[0.02]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.08] bg-white/[0.02]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
               <Users className="w-4 h-4" />

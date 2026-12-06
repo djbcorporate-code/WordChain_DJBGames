@@ -308,7 +308,7 @@ export const TriviaPracticeArena: React.FC<TriviaPracticeArenaProps> = ({
   ].sort((a, b) => b.score - a.score || b.correctCount - a.correctCount);
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-slate-100">
+    <div className="min-h-[100dvh] flex flex-col bg-transparent text-slate-100 pb-safe">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#05070E]/90 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-3">

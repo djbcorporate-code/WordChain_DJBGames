@@ -82,27 +82,27 @@ export const ImpostorDashboard: React.FC<ImpostorDashboardProps> = ({
         <div className="absolute bottom-[-160px] right-[8%] h-[460px] w-[460px] rounded-full bg-red-900/12 blur-[140px]" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fadeIn">
+      <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
         {/* Top Utility Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <button
             onClick={onBackToCatalog}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Arcade Games
+            All Games
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-[11px] font-black uppercase tracking-wider text-emerald-300">
-              <Users className="w-3.5 h-3.5" />
-              3–10 Humans · No AI Bots
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-emerald-300">
+              <Users className="w-3.5 h-3.5 shrink-0" />
+              3–10 Humans · No AI
             </span>
             <button
               onClick={onReplayIntro}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-black uppercase tracking-wider text-rose-300 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-rose-300 transition-colors cursor-pointer"
             >
-              <Radio className="w-3.5 h-3.5 animate-pulse" />
+              <Radio className="w-3.5 h-3.5 animate-pulse shrink-0" />
               Replay Briefing
             </button>
           </div>
@@ -130,7 +130,7 @@ export const ImpostorDashboard: React.FC<ImpostorDashboardProps> = ({
         {/* Hero Split Dossier */}
         <section className="rounded-3xl obsidian-panel bg-obsidian-grid shadow-2xl relative overflow-hidden">
           <div className="h-[2px] w-full bg-gradient-to-r from-rose-500 via-red-500 to-amber-400" />
-          <div className="p-6 sm:p-8 relative">
+          <div className="p-4 sm:p-8 relative">
           <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full border border-rose-500/15 opacity-60">
             <div
               className="animate-radar-sweep absolute inset-0 rounded-full"

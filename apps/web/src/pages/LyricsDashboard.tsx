@@ -689,7 +689,7 @@ export const LyricsDashboard: React.FC<LyricsDashboardProps> = ({
       </div>
 
       {/* MOBILE BOTTOM NAV BAR (Reference Image 1) */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0B0816]/95 backdrop-blur-xl border-t border-white/[0.08] px-2 py-2 grid grid-cols-5 gap-1">
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0B0816]/95 backdrop-blur-xl border-t border-white/[0.08] px-2 pt-2 pb-safe grid grid-cols-5 gap-1">
         {(
           [
             { id: 'HOME', label: 'Home', icon: <Home className="w-4 h-4" /> },
@@ -722,14 +722,14 @@ export const LyricsDashboard: React.FC<LyricsDashboardProps> = ({
 
       {/* CATEGORY & DIFFICULTY SETUP MODAL (3-Tap Flow — Reference Images 6 & 8) */}
       {setupMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070510]/85 backdrop-blur-xl animate-fadeIn">
-          <div className="w-full max-w-xl rounded-[28px] bg-[#0B0816] border border-violet-500/30 shadow-[0_24px_80px_rgba(124,58,237,0.3)] overflow-hidden">
-            <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#070510]/85 backdrop-blur-xl animate-fadeIn">
+          <div className="w-full max-w-xl max-h-[90dvh] flex flex-col rounded-[28px] bg-[#0B0816] border border-violet-500/30 shadow-[0_24px_80px_rgba(124,58,237,0.3)] overflow-hidden">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-violet-300 block">
                   Step 2 of 3 · Select Music Category
                 </span>
-                <h3 className="text-lg font-display font-black text-white">
+                <h3 className="text-base sm:text-lg font-display font-black text-white">
                   {setupMode === 'CLASSIC'
                     ? 'Classic Mode (10 Songs)'
                     : setupMode === 'TIME_ATTACK'
@@ -748,7 +748,7 @@ export const LyricsDashboard: React.FC<LyricsDashboardProps> = ({
               </button>
             </div>
 
-            <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+            <div className="p-4 sm:p-6 pb-safe space-y-4 sm:space-y-5 flex-1 overflow-y-auto">
               {/* Category Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <button
