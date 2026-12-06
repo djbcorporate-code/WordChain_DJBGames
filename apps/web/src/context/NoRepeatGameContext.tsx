@@ -115,7 +115,9 @@ export const NoRepeatGameProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
       if (summary.status === 'IN_PROGRESS') {
         setCountdownRemaining(null);
-        if (summary.roundState?.phase === 'PROMPT') {
+        if (summary.roundState?.phase === 'PREP') {
+          setSubmitFeedback(null);
+        } else if (summary.roundState?.phase === 'PROMPT') {
           const me = summary.players.find((p) => p.userId === user.id);
           if (!me?.hasLockedAnswer) {
             setSubmitFeedback((prev) => (prev?.accepted ? null : prev));

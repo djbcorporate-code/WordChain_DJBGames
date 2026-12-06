@@ -1,5 +1,7 @@
 import {
   NOREPEAT_CATEGORIES,
+  NOREPEAT_DEFAULT_SETTINGS,
+  NOREPEAT_PREP_COUNTDOWN_SEC,
   NoRepeatPlayerInGame,
 } from '@wordchain/shared';
 import {
@@ -9,6 +11,7 @@ import {
   Crown,
   Flame,
   Heart,
+  Lock,
   LogOut,
   RotateCcw,
   Send,
@@ -64,6 +67,7 @@ export const NoRepeatLiveArena: React.FC = () => {
   const [isMuted, setIsMuted] = useState(() => soundManager.getMuted());
   const inputRef = useRef<HTMLInputElement>(null);
   const prevLevelRef = useRef<number>(0);
+  const lastPrepTickRef = useRef<number>(0);
   const typingTimerRef = useRef<number | null>(null);
 
   const roundState = noRepeatRoom?.roundState;
@@ -84,25 +88,43 @@ export const NoRepeatLiveArena: React.FC = () => {
     return () => clearInterval(interval);
   }, [roundState?.level, roundState?.phase, roundState?.phaseDeadlineUtc, roundState?.serverNowUtc]);
 
-  // Brief hyperspeed dive animation whenever entering a new level
+  // Brief hyperspeed dive animation on new level + auto-focus input once PROMPT typing unlocks
   useEffect(() => {
-    if (!roundState || roundState.phase !== 'PROMPT') return;
-    setInputValue('');
-    const tFocus = window.setTimeout(() => inputRef.current?.focus(), 60);
+    if (!roundState || (roundState.phase !== 'PREP' && roundState.phase !== 'PROMPT')) return;
 
     let tDive: number | undefined;
     if (roundState.level > prevLevelRef.current) {
       prevLevelRef.current = roundState.level;
+      setInputValue('');
       setIsDivingBetweenLevels(true);
       soundManager.playMindDodgeDive();
       tDive = window.setTimeout(() => setIsDivingBetweenLevels(false), 540);
     }
 
+    let tFocus: number | undefined;
+    if (roundState.phase === 'PROMPT') {
+      soundManager.playMindDodgeDecryptTick();
+      tFocus = window.setTimeout(() => inputRef.current?.focus(), 60);
+    }
+
     return () => {
-      window.clearTimeout(tFocus);
+      if (tFocus) window.clearTimeout(tFocus);
       if (tDive) window.clearTimeout(tDive);
     };
   }, [roundState?.level, roundState?.phase]);
+
+  // Subtle tick sound during 3-second pre-typing PREP countdown
+  useEffect(() => {
+    if (roundState?.phase !== 'PREP') {
+      lastPrepTickRef.current = 0;
+      return;
+    }
+    const secInt = Math.ceil(timeLeftMs / 1000);
+    if (secInt >= 1 && secInt !== lastPrepTickRef.current) {
+      lastPrepTickRef.current = secInt;
+      soundManager.playTimerTick();
+    }
+  }, [roundState?.phase, timeLeftMs]);
 
   // Trigger probe deflect wobble when an invalid answer is rejected
   useEffect(() => {
@@ -200,7 +222,7 @@ export const NoRepeatLiveArena: React.FC = () => {
             {countdownRemaining ?? 3}
           </div>
           <p className="text-xs sm:text-sm text-slate-400">
-            3 lives each · Clock starts at {noRepeatRoom.settings.initialTimerSec}s and drops 1s per level. Dodge the Oracle&apos;s secret word!
+            3 lives each · {NOREPEAT_PREP_COUNTDOWN_SEC}s read countdown per hint · Clock starts at {noRepeatRoom.settings.initialTimerSec}s and drops 1s per level. Acronyms &amp; shortcuts accepted!
           </p>
         </div>
       </div>
@@ -363,11 +385,16 @@ export const NoRepeatLiveArena: React.FC = () => {
   }
 
   // LIVE IN-PROGRESS SCREEN
+  const isPrepPhase = roundState?.phase === 'PREP';
   const isPromptPhase = roundState?.phase === 'PROMPT';
   const isRevealPhase = roundState?.phase === 'REVEAL' && Boolean(lastRoundResult);
+  const prepDurationSec = roundState?.prepDurationSec || NOREPEAT_PREP_COUNTDOWN_SEC;
+  const prepSecInt = isPrepPhase ? Math.max(1, Math.ceil(timeLeftMs / 1000)) : null;
   const timeLeftSec = Math.max(0, timeLeftMs / 1000);
-  const totalPhaseMs = isPromptPhase
-    ? (roundState?.durationSec || 15) * 1000
+  const totalPhaseMs = isPrepPhase
+    ? prepDurationSec * 1000
+    : isPromptPhase
+    ? (roundState?.durationSec || NOREPEAT_DEFAULT_SETTINGS.initialTimerSec) * 1000
     : lastRoundResult?.nextLevelDelayMs || 3500;
   const timerPercent = Math.max(0, Math.min(100, (timeLeftMs / totalPhaseMs) * 100));
   const isUrgent = isPromptPhase && timeLeftSec <= 4;
@@ -495,6 +522,7 @@ export const NoRepeatLiveArena: React.FC = () => {
               lastRarity={isRevealPhase ? myRevealOutcome?.rarity ?? null : null}
               systemWord={isRevealPhase ? lastRoundResult?.systemWord ?? null : null}
               nextTimerSec={roundState?.durationSec ?? null}
+              prepSecondsLeft={isPrepPhase && !isDivingBetweenLevels ? prepSecInt : null}
               typingActive={typingActive}
               rivalMarkers={rivalMarkers}
               compact={true}
@@ -505,6 +533,8 @@ export const NoRepeatLiveArena: React.FC = () => {
                 className={`h-1.5 transition-all duration-75 ${
                   isRevealPhase
                     ? 'bg-gradient-to-r from-rose-500 via-orange-400 to-lime-400'
+                    : isPrepPhase
+                    ? 'bg-gradient-to-r from-cyan-400 via-sky-400 to-cyan-300'
                     : isUrgent
                     ? 'bg-rose-500'
                     : 'bg-gradient-to-r from-orange-400 via-amber-400 to-lime-400'
@@ -530,19 +560,34 @@ export const NoRepeatLiveArena: React.FC = () => {
                       )}
                     </div>
 
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-orange-400 flex items-center gap-1.5">
+                    <span
+                      className={`text-[10px] font-mono font-bold uppercase tracking-[0.2em] flex items-center gap-1.5 ${
+                        isPrepPhase ? 'text-cyan-300' : 'text-orange-400'
+                      }`}
+                    >
                       <Sparkles className="w-3.5 h-3.5" />
-                      System Hint · Level {roundState?.level || 1}
+                      {isPrepPhase
+                        ? `Get Ready · Typing Unlocks in ${prepSecInt}s`
+                        : `System Hint · Level ${roundState?.level || 1}`}
                     </span>
                     <h2 className="text-xl sm:text-3xl font-display font-bold text-white leading-snug">
                       {roundState?.promptText}
                     </h2>
                   </div>
 
-                  {isPromptPhase ? (
+                  {isPrepPhase ? (
                     <CircularTimerRing
                       timeLeftSec={timeLeftSec}
-                      durationSec={roundState?.durationSec || 15}
+                      durationSec={prepDurationSec}
+                      isPrep={true}
+                      size={70}
+                    />
+                  ) : isPromptPhase ? (
+                    <CircularTimerRing
+                      timeLeftSec={timeLeftSec}
+                      durationSec={
+                        roundState?.durationSec || NOREPEAT_DEFAULT_SETTINGS.initialTimerSec
+                      }
                       isUrgent={isUrgent}
                       size={70}
                     />
@@ -554,14 +599,14 @@ export const NoRepeatLiveArena: React.FC = () => {
                   )}
                 </div>
 
-                {/* PROMPT PHASE INPUT OR LOCKED STATUS */}
-                {isPromptPhase && (
+                {/* PREP / PROMPT PHASE INPUT OR LOCKED STATUS */}
+                {(isPrepPhase || isPromptPhase) && (
                   <>
                     {!me?.isAlive ? (
                       <div className="rounded-2xl border border-slate-700/80 bg-black/50 p-4 text-center text-xs text-slate-400">
                         You have 0 lives remaining — spectating surviving probes!
                       </div>
-                    ) : me.hasLockedAnswer ? (
+                    ) : me.hasLockedAnswer && isPromptPhase ? (
                       <div className="rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-4 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5">
                           <CheckCircle2 className="w-5 h-5 text-cyan-300 shrink-0" />
@@ -571,7 +616,13 @@ export const NoRepeatLiveArena: React.FC = () => {
                             </span>
                             <span className="text-xs text-slate-300">
                               {submitFeedback?.matchedCanonical
-                                ? `Locked "${submitFeedback.matchedCanonical}" — awaiting remaining players for Oracle scan...`
+                                ? `Locked "${submitFeedback.matchedCanonical}"${
+                                    submitFeedback.submittedRaw &&
+                                    submitFeedback.submittedRaw.toLowerCase() !==
+                                      submitFeedback.matchedCanonical.toLowerCase()
+                                      ? ` (from "${submitFeedback.submittedRaw}")`
+                                      : ''
+                                  } — awaiting remaining players for Oracle scan...`
                                 : 'Awaiting remaining players for Oracle scan...'}
                             </span>
                           </div>
@@ -579,12 +630,15 @@ export const NoRepeatLiveArena: React.FC = () => {
                       </div>
                     ) : (
                       <form onSubmit={handleSubmit} className="space-y-2.5">
-                        {submitFeedback && !submitFeedback.accepted && submitFeedback.reason && (
-                          <div className="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs font-semibold text-amber-200 flex items-center gap-2">
-                            <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
-                            <span>{submitFeedback.reason}</span>
-                          </div>
-                        )}
+                        {!isPrepPhase &&
+                          submitFeedback &&
+                          !submitFeedback.accepted &&
+                          submitFeedback.reason && (
+                            <div className="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs font-semibold text-amber-200 flex items-center gap-2">
+                              <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+                              <span>{submitFeedback.reason}</span>
+                            </div>
+                          )}
 
                         <div
                           className={`flex flex-col sm:flex-row gap-2.5 ${
@@ -594,20 +648,46 @@ export const NoRepeatLiveArena: React.FC = () => {
                           <input
                             ref={inputRef}
                             type="text"
+                            disabled={isPrepPhase}
                             value={inputValue}
                             onChange={(e) => handleInputChange(e.target.value)}
                             autoComplete="off"
                             autoCorrect="off"
                             spellCheck={false}
-                            placeholder="Type a valid word (dodge the Oracle!)..."
-                            className="flex-1 min-w-0 px-4 py-3.5 rounded-2xl bg-[#05070E]/95 border border-white/[0.15] focus:border-orange-400 outline-none text-sm sm:text-base font-bold text-white placeholder:text-slate-500"
+                            placeholder={
+                              isPrepPhase
+                                ? `Read the hint... typing unlocks in ${prepSecInt}s (${
+                                    roundState?.durationSec ||
+                                    NOREPEAT_DEFAULT_SETTINGS.initialTimerSec
+                                  }s clock ready)`
+                                : 'Type a valid answer, shortcut, or acronym...'
+                            }
+                            className={`flex-1 min-w-0 px-4 py-3.5 rounded-2xl border outline-none text-sm sm:text-base font-bold transition-colors ${
+                              isPrepPhase
+                                ? 'bg-cyan-950/20 border-cyan-400/35 text-cyan-200 placeholder:text-cyan-200/70 cursor-not-allowed'
+                                : 'bg-[#05070E]/95 border-white/[0.15] focus:border-orange-400 text-white placeholder:text-slate-500'
+                            }`}
                           />
                           <button
                             type="submit"
-                            className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black uppercase tracking-wider text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 active:scale-[0.98] transition-all cursor-pointer shrink-0"
+                            disabled={isPrepPhase}
+                            className={`px-6 py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-all shrink-0 ${
+                              isPrepPhase
+                                ? 'bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 cursor-not-allowed tabular-nums min-w-[118px]'
+                                : 'bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 shadow-lg shadow-orange-500/25 active:scale-[0.98] cursor-pointer'
+                            }`}
                           >
-                            <span>Dive</span>
-                            <Send className="w-4 h-4" />
+                            {isPrepPhase ? (
+                              <>
+                                <Lock className="w-4 h-4" />
+                                <span>Wait {prepSecInt}s</span>
+                              </>
+                            ) : (
+                              <>
+                                <span>Dive</span>
+                                <Send className="w-4 h-4" />
+                              </>
+                            )}
                           </button>
                         </div>
                       </form>

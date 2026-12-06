@@ -65,8 +65,9 @@ export const CircularTimerRing: React.FC<{
   timeLeftSec: number;
   durationSec: number;
   isUrgent?: boolean;
+  isPrep?: boolean;
   size?: number;
-}> = ({ timeLeftSec, durationSec, isUrgent = false, size = 76 }) => {
+}> = ({ timeLeftSec, durationSec, isUrgent = false, isPrep = false, size = 76 }) => {
   const strokeWidth = 5;
   const radius = (size - strokeWidth * 2) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -74,16 +75,22 @@ export const CircularTimerRing: React.FC<{
     durationSec > 0 ? Math.max(0, Math.min(1, timeLeftSec / durationSec)) : 0;
   const dashOffset = circumference * (1 - progress);
 
-  const strokeColor = isUrgent
+  const strokeColor = isPrep
+    ? '#22d3ee'
+    : isUrgent
     ? '#f43f5e'
     : progress > 0.5
     ? '#a3e635'
     : '#fb923c';
 
+  const displayText = isPrep
+    ? String(Math.max(1, Math.ceil(timeLeftSec)))
+    : timeLeftSec.toFixed(1);
+
   return (
     <div
       className={`relative shrink-0 flex items-center justify-center ${
-        isUrgent ? 'animate-pulse' : ''
+        isUrgent || isPrep ? 'animate-pulse' : ''
       }`}
       style={{ width: size, height: size }}
     >
@@ -114,14 +121,22 @@ export const CircularTimerRing: React.FC<{
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center font-mono">
         <span
-          className={`text-base sm:text-lg font-black tabular-nums leading-none ${
-            isUrgent ? 'text-rose-300' : 'text-white'
+          className={`font-black tabular-nums leading-none ${
+            isPrep
+              ? 'text-2xl text-cyan-200'
+              : isUrgent
+              ? 'text-base sm:text-lg text-rose-300'
+              : 'text-base sm:text-lg text-white'
           }`}
         >
-          {timeLeftSec.toFixed(1)}
+          {displayText}
         </span>
-        <span className="text-[8px] uppercase tracking-widest text-slate-400 mt-0.5">
-          SEC
+        <span
+          className={`text-[8px] uppercase tracking-widest mt-0.5 ${
+            isPrep ? 'text-cyan-300 font-bold' : 'text-slate-400'
+          }`}
+        >
+          {isPrep ? 'READ' : 'SEC'}
         </span>
       </div>
     </div>

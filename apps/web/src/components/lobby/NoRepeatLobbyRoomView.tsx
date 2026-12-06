@@ -308,7 +308,7 @@ export const NoRepeatLobbyRoomView: React.FC = () => {
                       Level 1 Clock (−1s/lvl → 5s floor)
                     </label>
                     <div className="grid grid-cols-3 gap-2">
-                      {[12, 15, 20].map((sec) => (
+                      {[15, 20, 25].map((sec) => (
                         <button
                           key={sec}
                           type="button"

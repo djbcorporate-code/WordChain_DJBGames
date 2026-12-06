@@ -1,5 +1,6 @@
 import {
   NOREPEAT_CATEGORIES,
+  NOREPEAT_DEFAULT_SETTINGS,
   NoRepeatCategoryId,
 } from '@wordchain/shared';
 import { Clock, Heart, KeyRound, Play, ShieldBan, X } from 'lucide-react';
@@ -18,7 +19,9 @@ export const NoRepeatPrivateRoomModal: React.FC<NoRepeatPrivateRoomModalProps> =
   const { createPrivateRoom, joinRoomByCode } = useNoRepeatGame();
   const [tab, setTab] = useState<'HOST' | 'JOIN'>('HOST');
   const [category, setCategory] = useState<NoRepeatCategoryId>('ALL');
-  const [initialTimerSec, setInitialTimerSec] = useState<number>(15);
+  const [initialTimerSec, setInitialTimerSec] = useState<number>(
+    NOREPEAT_DEFAULT_SETTINGS.initialTimerSec
+  );
   const [startingLives, setStartingLives] = useState<number>(3);
   const [roomCode, setRoomCode] = useState('');
 
@@ -134,7 +137,7 @@ export const NoRepeatPrivateRoomModal: React.FC<NoRepeatPrivateRoomModalProps> =
                   Level 1 Timer
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
-                  {[12, 15, 20].map((sec) => (
+                  {[15, 20, 25].map((sec) => (
                     <button
                       key={sec}
                       type="button"

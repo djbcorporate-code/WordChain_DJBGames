@@ -143,7 +143,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
                 <span>Arena 07 · MindDodge</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lime-500/10 border border-lime-400/30 text-lime-300 text-[10px] font-mono font-bold uppercase">
-                {NOREPEAT_PROMPT_BANK.length} Curated Hints · 6 Themes
+                🇵🇭 {NOREPEAT_PROMPT_BANK.length} PH Hints · 6 Themes
               </span>
             </div>
 
@@ -157,7 +157,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             </div>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              The System reveals a hint (like <em>&ldquo;Give me a country with red in its flag&rdquo;</em>) and secretly locks one popular answer (like <strong>China</strong>). Submit a different valid word before the shrinking clock hits zero — repeat the System&apos;s word and lose 1 of your 3 lives!
+              Philippines General Knowledge edition! You get a <strong>3-second read timer</strong> before typing unlocks. Read the hint (like <em>&ldquo;Name a city in Metro Manila&rdquo;</em>) and dodge the System&apos;s secret popular pick (like <strong>Manila</strong>) — shortened words &amp; acronyms (like <strong>QC</strong>, <strong>BGC</strong>, <strong>UP</strong>, <strong>CamSur</strong>) are accepted!
             </p>
 
             {/* Primary Instant-Play Bar + Collapsible How to Play (Krillion Flow) */}
@@ -221,15 +221,15 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
                 <div className="flex items-start gap-2.5">
                   <Clock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white block">3. Shrinking Clock (15s → 5s)</strong>
-                    Reading time is included. Each level cuts 1 second until the 5s floor!
+                    <strong className="text-white block">3. 3s Read + 20s → 5s Clock</strong>
+                    Preview every hint for 3s before typing unlocks. The timer drops 1s per level until the 5s floor!
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <Users className="w-4 h-4 text-lime-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white block">4. Retry Invalid Words Live</strong>
-                    Invalid guesses flash inline without losing a life so you can retry before 0s.
+                    <strong className="text-white block">4. Acronyms &amp; Shortcuts Allowed</strong>
+                    Type nicknames, acronyms, or shortened words (QC, UP, ADMU, CamSur, Bora) — invalid words let you retry live!
                   </span>
                 </div>
               </div>
@@ -418,7 +418,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             </div>
             <h3 className="text-lg font-display font-bold text-white">Competitive Ladder</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Standard 15s → 5s clock, 3 lives, All Mixed hints. Climb your independent MindDodge Academic Rank &amp; Global Leaderboard.
+              Standard 3s read countdown + 20s → 5s clock, 3 lives, All Mixed PH hints. Climb your independent MindDodge Academic Rank &amp; Global Leaderboard.
             </p>
           </div>
 

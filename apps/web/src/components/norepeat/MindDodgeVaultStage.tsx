@@ -21,6 +21,7 @@ interface MindDodgeVaultStageProps {
   lastRarity?: NoRepeatRarity | null;
   systemWord?: string | null;
   nextTimerSec?: number | null;
+  prepSecondsLeft?: number | null;
   typingActive?: boolean;
   rivalMarkers?: RivalDepthMarker[];
   compact?: boolean;
@@ -48,6 +49,7 @@ export const MindDodgeVaultStage: React.FC<MindDodgeVaultStageProps> = ({
   lastRarity = null,
   systemWord = null,
   nextTimerSec = null,
+  prepSecondsLeft = null,
   typingActive = false,
   rivalMarkers,
   compact = false,
@@ -256,6 +258,14 @@ export const MindDodgeVaultStage: React.FC<MindDodgeVaultStageProps> = ({
           <div className="pointer-events-none absolute bottom-7 sm:bottom-2.5 inset-x-3 flex justify-center animate-depth-pop">
             <span className="px-3 py-1 rounded-full bg-amber-950/90 border border-amber-400/60 text-amber-100 font-mono font-black text-[10px] sm:text-xs inline-flex items-center gap-1.5 whitespace-nowrap backdrop-blur-md">
               EMP TIMEOUT · −1 LIFE
+            </span>
+          </div>
+        )}
+
+        {mood === 'IDLE' && prepSecondsLeft !== null && prepSecondsLeft > 0 && (
+          <div className="pointer-events-none absolute bottom-7 sm:bottom-2.5 inset-x-3 flex justify-center">
+            <span className="px-3.5 py-1 rounded-full bg-cyan-950/90 border border-cyan-400/60 text-cyan-100 font-mono font-black text-[10px] sm:text-xs uppercase tracking-[0.14em] inline-flex items-center gap-1.5 shadow-[0_0_18px_rgba(34,211,238,0.35)] backdrop-blur-md">
+              Read Hint · Typing Unlocks in {prepSecondsLeft}s
             </span>
           </div>
         )}

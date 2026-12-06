@@ -15,7 +15,7 @@ export type NoRepeatRarity = 'COMMON' | 'MEDIUM' | 'RARE';
 
 export type NoRepeatSoloMode = 'ENDLESS' | 'DAILY';
 
-export type NoRepeatPhase = 'PROMPT' | 'REVEAL' | 'FINISHED';
+export type NoRepeatPhase = 'PREP' | 'PROMPT' | 'REVEAL' | 'FINISHED';
 
 export interface NoRepeatCategoryMeta {
   id: NoRepeatConcreteCategoryId;
@@ -49,12 +49,13 @@ export interface NoRepeatRoomSettings {
 
 export const NOREPEAT_DEFAULT_SETTINGS: NoRepeatRoomSettings = {
   category: 'ALL',
-  initialTimerSec: 15,
+  initialTimerSec: 20,
   minTimerSec: 5,
   startingLives: 3,
   maxLevels: 20,
 };
 
+export const NOREPEAT_PREP_COUNTDOWN_SEC = 3;
 export const NOREPEAT_DAILY_LEVELS = 10;
 export const NOREPEAT_MIN_PLAYERS = 2;
 export const NOREPEAT_MAX_PLAYERS = 8;
@@ -62,50 +63,50 @@ export const NOREPEAT_MAX_PLAYERS = 8;
 export const NOREPEAT_CATEGORIES: NoRepeatCategoryMeta[] = [
   {
     id: 'GEOGRAPHY',
-    label: 'Geography & Flags',
-    shortLabel: 'Geography',
-    emoji: '🌍',
-    description: 'Countries, flags, capitals, landmarks & Philippine regions.',
+    label: 'PH Geography & Places',
+    shortLabel: 'PH Places',
+    emoji: '🗺️',
+    description: 'Philippine provinces, cities, regions, islands, volcanoes, beaches & landmarks.',
     accentClass: 'text-sky-300 border-sky-400/35 bg-sky-500/10',
   },
   {
     id: 'FOOD_DRINKS',
-    label: 'Food & Drinks',
-    shortLabel: 'Food',
-    emoji: '🍜',
-    description: 'Fruits, Filipino favorites, desserts, fast food & beverages.',
+    label: 'Pinoy Food & Drinks',
+    shortLabel: 'Pinoy Food',
+    emoji: '🍲',
+    description: 'Classic ulam, street food, kakanin, silog, delicacies, fruits & local chains.',
     accentClass: 'text-orange-300 border-orange-400/35 bg-orange-500/10',
   },
   {
     id: 'ANIMALS_NATURE',
-    label: 'Animals & Nature',
-    shortLabel: 'Nature',
-    emoji: '🦁',
-    description: 'Wildlife, ocean life, weather, plants & space.',
+    label: 'PH Nature & Wildlife',
+    shortLabel: 'PH Nature',
+    emoji: '🦅',
+    description: 'Endemic animals, national symbols, Bahay Kubo plants, weather & folklore.',
     accentClass: 'text-emerald-300 border-emerald-400/35 bg-emerald-500/10',
   },
   {
     id: 'POP_CULTURE',
-    label: 'Pop Culture & Music',
-    shortLabel: 'Pop Culture',
+    label: 'OPM, Showbiz & Media',
+    shortLabel: 'Showbiz & OPM',
     emoji: '🎬',
-    description: 'Movies, superheroes, anime, OPM, global artists & instruments.',
+    description: 'OPM bands, P-Pop, teleseryes, Pinoy films, artists, TV shows & beauty queens.',
     accentClass: 'text-pink-300 border-pink-400/35 bg-pink-500/10',
   },
   {
     id: 'SPORTS_GAMING',
-    label: 'Sports, Games & Tech',
+    label: 'PH Sports, Games & Tech',
     shortLabel: 'Sports & Tech',
-    emoji: '🎮',
-    description: 'Olympics, NBA, esports, MLBB/Dota, car & tech brands.',
+    emoji: '🏀',
+    description: 'Larong Pinoy, PBA, PVL, UAAP/NCAA, PH Olympians, esports, banks & e-wallets.',
     accentClass: 'text-violet-300 border-violet-400/35 bg-violet-500/10',
   },
   {
     id: 'EVERYDAY',
-    label: 'Everyday & Wordplay',
-    shortLabel: 'Everyday',
-    emoji: '⚡',
-    description: 'Classroom items, jobs, colors, body parts & kitchen essentials.',
+    label: 'PH History, Civics & Culture',
+    shortLabel: 'History & Civics',
+    emoji: '🇵🇭',
+    description: 'Presidents, heroes, gov agencies, universities, festivals, holidays & traditions.',
     accentClass: 'text-amber-300 border-amber-400/35 bg-amber-500/10',
   },
 ];
@@ -139,6 +140,7 @@ export interface NoRepeatRoundState {
   category: NoRepeatConcreteCategoryId;
   promptText: string;
   durationSec: number;
+  prepDurationSec?: number;
   phase: NoRepeatPhase;
   phaseStartedAtUtc: number;
   phaseDeadlineUtc: number;
@@ -196,7 +198,7 @@ export interface NoRepeatAnswerValidationResult {
   valid: boolean;
   canonicalWord?: string;
   rarity?: NoRepeatRarity;
-  matchType?: 'EXACT' | 'ALIAS' | 'FUZZY';
+  matchType?: 'EXACT' | 'ALIAS' | 'ACRONYM' | 'SHORTENED' | 'FUZZY';
   reason?: 'EMPTY' | 'NOT_MATCHED';
 }
 

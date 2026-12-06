@@ -7,6 +7,7 @@ import {
   NOREPEAT_DEFAULT_SETTINGS,
   NOREPEAT_MAX_PLAYERS,
   NOREPEAT_MIN_PLAYERS,
+  NOREPEAT_PREP_COUNTDOWN_SEC,
   NoRepeatAnswerOption,
   NoRepeatCategoryId,
   NoRepeatPhase,
@@ -28,6 +29,7 @@ import crypto from 'crypto';
 
 export interface NoRepeatPhaseDurationsMs {
   countdownMs?: number;
+  prepMs?: number;
   revealMs?: number;
 }
 
@@ -80,7 +82,7 @@ export function sanitizeNoRepeatSettings(
 
   const initialTimerSec =
     typeof patch.initialTimerSec === 'number' && Number.isFinite(patch.initialTimerSec)
-      ? Math.max(10, Math.min(25, Math.round(patch.initialTimerSec)))
+      ? Math.max(10, Math.min(30, Math.round(patch.initialTimerSec)))
       : current.initialTimerSec;
 
   const minTimerSec =
@@ -125,7 +127,7 @@ export class NoRepeatGameRoom {
   private phase: NoRepeatPhase = 'PROMPT';
   private phaseStartedAtUtc = 0;
   private phaseDeadlineUtc = 0;
-  private currentDurationSec = 15;
+  private currentDurationSec = NOREPEAT_DEFAULT_SETTINGS.initialTimerSec;
   private currentPrompt: NoRepeatPrompt | null = null;
   private currentSystemWord: NoRepeatAnswerOption | null = null;
   private usedPromptIds: Set<string> = new Set();
@@ -140,6 +142,7 @@ export class NoRepeatGameRoom {
   private botTimers: NodeJS.Timeout[] = [];
 
   private readonly countdownMs: number;
+  private readonly prepMs: number;
   private readonly revealMs: number;
   private readonly rng: () => number;
   private callbacks: NoRepeatGameRoomCallbacks;
@@ -151,6 +154,7 @@ export class NoRepeatGameRoom {
     this.hostUserId = options.hostUserId;
     this.settings = sanitizeNoRepeatSettings(NOREPEAT_DEFAULT_SETTINGS, options.settings);
     this.countdownMs = options.phaseDurationsMs?.countdownMs ?? 3000;
+    this.prepMs = options.phaseDurationsMs?.prepMs ?? NOREPEAT_PREP_COUNTDOWN_SEC * 1000;
     this.revealMs = options.phaseDurationsMs?.revealMs ?? 3500;
     this.rng = options.rng ?? Math.random;
     this.callbacks = options.callbacks || {};
@@ -420,7 +424,6 @@ export class NoRepeatGameRoom {
     this.clearPhaseTimers();
     this.status = 'IN_PROGRESS';
     this.currentLevel += 1;
-    this.phase = 'PROMPT';
     this.lockedSubmissions.clear();
 
     for (const player of this.players.values()) {
@@ -442,15 +445,35 @@ export class NoRepeatGameRoom {
     this.currentPrompt = prompt;
     this.currentSystemWord = systemWord;
     this.currentDurationSec = durationSec;
+
+    if (this.prepMs > 0) {
+      this.phase = 'PREP';
+      this.phaseStartedAtUtc = Date.now();
+      this.phaseDeadlineUtc = this.phaseStartedAtUtc + this.prepMs;
+      this.callbacks.onStateChange?.();
+
+      this.phaseTimer = setTimeout(() => {
+        this.openPromptTyping();
+      }, this.prepMs);
+      return;
+    }
+
+    this.openPromptTyping();
+  }
+
+  private openPromptTyping(): void {
+    if (this.status !== 'IN_PROGRESS' || !this.currentPrompt) return;
+    this.clearPhaseTimers();
+    this.phase = 'PROMPT';
     this.phaseStartedAtUtc = Date.now();
-    this.phaseDeadlineUtc = this.phaseStartedAtUtc + durationSec * 1000;
+    this.phaseDeadlineUtc = this.phaseStartedAtUtc + this.currentDurationSec * 1000;
 
     this.callbacks.onStateChange?.();
-    this.scheduleBotAnswers(prompt, durationSec);
+    this.scheduleBotAnswers(this.currentPrompt, this.currentDurationSec);
 
     this.phaseTimer = setTimeout(() => {
       this.resolvePromptPhase();
-    }, durationSec * 1000);
+    }, this.currentDurationSec * 1000);
   }
 
   private scheduleBotAnswers(prompt: NoRepeatPrompt, durationSec: number): void {
@@ -481,6 +504,14 @@ export class NoRepeatGameRoom {
 
   public submitAnswer(userId: string, rawInput: string): NoRepeatSubmitFeedbackPayload {
     const submittedRaw = (rawInput || '').trim();
+    if (this.status === 'IN_PROGRESS' && this.phase === 'PREP') {
+      return {
+        accepted: false,
+        submittedRaw,
+        reason: 'Get ready! Typing unlocks after the 3-second countdown.',
+      };
+    }
+
     if (this.status !== 'IN_PROGRESS' || this.phase !== 'PROMPT' || !this.currentPrompt) {
       return {
         accepted: false,
@@ -778,6 +809,7 @@ export class NoRepeatGameRoom {
         category: this.currentPrompt.category,
         promptText: this.currentPrompt.prompt,
         durationSec: this.currentDurationSec,
+        prepDurationSec: Math.round(this.prepMs / 1000),
         phase: this.phase,
         phaseStartedAtUtc: this.phaseStartedAtUtc,
         phaseDeadlineUtc: this.phaseDeadlineUtc,

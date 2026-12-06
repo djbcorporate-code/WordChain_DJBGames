@@ -4,7 +4,10 @@ import {
   getNoRepeatTimerForLevel,
   NOREPEAT_CATEGORIES,
   NOREPEAT_DAILY_LEVELS,
+  NOREPEAT_DEFAULT_SETTINGS,
+  NOREPEAT_PREP_COUNTDOWN_SEC,
   NOREPEAT_PROMPT_BANK,
+  NoRepeatPrompt,
   NoRepeatRoundResultPayload,
   pickWeightedSystemWord,
   validateNoRepeatAnswer,
@@ -12,62 +15,224 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NoRepeatGameRoom } from '../NoRepeatGameRoom.js';
 
-describe('Do Not Repeat The Same Word As Mine — Shared Bank & Matcher', () => {
-  it('provides 100+ curated prompts across all 6 themes including the red-flag country prompt', () => {
-    expect(NOREPEAT_PROMPT_BANK.length).toBeGreaterThanOrEqual(100);
+describe('MindDodge (PH General Knowledge) — Shared Bank & Matcher', () => {
+  it('provides 108 curated Philippines general knowledge prompts across all 6 themes with unique answers', () => {
+    expect(NOREPEAT_PROMPT_BANK.length).toBeGreaterThanOrEqual(108);
     expect(NOREPEAT_CATEGORIES).toHaveLength(6);
 
     for (const cat of NOREPEAT_CATEGORIES) {
       const catPrompts = NOREPEAT_PROMPT_BANK.filter((p) => p.category === cat.id);
-      expect(catPrompts.length, `Category ${cat.id} should have >= 15 prompts`).toBeGreaterThanOrEqual(15);
+      expect(catPrompts.length, `Category ${cat.id} should have >= 18 prompts`).toBeGreaterThanOrEqual(18);
     }
 
     const ids = new Set<string>();
     for (const prompt of NOREPEAT_PROMPT_BANK) {
       expect(ids.has(prompt.id), `Duplicate prompt id ${prompt.id}`).toBe(false);
       ids.add(prompt.id);
-      expect(prompt.answers.length, `${prompt.id} should have >= 6 valid answers`).toBeGreaterThanOrEqual(6);
+      expect(prompt.answers.length, `${prompt.id} should have >= 8 valid answers`).toBeGreaterThanOrEqual(8);
+
+      const seenWords = new Set<string>();
+      for (const ans of prompt.answers) {
+        const key = ans.word
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim();
+        expect(seenWords.has(key), `Duplicate canonical answer "${ans.word}" in ${prompt.id}`).toBe(false);
+        seenWords.add(key);
+        expect(ans.word.toLowerCase()).not.toContain('skip');
+        expect(ans.word.toLowerCase()).not.toContain('dup');
+      }
     }
 
-    const redFlag = getNoRepeatPromptById('geo-01');
-    expect(redFlag).toBeDefined();
-    expect(redFlag!.prompt.toLowerCase()).toContain('red');
-    expect(redFlag!.answers.some((a) => a.word === 'China' && a.rarity === 'COMMON')).toBe(true);
+    const ncr = getNoRepeatPromptById('ph-geo-01');
+    expect(ncr).toBeDefined();
+    expect(ncr!.prompt).toContain('Metro Manila');
+    expect(ncr!.answers).toHaveLength(16);
+    expect(ncr!.answers.some((a) => a.word === 'Manila' && a.rarity === 'COMMON')).toBe(true);
   });
 
-  it('validates exact matches, aliases, and fuzzy typos while rejecting invalid entries', () => {
-    const redFlag = getNoRepeatPromptById('geo-01')!;
+  it('validates exact matches, aliases, acronyms, consonant codes, shortened words, and fuzzy typos', () => {
+    const ncr = getNoRepeatPromptById('ph-geo-01')!;
+    const luzon = getNoRepeatPromptById('ph-geo-03')!;
+    const visayas = getNoRepeatPromptById('ph-geo-04')!;
+    const beaches = getNoRepeatPromptById('ph-geo-07')!;
+    const landmarks = getNoRepeatPromptById('ph-geo-10')!;
+    const ulam = getNoRepeatPromptById('ph-food-01')!;
+    const heroes = getNoRepeatPromptById('ph-civ-02')!;
+    const agencies = getNoRepeatPromptById('ph-civ-03')!;
+    const univs = getNoRepeatPromptById('ph-civ-04')!;
+    const dances = getNoRepeatPromptById('ph-civ-12')!;
 
-    expect(validateNoRepeatAnswer(redFlag, 'China')).toMatchObject({
+    // Exact & alias
+    expect(validateNoRepeatAnswer(ncr, 'Manila')).toMatchObject({
       valid: true,
-      canonicalWord: 'China',
+      canonicalWord: 'Manila',
       matchType: 'EXACT',
     });
-    expect(validateNoRepeatAnswer(redFlag, 'usa')).toMatchObject({
+    expect(validateNoRepeatAnswer(ncr, 'qc')).toMatchObject({
       valid: true,
-      canonicalWord: 'United States',
+      canonicalWord: 'Quezon City',
       matchType: 'ALIAS',
     });
-    expect(validateNoRepeatAnswer(redFlag, 'Phillipines')).toMatchObject({
+    expect(validateNoRepeatAnswer(univs, 'up')).toMatchObject({
       valid: true,
-      canonicalWord: 'Philippines',
+      canonicalWord: 'University of the Philippines',
+    });
+    expect(validateNoRepeatAnswer(univs, 'admu')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Ateneo de Manila University',
+    });
+    expect(validateNoRepeatAnswer(agencies, 'dost')).toMatchObject({
+      valid: true,
+      canonicalWord: 'DOST',
+    });
+
+    // Auto-generated acronym without explicit alias
+    const syntheticPrompt: NoRepeatPrompt = {
+      id: 'test-acr',
+      category: 'EVERYDAY',
+      prompt: 'Test acronym resolution',
+      answers: [
+        { word: 'Department of Science and Technology', rarity: 'COMMON' },
+        { word: 'Philippine Heart Center', rarity: 'MEDIUM' },
+        { word: 'Boracay', rarity: 'COMMON' },
+        { word: 'San Miguel Beermen', rarity: 'COMMON' },
+        { word: 'Camarines Sur', rarity: 'MEDIUM' },
+        { word: 'Apolinario Mabini', rarity: 'MEDIUM' },
+        { word: 'Mount Pinatubo', rarity: 'COMMON' },
+        { word: 'Cavite', rarity: 'COMMON' },
+      ],
+    };
+    expect(validateNoRepeatAnswer(syntheticPrompt, 'dost')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Department of Science and Technology',
+      matchType: 'ACRONYM',
+    });
+    expect(validateNoRepeatAnswer(syntheticPrompt, 'phc')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Philippine Heart Center',
+      matchType: 'ACRONYM',
+    });
+    // Consonant-skeleton texting shorthand
+    expect(validateNoRepeatAnswer(syntheticPrompt, 'brcy')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Boracay',
+      matchType: 'ACRONYM',
+    });
+    expect(validateNoRepeatAnswer(syntheticPrompt, 'cvt')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Cavite',
+      matchType: 'ACRONYM',
+    });
+    // Compound portmanteau & multi-word prefix without explicit alias
+    expect(validateNoRepeatAnswer(syntheticPrompt, 'camsur')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Camarines Sur',
+      matchType: 'SHORTENED',
+    });
+    expect(validateNoRepeatAnswer(syntheticPrompt, 'cam sur')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Camarines Sur',
+      matchType: 'SHORTENED',
+    });
+    expect(validateNoRepeatAnswer(syntheticPrompt, 'sanmig')).toMatchObject({
+      valid: true,
+      canonicalWord: 'San Miguel Beermen',
+      matchType: 'SHORTENED',
+    });
+
+    // Shortened words, prefixes, multi-word shorthand & distinctive tokens
+    expect(validateNoRepeatAnswer(luzon, 'cam sur')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Camarines Sur',
+    });
+    expect(validateNoRepeatAnswer(luzon, 'ilocos n')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Ilocos Norte',
+      matchType: 'SHORTENED',
+    });
+    expect(validateNoRepeatAnswer(visayas, 'neg occ')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Negros Occidental',
+    });
+    expect(validateNoRepeatAnswer(landmarks, 'choc hills')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Chocolate Hills',
+      matchType: 'SHORTENED',
+    });
+    expect(validateNoRepeatAnswer(beaches, 'siar')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Siargao',
+      matchType: 'SHORTENED',
+    });
+    expect(validateNoRepeatAnswer(ncr, 'calooc')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Caloocan',
+      matchType: 'SHORTENED',
+    });
+    expect(validateNoRepeatAnswer(ulam, 'sini')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Sinigang',
+      matchType: 'SHORTENED',
+    });
+    expect(validateNoRepeatAnswer(dances, 'tinik')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Tinikling',
+      matchType: 'SHORTENED',
+    });
+    expect(validateNoRepeatAnswer(heroes, 'boni')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Andres Bonifacio',
+      matchType: 'SHORTENED',
+    });
+
+    // Fuzzy typo tolerance (including distinctive tokens)
+    expect(validateNoRepeatAnswer(heroes, 'bonifaco')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Andres Bonifacio',
       matchType: 'FUZZY',
     });
-    expect(validateNoRepeatAnswer(redFlag, 'Banana')).toMatchObject({
+    expect(validateNoRepeatAnswer(syntheticPrompt, 'pinatbo')).toMatchObject({
+      valid: true,
+      canonicalWord: 'Mount Pinatubo',
+      matchType: 'FUZZY',
+    });
+
+    // Rejects invalid, empty, and generic-only descriptors
+    expect(validateNoRepeatAnswer(ncr, 'Banana')).toMatchObject({
       valid: false,
       reason: 'NOT_MATCHED',
     });
-    expect(validateNoRepeatAnswer(redFlag, '   ')).toMatchObject({
+    expect(validateNoRepeatAnswer(ncr, 'city')).toMatchObject({
+      valid: false,
+      reason: 'NOT_MATCHED',
+    });
+    expect(validateNoRepeatAnswer(ncr, 'san')).toMatchObject({
+      valid: false,
+      reason: 'NOT_MATCHED',
+    });
+    expect(validateNoRepeatAnswer(univs, 'university')).toMatchObject({
+      valid: false,
+      reason: 'NOT_MATCHED',
+    });
+    expect(validateNoRepeatAnswer(agencies, 'depart')).toMatchObject({
+      valid: false,
+      reason: 'NOT_MATCHED',
+    });
+    expect(validateNoRepeatAnswer(ncr, '   ')).toMatchObject({
       valid: false,
       reason: 'EMPTY',
     });
   });
 
-  it('reduces timer by 1s per level from 15s down to a 5s floor', () => {
-    expect(getNoRepeatTimerForLevel(1)).toBe(15);
-    expect(getNoRepeatTimerForLevel(2)).toBe(14);
-    expect(getNoRepeatTimerForLevel(6)).toBe(10);
-    expect(getNoRepeatTimerForLevel(11)).toBe(5);
+  it('starts timer at 20s and reduces by 1s per level down to a 5s floor', () => {
+    expect(NOREPEAT_DEFAULT_SETTINGS.initialTimerSec).toBe(20);
+    expect(NOREPEAT_PREP_COUNTDOWN_SEC).toBe(3);
+    expect(getNoRepeatTimerForLevel(1)).toBe(20);
+    expect(getNoRepeatTimerForLevel(2)).toBe(19);
+    expect(getNoRepeatTimerForLevel(6)).toBe(15);
+    expect(getNoRepeatTimerForLevel(16)).toBe(5);
     expect(getNoRepeatTimerForLevel(20)).toBe(5);
   });
 
@@ -78,7 +243,7 @@ describe('Do Not Repeat The Same Word As Mine — Shared Bank & Matcher', () => 
     expect(runA.map((l) => l.prompt.id)).toEqual(runB.map((l) => l.prompt.id));
     expect(runA.map((l) => l.systemWord.word)).toEqual(runB.map((l) => l.systemWord.word));
 
-    const weightedSample = pickWeightedSystemWord(getNoRepeatPromptById('geo-01')!, () => 0.01);
+    const weightedSample = pickWeightedSystemWord(getNoRepeatPromptById('ph-geo-01')!, () => 0.01);
     expect(weightedSample.rarity).toBe('COMMON');
   });
 });
@@ -92,14 +257,14 @@ describe('NoRepeatGameRoom — Authoritative Multiplayer Survival Engine', () =>
     vi.useRealTimers();
   });
 
-  it('deducts 1 life ONLY from players who repeat the System Word (matching another player is safe) and allows retrying invalid guesses', () => {
+  it('enforces a 3-second PREP read timer before unlocking typing and detects acronym collisions with System Word', () => {
     const roundResults: NoRepeatRoundResultPayload[] = [];
     const room = new NoRepeatGameRoom({
       mode: 'PRIVATE',
       hostUserId: 'p1',
-      settings: { category: 'GEOGRAPHY', initialTimerSec: 15, minTimerSec: 5, startingLives: 3, maxLevels: 20 },
-      phaseDurationsMs: { countdownMs: 0, revealMs: 2000 },
-      rng: () => 0, // deterministically picks geo-01 and systemWord = China
+      settings: { category: 'GEOGRAPHY', initialTimerSec: 20, minTimerSec: 5, startingLives: 3, maxLevels: 20 },
+      phaseDurationsMs: { countdownMs: 0, prepMs: 3000, revealMs: 2000 },
+      rng: () => 0, // deterministically picks ph-geo-01 and systemWord = Manila
       callbacks: {
         onRoundEnded: (payload) => roundResults.push(payload),
       },
@@ -111,22 +276,38 @@ describe('NoRepeatGameRoom — Authoritative Multiplayer Survival Engine', () =>
 
     room.startMatch();
     expect(room.status).toBe('IN_PROGRESS');
-    expect(room.getCurrentSystemWordForTest()).toBe('China');
+    expect(room.getCurrentSystemWordForTest()).toBe('Manila');
+
+    // Starts in 3s PREP read phase — prompt is visible, but typing is locked
+    const prepSummary = room.getSummary();
+    expect(prepSummary.roundState?.phase).toBe('PREP');
+    expect(prepSummary.roundState?.prepDurationSec).toBe(3);
+    expect(prepSummary.roundState?.promptText).toContain('Metro Manila');
+    expect(prepSummary.roundState?.durationSec).toBe(20);
+
+    const earlyRes = room.submitAnswer('p1', 'qc');
+    expect(earlyRes.accepted).toBe(false);
+    expect(room.players.get('p1')?.hasLockedAnswer).toBe(false);
+
+    // Advance 3 seconds -> unlocks PROMPT typing phase with full 20s clock
+    vi.advanceTimersByTime(3000);
+    expect(room.getSummary().roundState?.phase).toBe('PROMPT');
 
     // Invalid answer should be rejected without locking player in
-    const badRes = room.submitAnswer('p1', 'NotACountryXYZ');
+    const badRes = room.submitAnswer('p1', 'NotACityXYZ');
     expect(badRes.accepted).toBe(false);
     expect(room.players.get('p1')?.hasLockedAnswer).toBe(false);
 
-    // p1 repeats the System Word ("China"); p2 and p3 BOTH answer "Japan" (same as each other!)
-    expect(room.submitAnswer('p1', 'china').accepted).toBe(true);
-    expect(room.submitAnswer('p2', 'Japan').accepted).toBe(true);
-    expect(room.submitAnswer('p3', 'Japan').accepted).toBe(true);
+    // p1 submits acronym "mnl" -> resolves to System Word "Manila" (MUST count as REPEATED!)
+    // p2 submits "qc" and p3 submits "Quezon City" -> both dodge Manila (matching each other is SAFE!)
+    expect(room.submitAnswer('p1', 'mnl')).toMatchObject({ accepted: true, matchedCanonical: 'Manila' });
+    expect(room.submitAnswer('p2', 'qc')).toMatchObject({ accepted: true, matchedCanonical: 'Quezon City' });
+    expect(room.submitAnswer('p3', 'Quezon City')).toMatchObject({ accepted: true, matchedCanonical: 'Quezon City' });
 
     // Early-reveals immediately once all 3 alive players lock in!
     expect(roundResults).toHaveLength(1);
     const res = roundResults[0];
-    expect(res.systemWord).toBe('China');
+    expect(res.systemWord).toBe('Manila');
 
     const o1 = res.outcomes.find((o) => o.userId === 'p1')!;
     const o2 = res.outcomes.find((o) => o.userId === 'p2')!;
@@ -136,7 +317,6 @@ describe('NoRepeatGameRoom — Authoritative Multiplayer Survival Engine', () =>
     expect(o1.lostLife).toBe(true);
     expect(o1.livesAfter).toBe(2);
 
-    // Both p2 and p3 dodged the System Word -> both safe even though they picked the same word as each other
     expect(o2.status).toBe('SAFE');
     expect(o2.lostLife).toBe(false);
     expect(o2.livesAfter).toBe(3);
@@ -146,10 +326,14 @@ describe('NoRepeatGameRoom — Authoritative Multiplayer Survival Engine', () =>
     expect(o3.lostLife).toBe(false);
     expect(o3.livesAfter).toBe(3);
 
-    // Advance past reveal -> Level 2 has reduced 14s timer
+    // Advance past reveal -> Level 2 enters PREP with reduced 19s clock
     vi.advanceTimersByTime(2000);
     expect(room.getSummary().roundState?.level).toBe(2);
-    expect(room.getSummary().roundState?.durationSec).toBe(14);
+    expect(room.getSummary().roundState?.phase).toBe('PREP');
+    expect(room.getSummary().roundState?.durationSec).toBe(19);
+
+    vi.advanceTimersByTime(3000);
+    expect(room.getSummary().roundState?.phase).toBe('PROMPT');
 
     room.cleanup();
   });
@@ -159,8 +343,8 @@ describe('NoRepeatGameRoom — Authoritative Multiplayer Survival Engine', () =>
     const room = new NoRepeatGameRoom({
       mode: 'PRIVATE',
       hostUserId: 'p1',
-      settings: { category: 'GEOGRAPHY', initialTimerSec: 15, minTimerSec: 5, startingLives: 2, maxLevels: 20 },
-      phaseDurationsMs: { countdownMs: 0, revealMs: 1000 },
+      settings: { category: 'GEOGRAPHY', initialTimerSec: 20, minTimerSec: 5, startingLives: 2, maxLevels: 20 },
+      phaseDurationsMs: { countdownMs: 0, prepMs: 3000, revealMs: 1000 },
       rng: () => 0,
       callbacks: {
         onMatchEnd: (winnerId) => {
@@ -173,21 +357,23 @@ describe('NoRepeatGameRoom — Authoritative Multiplayer Survival Engine', () =>
     room.addPlayer({ userId: 'p2', username: 'Bob', avatarId: 'a2', isReady: true });
     room.startMatch();
 
-    // Level 1: p1 answers safely, p2 times out (-1 life -> 1 left)
+    // Level 1: 3s PREP + 20s PROMPT
+    vi.advanceTimersByTime(3000);
     const prompt1 = room.getCurrentPromptForTest()!;
     const sys1 = room.getCurrentSystemWordForTest()!;
     const safe1 = prompt1.answers.find((a) => a.word !== sys1)!.word;
     expect(room.submitAnswer('p1', safe1).accepted).toBe(true);
-    vi.advanceTimersByTime(15000); // p2 times out
+    vi.advanceTimersByTime(20000); // p2 times out
     expect(room.players.get('p2')?.lives).toBe(1);
 
-    // Advance to Level 2 (14s clock)
+    // Advance past reveal -> Level 2: 3s PREP + 19s PROMPT
     vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(3000);
     const prompt2 = room.getCurrentPromptForTest()!;
     const sys2 = room.getCurrentSystemWordForTest()!;
     const safe2 = prompt2.answers.find((a) => a.word !== sys2)!.word;
     expect(room.submitAnswer('p1', safe2).accepted).toBe(true);
-    vi.advanceTimersByTime(14000); // p2 times out again -> 0 lives -> eliminated!
+    vi.advanceTimersByTime(19000); // p2 times out again -> 0 lives -> eliminated!
 
     expect(room.players.get('p2')?.lives).toBe(0);
     expect(room.players.get('p2')?.isAlive).toBe(false);

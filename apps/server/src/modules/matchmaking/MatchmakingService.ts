@@ -1126,7 +1126,7 @@ export class MatchmakingService {
       hostUserId: host.user.userId,
       settings: {
         category: mode === 'RANKED' ? 'ALL' : category,
-        initialTimerSec: 15,
+        initialTimerSec: 20,
         minTimerSec: 5,
         startingLives: 3,
         maxLevels: 20,
