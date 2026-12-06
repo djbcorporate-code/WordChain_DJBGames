@@ -79,7 +79,7 @@ export const TriviaDashboard: React.FC<TriviaDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
+    <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
       {/* Alerts */}
       {(error || kickedNotice) && (
         <div className="rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-rose-200">

@@ -91,7 +91,7 @@ export const MathDashboard: React.FC<MathDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
+    <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
       {/* Executive Obsidian Hero */}
       <section className="relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid">
         <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500" />

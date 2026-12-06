@@ -179,7 +179,7 @@ export const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-transparent text-slate-100">
+    <div className="min-h-[100dvh] w-full max-w-full flex flex-col bg-transparent text-slate-100 overflow-x-clip">
       {!hideNavbar && (
         <Navbar
           activeGame={activeNavGame}
@@ -193,7 +193,7 @@ export const AppContent: React.FC = () => {
         />
       )}
 
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col w-full min-w-0">
         {isInWordLiveMatch ? (
           <LiveMultiplayerArena />
         ) : isInMathLiveMatch ? (
@@ -293,7 +293,7 @@ export const AppContent: React.FC = () => {
             selectedGame === 'LYRICS' ? 'mb-16 sm:mb-0' : ''
           }`}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <BrandLogo size="xs" />
               <span className="font-display font-bold text-slate-300">

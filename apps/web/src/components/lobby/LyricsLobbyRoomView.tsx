@@ -76,7 +76,7 @@ export const LyricsLobbyRoomView: React.FC = () => {
       : 'Hard';
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 animate-fadeIn">
+    <div className="w-full min-w-0 max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 animate-fadeIn">
       {error && (
         <div className="mb-4 rounded-2xl bg-rose-950/60 border border-rose-500/40 px-4 py-3 flex items-center justify-between text-xs text-rose-200">
           <span className="flex items-center gap-2">

@@ -209,7 +209,7 @@ export const ImpostorLobbyView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#06070c] text-zinc-100 py-4 sm:py-6 px-3 sm:px-6 relative overflow-x-clip">
+    <div className="w-full min-w-0 min-h-[calc(100vh-4rem)] bg-[#06070c] text-zinc-100 py-4 sm:py-6 px-3 sm:px-6 relative overflow-x-clip">
       {/* Subtle Ambient Noir Glow */}
       <div className="pointer-events-none absolute -top-24 left-1/3 h-80 w-80 rounded-full bg-rose-600/10 blur-[120px]" />
 
@@ -228,7 +228,7 @@ export const ImpostorLobbyView: React.FC = () => {
         </div>
       )}
 
-      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-5 relative z-10 animate-noir-fade-up pb-4">
+      <div className="w-full min-w-0 max-w-6xl mx-auto space-y-4 sm:space-y-5 relative z-10 animate-noir-fade-up pb-4">
         {/* Top Lobby Header: Room Code, Share & Safe Exit */}
         <header className="rounded-2xl border border-white/10 bg-[#0b0d15]/95 p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
           <div className="flex flex-wrap items-center gap-3">

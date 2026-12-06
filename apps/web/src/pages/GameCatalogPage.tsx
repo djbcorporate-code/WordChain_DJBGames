@@ -250,19 +250,19 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-9 space-y-6 sm:space-y-8 animate-fadeIn">
+    <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-9 space-y-6 sm:space-y-8 animate-fadeIn">
       {/* TOP EXECUTIVE BENTO HERO (12-Col) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch min-w-0">
         {/* Main Hero Command Panel (8 cols) */}
-        <div className="lg:col-span-8 relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid p-4 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
+        <div className="lg:col-span-8 min-w-0 w-full relative overflow-hidden rounded-3xl obsidian-panel bg-obsidian-grid p-4 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
           <div className="absolute -top-28 -right-24 w-80 h-80 bg-violet-600/15 blur-[100px] rounded-full pointer-events-none" />
           <div className="absolute -bottom-28 -left-20 w-72 h-72 bg-amber-400/10 blur-[100px] rounded-full pointer-events-none" />
 
-          <div className="relative z-10 space-y-3 sm:space-y-4">
+          <div className="relative z-10 space-y-3 sm:space-y-4 min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-[0.12em] sm:tracking-[0.18em] max-w-full">
                 <Sparkles className="w-3 h-3 shrink-0" />
-                DJB Arcade · Portal
+                <span className="truncate">DJB Arcade · Portal</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-[0.12em]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -270,7 +270,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
               </span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-5xl font-bold tracking-tight text-white leading-[1.1]">
+            <h1 className="font-display text-2xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12] break-words">
               Six Arenas. <span className="text-gradient">One Executive</span> Profile.
             </h1>
 
@@ -280,23 +280,23 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
           </div>
 
           {/* Integrated Quick-Join Room Code Bar */}
-          <div className="relative z-10 pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
+          <div className="relative z-10 pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-amber-300 shrink-0">
                 <KeyRound className="w-4 h-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-xs font-bold text-white block leading-tight">
                   Direct Room Access
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-400 block leading-snug">
                   Auto-routes any 6-char code into WordChain, MathBlitz, Chess, Impostor, TriviaLab, or Lyrics.
                 </span>
               </div>
             </div>
 
-            <form onSubmit={handleQuickJoin} className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-              <div className="relative flex-1 sm:w-40">
+            <form onSubmit={handleQuickJoin} className="flex items-center gap-2 w-full sm:w-auto min-w-0 shrink-0">
+              <div className="relative flex-1 min-w-0 sm:w-40">
                 <Hash className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -304,7 +304,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                   value={roomCodeInput}
                   onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
                   placeholder="CODE12"
-                  className="w-full pl-8 pr-3 py-2.5 rounded-xl bg-[#05070E]/90 border border-white/[0.12] focus:border-amber-400/70 outline-none font-mono font-bold text-xs text-white uppercase tracking-[0.2em] placeholder:text-slate-600"
+                  className="w-full min-w-0 pl-8 pr-3 py-2.5 rounded-xl bg-[#05070E]/90 border border-white/[0.12] focus:border-amber-400/70 outline-none font-mono font-bold text-xs text-white uppercase tracking-[0.2em] placeholder:text-slate-600"
                 />
               </div>
               <button
@@ -319,13 +319,13 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
         </div>
 
         {/* Account Executive Telemetry Panel (4 cols) */}
-        <div className="lg:col-span-4 rounded-3xl obsidian-panel p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-4 min-w-0 w-full rounded-3xl obsidian-panel p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
           {user ? (
             <>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
+              <div className="space-y-4 min-w-0">
+                <div className="flex items-center justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300/20 to-violet-500/25 border border-amber-400/35 flex items-center justify-center font-mono font-black text-sm text-amber-200 shrink-0">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-300/20 to-violet-500/25 border border-amber-400/35 flex items-center justify-center font-mono font-black text-sm text-amber-200 shrink-0">
                       {(user.displayName || user.username).slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -334,7 +334,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                       </span>
                       <button
                         onClick={onOpenProfile}
-                        className="text-lg font-display font-bold text-white hover:text-amber-300 transition-colors truncate block text-left cursor-pointer"
+                        className="text-base sm:text-lg font-display font-bold text-white hover:text-amber-300 transition-colors truncate block max-w-full text-left cursor-pointer"
                       >
                         {user.displayName || user.username}
                       </button>
@@ -346,47 +346,47 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                 </div>
 
                 {/* Telemetry KPI Triad */}
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="obsidian-inset rounded-2xl p-3 text-center">
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500 block">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                  <div className="obsidian-inset rounded-2xl p-2 sm:p-3 text-center min-w-0">
+                    <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider sm:tracking-widest text-slate-500 block truncate">
                       Lifetime XP
                     </span>
-                    <span className="font-mono font-black text-sm text-white mt-0.5 block">
+                    <span className="font-mono font-black text-xs sm:text-sm text-white mt-0.5 block truncate">
                       {user.profile.lifetimeXp}
                     </span>
                   </div>
-                  <div className="obsidian-inset rounded-2xl p-3 text-center">
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500 block">
+                  <div className="obsidian-inset rounded-2xl p-2 sm:p-3 text-center min-w-0">
+                    <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider sm:tracking-widest text-slate-500 block truncate">
                       Victories
                     </span>
-                    <span className="font-mono font-black text-sm text-amber-300 mt-0.5 block">
+                    <span className="font-mono font-black text-xs sm:text-sm text-amber-300 mt-0.5 block truncate">
                       {user.profile.totalWins}
                     </span>
                   </div>
-                  <div className="obsidian-inset rounded-2xl p-3 text-center">
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500 block">
+                  <div className="obsidian-inset rounded-2xl p-2 sm:p-3 text-center min-w-0">
+                    <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider sm:tracking-widest text-slate-500 block truncate">
                       Matches
                     </span>
-                    <span className="font-mono font-black text-sm text-cyan-300 mt-0.5 block">
+                    <span className="font-mono font-black text-xs sm:text-sm text-cyan-300 mt-0.5 block truncate">
                       {user.profile.totalMatches}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/[0.07]">
+              <div className="grid grid-cols-2 gap-2 sm:gap-2.5 pt-2 border-t border-white/[0.07]">
                 <button
                   onClick={onOpenProfile}
-                  className="py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-bold text-slate-100 transition-all cursor-pointer"
+                  className="py-2.5 px-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-bold text-slate-100 transition-all cursor-pointer truncate"
                 >
                   Open Dossier
                 </button>
                 <button
                   onClick={onOpenLeaderboard}
-                  className="py-2.5 rounded-xl bg-amber-400/12 hover:bg-amber-400/20 border border-amber-400/30 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  className="py-2.5 px-2.5 rounded-xl bg-amber-400/12 hover:bg-amber-400/20 border border-amber-400/30 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer truncate"
                 >
-                  <Trophy className="w-3.5 h-3.5" />
-                  <span>Leaderboards</span>
+                  <Trophy className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Leaderboards</span>
                 </button>
               </div>
             </>
@@ -438,9 +438,9 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
       </section>
 
       {/* FILTER BAR & SECTION HEADER */}
-      <section className="space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
+      <section className="space-y-5 min-w-0 w-full">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
+          <div className="min-w-0">
             <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400 font-bold block">
               Arena Directory
             </span>
@@ -449,7 +449,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
             </h2>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 pb-1 md:pb-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full md:w-auto max-w-full min-w-0 pb-1 md:pb-0">
             {filterButtons.map((btn) => {
               const active = activeFilter === btn.id;
               return (
@@ -470,13 +470,13 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
         </div>
 
         {/* 12-COLUMN EXECUTIVE BENTO GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 min-w-0">
           {visibleGames.map((game) => {
             const isWideFeatured = Boolean(game.featured && activeFilter === 'ALL');
             return (
               <div
                 key={game.id}
-                className={`group relative overflow-hidden rounded-3xl obsidian-card ${game.hoverBorder} transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between ${
+                className={`group relative overflow-hidden rounded-3xl obsidian-card ${game.hoverBorder} transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between min-w-0 w-full ${
                   isWideFeatured ? 'lg:col-span-12' : 'lg:col-span-6'
                 }`}
               >

@@ -61,7 +61,7 @@ export const TriviaLobbyRoomView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-fadeIn">
+    <div className="w-full min-w-0 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
       {/* Top Executive Briefing Header */}
       <div className="rounded-3xl obsidian-panel overflow-hidden shadow-obsidian relative">
         <div className="h-[2px] w-full bg-gradient-to-r from-amber-300 via-violet-500 to-cyan-400" />

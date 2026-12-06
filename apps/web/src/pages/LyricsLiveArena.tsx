@@ -145,7 +145,7 @@ export const LyricsLiveArena: React.FC = () => {
         : 0;
 
     return (
-      <div className="min-h-[100dvh] px-3 sm:px-4 py-5 sm:py-8 pb-safe max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div className="w-full min-w-0 min-h-[100dvh] px-3 sm:px-4 py-5 sm:py-8 pb-safe max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         <div className="lg:col-span-6">
           <LyricsResultsView
             modeLabel={lyricsRoom.mode === 'RANKED' ? 'RANKED MODE' : 'MULTIPLAYER'}
@@ -236,7 +236,7 @@ export const LyricsLiveArena: React.FC = () => {
   const myLastOutcome = roundResult?.outcomes.find((o) => o.userId === user.id);
 
   return (
-    <div className="min-h-[100dvh] px-3 sm:px-4 py-4 sm:py-6 pb-safe max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+    <div className="w-full min-w-0 min-h-[100dvh] px-3 sm:px-4 py-4 sm:py-6 pb-safe max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
       <div className="lg:col-span-7">
         {roundState && (
           <LyricsGameplayView

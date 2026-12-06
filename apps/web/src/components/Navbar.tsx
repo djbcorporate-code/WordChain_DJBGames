@@ -99,8 +99,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       : user?.gameRanks?.WORDCHAIN || user?.currentRank;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#05070E]/90 backdrop-blur-xl shrink-0">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+    <header className="sticky top-0 z-40 w-full max-w-full border-b border-white/[0.08] bg-[#05070E]/90 backdrop-blur-xl shrink-0">
+      <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         {/* Brand Crest & Wordmark */}
         <button
           type="button"
@@ -230,14 +230,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Profile & Level Pill */}
               <button
                 onClick={onOpenProfile}
-                className="flex items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 pr-2 sm:pr-2.5 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] hover:border-white/[0.2] transition-all cursor-pointer max-w-[140px] sm:max-w-none"
+                className="flex items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 pr-2 sm:pr-2.5 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] hover:border-white/[0.2] transition-all cursor-pointer max-w-[118px] sm:max-w-none"
                 title="Open Scholar Dossier & Cosmetics"
               >
                 <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-300/25 to-violet-500/30 border border-amber-400/30 flex items-center justify-center text-[10px] font-mono font-black text-amber-200 shrink-0">
                   {(user.displayName || user.username).slice(0, 2).toUpperCase()}
                 </div>
                 <div className="flex flex-col text-left leading-none min-w-0">
-                  <span className="text-[11px] sm:text-xs font-bold text-white max-w-[72px] sm:max-w-[100px] truncate">
+                  <span className="text-[11px] sm:text-xs font-bold text-white max-w-[58px] sm:max-w-[100px] truncate">
                     {user.displayName || user.username}
                   </span>
                   <span className="text-[9px] font-mono font-bold text-amber-400/90 mt-0.5">
@@ -287,7 +287,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {canSwitchGames && (
         <nav
           aria-label="Quick Game Switcher"
-          className="xl:hidden border-t border-white/[0.06] bg-[#060912]/90 px-3 py-1.5 overflow-x-auto no-scrollbar"
+          className="xl:hidden w-full max-w-full border-t border-white/[0.06] bg-[#060912]/90 px-3 py-1.5 overflow-x-auto no-scrollbar"
         >
           <div className="flex items-center gap-1.5 min-w-max">
             <button

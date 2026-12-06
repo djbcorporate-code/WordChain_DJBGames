@@ -213,7 +213,7 @@ export const LyricsDashboard: React.FC<LyricsDashboardProps> = ({
   }`.trim();
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-5 sm:py-7 pb-28 sm:pb-12 space-y-6">
+    <div className="w-full min-w-0 max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-7 pb-28 sm:pb-12 space-y-6">
       {/* MAIN STUDIO SHELL (Reference Images 1 & 7) */}
       <div className="rounded-[30px] bg-[#0B0816] border border-violet-500/20 shadow-[0_24px_80px_rgba(8,5,20,0.85)] p-5 sm:p-7 space-y-6">
         {/* Top Player Profile & Coins Bar (Reference Image 1) */}

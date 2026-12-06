@@ -75,14 +75,14 @@ export const ImpostorDashboard: React.FC<ImpostorDashboardProps> = ({
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] text-slate-100 relative overflow-hidden">
+    <div className="w-full min-w-0 min-h-[calc(100vh-4rem)] text-slate-100 relative overflow-hidden">
       {/* Noir Spotlight Glows */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute top-[-140px] left-[12%] h-[420px] w-[420px] rounded-full bg-rose-600/12 blur-[130px]" />
         <div className="absolute bottom-[-160px] right-[8%] h-[460px] w-[460px] rounded-full bg-red-900/12 blur-[140px]" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
+      <div className="relative z-10 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 animate-fadeIn">
         {/* Top Utility Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <button
