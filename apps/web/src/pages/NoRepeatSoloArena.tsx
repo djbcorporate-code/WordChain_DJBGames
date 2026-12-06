@@ -336,8 +336,8 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
       .join('');
     const header =
       mode === 'DAILY'
-        ? `DJB Arcade · Do Not Repeat Daily #${dailyNumber}`
-        : `DJB Arcade · Do Not Repeat (Endless Survival)`;
+        ? `DJB Arcade · MindDodge Daily #${dailyNumber}`
+        : `DJB Arcade · MindDodge (Endless Survival)`;
     const text = `${header}\nLevel Reached: ${history.length} · Dodged: ${dodgedCount} · Score: ${score.toLocaleString()}\nLives Left: ${'❤️'.repeat(lives)}${'🖤'.repeat(STARTING_LIVES - lives)}\n${tiles}`;
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopiedShare(true);

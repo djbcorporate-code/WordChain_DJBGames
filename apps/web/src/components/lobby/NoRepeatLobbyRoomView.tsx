@@ -65,10 +65,10 @@ export const NoRepeatLobbyRoomView: React.FC = () => {
   };
 
   const handleShareInvite = async () => {
-    const text = `Join my "Do Not Repeat The Same Word As Mine" room on DJB Arcade! Room Code: ${noRepeatRoom.roomCode}`;
+    const text = `Join my MindDodge room on DJB Arcade! Room Code: ${noRepeatRoom.roomCode}`;
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: 'Do Not Repeat — Private Room', text });
+        await navigator.share({ title: 'MindDodge — Private Room', text });
         return;
       } catch {
         // fall back to clipboard
@@ -121,7 +121,7 @@ export const NoRepeatLobbyRoomView: React.FC = () => {
 
             <div className="min-w-0">
               <span className="text-[11px] font-mono font-black uppercase tracking-[0.16em] text-orange-400 block">
-                Do Not Repeat · Private Lounge
+                MindDodge · Private Lounge
               </span>
               <span className="text-xs text-slate-400">
                 {noRepeatRoom.players.length}/{noRepeatRoom.maxPlayers} Players · Min{' '}

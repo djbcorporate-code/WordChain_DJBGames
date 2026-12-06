@@ -109,7 +109,7 @@ export const NoRepeatLiveArena: React.FC = () => {
       <div className="min-h-[100dvh] w-full flex items-center justify-center px-4 bg-[#05070E]">
         <div className="w-full max-w-md rounded-3xl obsidian-panel p-8 text-center space-y-5 animate-fadeIn">
           <span className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-orange-400">
-            Do Not Repeat The Same Word As Mine
+            MindDodge · Do Not Repeat The Same Word As Mine
           </span>
           <div className="text-7xl font-mono font-black text-white tabular-nums drop-shadow-[0_0_28px_rgba(251,146,60,0.45)]">
             {countdownRemaining ?? 3}

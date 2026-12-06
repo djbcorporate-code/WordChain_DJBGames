@@ -74,7 +74,7 @@ const NAV_GAMES: {
   },
   {
     id: 'NOREPEAT',
-    label: 'No Repeat',
+    label: 'MindDodge',
     activeClass: 'bg-orange-500/15 text-orange-200 border-orange-400/35',
     icon: <ShieldBan className="w-3.5 h-3.5 text-orange-400" />,
   },
@@ -143,7 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 : activeGame === 'LYRICS'
                 ? '06 // Guess The Lyrics'
                 : activeGame === 'NOREPEAT'
-                ? '07 // Do Not Repeat'
+                ? '07 // MindDodge Survival'
                 : activeGame === 'WORDCHAIN'
                 ? '01 // WordChain Survival'
                 : 'Executive Multi-Game Suite'}

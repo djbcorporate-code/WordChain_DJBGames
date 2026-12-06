@@ -53,7 +53,7 @@ export const NoRepeatPrivateRoomModal: React.FC<NoRepeatPrivateRoomModalProps> =
           <div className="flex items-center gap-2.5">
             <ShieldBan className="w-5 h-5 text-orange-400" />
             <h2 className="text-sm font-mono font-black uppercase tracking-[0.18em] text-white">
-              Do Not Repeat · Private Room
+              MindDodge · Private Room
             </h2>
           </div>
           <button

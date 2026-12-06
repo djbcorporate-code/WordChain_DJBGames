@@ -211,7 +211,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
             }`}
           >
             <ShieldBan className="w-3.5 h-3.5" />
-            <span>No Repeat</span>
+            <span>MindDodge</span>
           </button>
         </div>
 

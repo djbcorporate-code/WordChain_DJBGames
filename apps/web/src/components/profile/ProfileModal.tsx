@@ -396,7 +396,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
                       <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
                         <span className="text-[10px] font-mono font-black uppercase tracking-wider text-orange-400 block">
-                          No Repeat Rank
+                          MindDodge Rank
                         </span>
                         <RankEmblem
                           tier={profileData.gameRanks?.NOREPEAT?.tier || 'NURSERY'}
@@ -582,7 +582,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                     : m.gameType === 'LYRICS'
                                     ? 'Lyrics'
                                     : m.gameType === 'NOREPEAT'
-                                    ? 'No Repeat'
+                                    ? 'MindDodge'
                                     : 'WordChain'}
                                 </span>
                                 <span>{m.gameMode}</span>

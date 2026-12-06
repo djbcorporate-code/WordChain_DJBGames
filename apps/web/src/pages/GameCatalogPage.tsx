@@ -250,8 +250,8 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
     {
       id: 'NOREPEAT' as GameType,
       code: '07',
-      name: 'Do Not Repeat The Same Word As Mine',
-      tagline: 'Dodge the System Word · Shrinking Clock',
+      name: 'MindDodge',
+      tagline: 'Do Not Repeat The Same Word As Mine',
       description: `The System reveals a hint and secretly locks 1 popular answer — repeat it or time out and lose 1 of your 3 lives as the clock shrinks from 15s to 5s across ${NOREPEAT_PROMPT_BANK.length} curated prompts & ${NOREPEAT_CATEGORIES.length} themes.`,
       players: '1–8 Players',
       modeLabel: 'NEW · Daily + Solo + Ranked',
@@ -261,7 +261,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
         'Daily 10 + Endless',
         '2–8P Last Survivor',
       ],
-      cta: 'Enter Mind-Dodge Arena',
+      cta: 'Launch MindDodge',
       accentBar: 'from-orange-400 via-rose-500 to-lime-400',
       iconWrap: 'bg-orange-500/15 border-orange-400/35 text-orange-300',
       hoverBorder: 'hover:border-orange-400/55',
@@ -326,7 +326,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                   Direct Room Access
                 </span>
                 <span className="text-[11px] text-slate-400 block leading-snug">
-                  Auto-routes any 6-char code into WordChain, MathBlitz, Chess, Impostor, TriviaLab, Lyrics, or No Repeat.
+                  Auto-routes any 6-char code into WordChain, MathBlitz, Chess, Impostor, TriviaLab, Lyrics, or MindDodge.
                 </span>
               </div>
             </div>

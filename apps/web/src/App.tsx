@@ -352,7 +352,7 @@ export const AppContent: React.FC = () => {
               <span>&copy; 2026 Multi-Game Portal</span>
             </div>
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 leading-relaxed">
-              WordChain · MathBlitz · Chess · Impostor · TriviaLab · Lyrics · No Repeat
+              WordChain · MathBlitz · Chess · Impostor · TriviaLab · Lyrics · MindDodge
             </span>
           </div>
         </footer>

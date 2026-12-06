@@ -130,17 +130,21 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-400/35 text-orange-300 text-[10px] font-mono font-bold uppercase tracking-[0.14em]">
                 <ShieldBan className="w-3.5 h-3.5 shrink-0" />
-                <span>Arena 07 · Mind-Dodge Survival</span>
+                <span>Arena 07 · MindDodge</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lime-500/10 border border-lime-400/30 text-lime-300 text-[10px] font-mono font-bold uppercase">
                 {NOREPEAT_PROMPT_BANK.length} Curated Hints · 6 Themes
               </span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
-              Do Not Repeat <span className="text-orange-400">The Same Word</span>{' '}
-              <span className="text-lime-300">As Mine</span>.
-            </h1>
+            <div className="space-y-1">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
+                Mind<span className="text-orange-400">Dodge</span>
+              </h1>
+              <p className="text-xs sm:text-sm font-mono font-bold uppercase tracking-[0.14em] text-lime-300">
+                Do Not Repeat The Same Word As Mine
+              </p>
+            </div>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
               The System reveals a hint (like <em>&ldquo;Give me a country with red in its flag&rdquo;</em>) and secretly locks one popular answer (like <strong>China</strong>). Submit a different valid word before the shrinking clock hits zero — repeat the System&apos;s word and lose 1 of your 3 lives!
@@ -220,7 +224,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             {user ? (
               <>
                 <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-slate-400 font-bold">
-                  <span>No Repeat Standing</span>
+                  <span>MindDodge Standing</span>
                   <span className="text-orange-300">MMR {noRepeatRank.hiddenMmr}</span>
                 </div>
                 <RankEmblem
@@ -351,7 +355,7 @@ export const NoRepeatDashboard: React.FC<NoRepeatDashboardProps> = ({
             </div>
             <h3 className="text-lg font-display font-bold text-white">Competitive Ladder</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Standard 15s → 5s clock, 3 lives, All Mixed hints. Climb your independent No Repeat Academic Rank &amp; Global Leaderboard.
+              Standard 15s → 5s clock, 3 lives, All Mixed hints. Climb your independent MindDodge Academic Rank &amp; Global Leaderboard.
             </p>
           </div>
 

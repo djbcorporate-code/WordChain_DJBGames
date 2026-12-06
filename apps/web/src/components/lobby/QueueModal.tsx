@@ -228,7 +228,7 @@ export const QueueModal: React.FC = () => {
               ? 'Match Confirmed'
               : `${
                   isNoRepeatActive
-                    ? 'Do Not Repeat'
+                    ? 'MindDodge'
                     : isLyricsActive
                     ? 'Guess The Lyrics'
                     : isTriviaActive
@@ -249,7 +249,7 @@ export const QueueModal: React.FC = () => {
             {isMatched
               ? `Entering Arena in ${countdownRemaining > 0 ? countdownRemaining : 1} second${countdownRemaining === 1 ? '' : 's'}`
               : isNoRepeatActive
-              ? `Matching 2 to 8 players for Do Not Repeat (${
+              ? `Matching 2 to 8 players for MindDodge (${
                   noRepeatQueueStatus?.category && noRepeatQueueStatus.category !== 'ALL'
                     ? NOREPEAT_CATEGORIES.find((c) => c.id === noRepeatQueueStatus.category)?.label ||
                       noRepeatQueueStatus.category
