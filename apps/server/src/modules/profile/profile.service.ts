@@ -92,6 +92,7 @@ export class ProfileService {
     const chessRank = findGameRank('CHESS');
     const triviaRank = findGameRank('TRIVIA');
     const lyricsRank = findGameRank('LYRICS');
+    const noRepeatRank = findGameRank('NOREPEAT');
 
     // Fetch recent match history (last 10 matches across all portal games)
     const recentMatches = await db
@@ -186,6 +187,15 @@ export class ProfileService {
           hiddenMmr: lyricsRank.hiddenMmr,
           seasonMatches: lyricsRank.seasonMatches ?? 0,
           seasonWins: lyricsRank.seasonWins ?? 0,
+        },
+        NOREPEAT: {
+          tier: noRepeatRank.tier as AcademicRankTier,
+          division: noRepeatRank.division,
+          rankExp: noRepeatRank.rankExp,
+          scientistPoints: noRepeatRank.scientistPoints,
+          hiddenMmr: noRepeatRank.hiddenMmr,
+          seasonMatches: noRepeatRank.seasonMatches ?? 0,
+          seasonWins: noRepeatRank.seasonWins ?? 0,
         },
       },
       matchHistory: recentMatches,

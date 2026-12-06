@@ -6,6 +6,7 @@ import { useImpostorGame } from './ImpostorGameContext.js';
 import { useMathGame } from './MathGameContext.js';
 import { useTriviaGame } from './TriviaGameContext.js';
 import { useLyricsGame } from './LyricsGameContext.js';
+import { useNoRepeatGame } from './NoRepeatGameContext.js';
 import { socketService } from '../services/socket.js';
 
 interface VoiceChatContextType {
@@ -47,7 +48,9 @@ export const VoiceChatProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const { impostorRoom } = useImpostorGame();
   const { triviaRoom } = useTriviaGame();
   const { lyricsRoom } = useLyricsGame();
-  const activeRoom = currentRoom || mathRoom || chessRoom || impostorRoom || triviaRoom || lyricsRoom;
+  const { noRepeatRoom } = useNoRepeatGame();
+  const activeRoom =
+    currentRoom || mathRoom || chessRoom || impostorRoom || triviaRoom || lyricsRoom || noRepeatRoom;
 
   const [isOpenMicEnabled, setIsOpenMicEnabled] = useState(false);
   const [isMuted, setIsMuted] = useState(false);

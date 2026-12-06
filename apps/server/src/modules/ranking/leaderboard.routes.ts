@@ -34,6 +34,8 @@ router.get('/', async (req, res) => {
         ? 'TRIVIA'
         : rawGame === 'LYRICS'
         ? 'LYRICS'
+        : rawGame === 'NOREPEAT'
+        ? 'NOREPEAT'
         : 'WORDCHAIN';
     const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
     const limit = Math.min(50, Math.max(5, parseInt(req.query.limit as string, 10) || 20));

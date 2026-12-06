@@ -8,6 +8,7 @@ export * from './types/ranking.types.js';
 export * from './types/socket.events.js';
 export * from './types/trivia.types.js';
 export * from './types/lyrics.types.js';
+export * from './types/norepeat.types.js';
 
 // Re-export constants
 export * from './constants/cosmetics.constants.js';
@@ -29,6 +30,10 @@ export * from './trivia/TriviaQuestionBank.js';
 // Re-export Guess The Lyrics bank & scoring
 export * from './lyrics/LyricsQuestionBank.js';
 export * from './lyrics/LyricsScoring.js';
+
+// Re-export Do Not Repeat The Same Word As Mine bank & matcher
+export * from './norepeat/NoRepeatMatcher.js';
+export * from './norepeat/NoRepeatPromptBank.js';
 
 // Re-export validators
 export * from './validators/auth.schema.js';

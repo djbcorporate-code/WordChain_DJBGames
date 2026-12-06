@@ -22,6 +22,8 @@ import {
   TriviaCategoryId,
   LYRICS_CATEGORIES,
   LyricsCategoryId,
+  NOREPEAT_CATEGORIES,
+  NoRepeatCategoryId,
   getMathDifficultyForRankTier,
   getMathDifficultyForTiers,
 } from '@wordchain/shared';
@@ -43,6 +45,7 @@ interface QueuedPlayer {
   clockSec: number;
   triviaCategory: TriviaCategoryId;
   lyricsCategory: LyricsCategoryId;
+  noRepeatCategory: NoRepeatCategoryId;
   mmr: number;
   enqueuedAt: number;
 }
@@ -86,7 +89,8 @@ export class MatchmakingService {
     chessVariant: ChessVariant = '2P',
     clockSec: number = CHESS_DEFAULT_CLOCK_SEC,
     triviaCategory: TriviaCategoryId = 'MIXED',
-    lyricsCategory: LyricsCategoryId = 'ALL_RANDOM'
+    lyricsCategory: LyricsCategoryId = 'ALL_RANDOM',
+    noRepeatCategory: NoRepeatCategoryId = 'ALL'
   ): Promise<boolean> {
     const resolvedDifficulty: MathDifficulty =
       mode === 'RANKED'
@@ -111,6 +115,13 @@ export class MatchmakingService {
         : validLyricsIds.has(lyricsCategory)
         ? lyricsCategory
         : 'ALL_RANDOM';
+    const validNoRepeatIds = new Set<string>(['ALL', ...NOREPEAT_CATEGORIES.map((c) => c.id)]);
+    const resolvedNoRepeatCategory: NoRepeatCategoryId =
+      mode === 'RANKED'
+        ? 'ALL'
+        : validNoRepeatIds.has(noRepeatCategory)
+        ? noRepeatCategory
+        : 'ALL';
 
     // Who Is The Impostor is strictly unranked
     if (gameType === 'IMPOSTOR' && mode === 'RANKED') {
@@ -145,6 +156,7 @@ export class MatchmakingService {
       this.queue[existingIndex].clockSec = resolvedClockSec;
       this.queue[existingIndex].triviaCategory = resolvedTriviaCategory;
       this.queue[existingIndex].lyricsCategory = resolvedLyricsCategory;
+      this.queue[existingIndex].noRepeatCategory = resolvedNoRepeatCategory;
       this.queue[existingIndex].mode = mode;
       this.queue[existingIndex].mmr = mmr;
       return true;
@@ -163,6 +175,7 @@ export class MatchmakingService {
       clockSec: resolvedClockSec,
       triviaCategory: resolvedTriviaCategory,
       lyricsCategory: resolvedLyricsCategory,
+      noRepeatCategory: resolvedNoRepeatCategory,
       mmr,
       enqueuedAt: Date.now(),
     });
@@ -177,6 +190,7 @@ export class MatchmakingService {
       chessVariant: gameType === 'CHESS' ? resolvedVariant : undefined,
       triviaCategory: gameType === 'TRIVIA' ? resolvedTriviaCategory : undefined,
       lyricsCategory: gameType === 'LYRICS' ? resolvedLyricsCategory : undefined,
+      noRepeatCategory: gameType === 'NOREPEAT' ? resolvedNoRepeatCategory : undefined,
       position: this.queue.filter(
         (p) =>
           p.gameType === gameType &&
@@ -190,6 +204,8 @@ export class MatchmakingService {
             ? mode === 'RANKED' || p.triviaCategory === resolvedTriviaCategory
             : gameType === 'LYRICS'
             ? mode === 'RANKED' || p.lyricsCategory === resolvedLyricsCategory
+            : gameType === 'NOREPEAT'
+            ? mode === 'RANKED' || p.noRepeatCategory === resolvedNoRepeatCategory
             : gameType === 'IMPOSTOR'
             ? true
             : p.language === language)
@@ -230,6 +246,8 @@ export class MatchmakingService {
     this.processTriviaRankedQueue();
     this.processLyricsCasualQueue();
     this.processLyricsRankedQueue();
+    this.processNoRepeatCasualQueue();
+    this.processNoRepeatRankedQueue();
   }
 
   private generateBotScholar(tier: AcademicRankTier = 'NURSERY', division: number = 3): PlayerInGame {
@@ -980,6 +998,185 @@ export class MatchmakingService {
     room.startCountdown();
     console.log(
       `[Matchmaking] Guess The Lyrics ${mode} (${room.settings.category}) created: ${room.roomCode} with ${totalCount} players`
+    );
+  }
+
+  private processNoRepeatCasualQueue(): void {
+    const casualQueue = this.queue.filter(
+      (p) => p.gameType === 'NOREPEAT' && p.mode === 'CASUAL'
+    );
+    if (casualQueue.length === 0) return;
+
+    const now = Date.now();
+    const byCategory = new Map<NoRepeatCategoryId, QueuedPlayer[]>();
+    for (const p of casualQueue) {
+      const list = byCategory.get(p.noRepeatCategory) || [];
+      list.push(p);
+      byCategory.set(p.noRepeatCategory, list);
+    }
+
+    for (const [category, group] of byCategory.entries()) {
+      const oldestWaitMs = now - group[0].enqueuedAt;
+      const hasFullRoom = group.length >= 8;
+      const shouldStartWithFewer = group.length >= 2 && oldestWaitMs >= 2500;
+
+      if (hasFullRoom || shouldStartWithFewer) {
+        const batch = group.slice(0, 8);
+        this.removeFromQueue(batch);
+        this.createNoRepeatMatch(batch, 'CASUAL', category);
+        continue;
+      }
+
+      if (group.length === 1 && oldestWaitMs >= 3500) {
+        const solo = group[0];
+        this.removeFromQueue([solo]);
+        const bots = [
+          this.generateBotScholar('NURSERY', 3),
+          this.generateBotScholar('KINDER', 2),
+        ];
+        this.createNoRepeatMatch([solo], 'CASUAL', category, bots);
+        continue;
+      }
+
+      this.emitQueueWaitingStatus(
+        group,
+        'NOREPEAT',
+        'CASUAL',
+        { noRepeatCategory: category } as any,
+        3,
+        1
+      );
+    }
+  }
+
+  private processNoRepeatRankedQueue(): void {
+    const rankedQueue = this.queue.filter(
+      (p) => p.gameType === 'NOREPEAT' && p.mode === 'RANKED'
+    );
+    if (rankedQueue.length === 0) return;
+
+    const now = Date.now();
+    if (rankedQueue.length < 2) {
+      const solo = rankedQueue[0];
+      if (solo && now - solo.enqueuedAt >= 5000) {
+        this.removeFromQueue([solo]);
+        const bots = [
+          this.generateBotScholar(solo.playerInfo.tier, solo.playerInfo.division),
+          this.generateBotScholar(solo.playerInfo.tier, solo.playerInfo.division),
+        ];
+        this.createNoRepeatMatch([solo], 'RANKED', 'ALL', bots);
+        return;
+      }
+      this.emitQueueWaitingStatus(
+        rankedQueue,
+        'NOREPEAT',
+        'RANKED',
+        { noRepeatCategory: 'ALL' } as any,
+        5,
+        1
+      );
+      return;
+    }
+
+    const sorted = [...rankedQueue].sort((a, b) => a.mmr - b.mmr);
+    const oldestWaitMs = now - sorted[0].enqueuedAt;
+
+    if (sorted.length >= 8) {
+      const pod = sorted.slice(0, 8);
+      this.removeFromQueue(pod);
+      this.createNoRepeatMatch(pod, 'RANKED', 'ALL');
+      return;
+    }
+
+    if (oldestWaitMs >= 2500) {
+      const pod = sorted.slice(0, 8);
+      const mmrSpread = pod[pod.length - 1].mmr - pod[0].mmr;
+      const maxWait = Math.max(...pod.map((p) => now - p.enqueuedAt));
+      const allowedTolerance = Math.min(400, 150 + Math.floor(maxWait / 2000) * 50);
+
+      if (mmrSpread <= allowedTolerance || maxWait >= 4000) {
+        this.removeFromQueue(pod);
+        this.createNoRepeatMatch(pod, 'RANKED', 'ALL');
+        return;
+      }
+    }
+
+    this.emitQueueWaitingStatus(
+      rankedQueue,
+      'NOREPEAT',
+      'RANKED',
+      { noRepeatCategory: 'ALL' } as any,
+      6,
+      2
+    );
+  }
+
+  private createNoRepeatMatch(
+    players: QueuedPlayer[],
+    mode: 'CASUAL' | 'RANKED',
+    category: NoRepeatCategoryId = 'ALL',
+    botOpponents: PlayerInGame[] = []
+  ): void {
+    const roomManager = RoomManager.getInstance();
+    const host = players[0];
+    const totalCount = players.length + botOpponents.length;
+
+    const room = roomManager.createNoRepeatRoom({
+      mode,
+      hostUserId: host.user.userId,
+      settings: {
+        category: mode === 'RANKED' ? 'ALL' : category,
+        initialTimerSec: 15,
+        minTimerSec: 5,
+        startingLives: 3,
+        maxLevels: 20,
+      },
+    });
+
+    this.bindCallbacksFn!(room);
+
+    for (const p of players) {
+      room.addPlayer({
+        userId: p.playerInfo.userId,
+        username: p.playerInfo.username,
+        avatarId: p.playerInfo.avatarId,
+        tier: p.playerInfo.tier,
+        division: p.playerInfo.division,
+        isReady: true,
+      });
+
+      p.socket.join(room.roomId);
+      p.socket.data.roomId = room.roomId;
+
+      p.socket.emit('QUEUE_STATUS', { inQueue: false });
+      p.socket.emit('MATCH_FOUND', {
+        roomId: room.roomId,
+        gameType: 'NOREPEAT',
+        mode,
+        noRepeatCategory: room.settings.category,
+        countdownSec: 3,
+      });
+    }
+
+    for (const bot of botOpponents) {
+      room.addPlayer({
+        userId: bot.userId,
+        username: bot.username,
+        avatarId: bot.avatarId,
+        tier: bot.tier,
+        division: bot.division,
+        isReady: true,
+      });
+    }
+
+    const summary = room.getSummary();
+    for (const p of players) {
+      p.socket.emit('NOREPEAT_ROOM_STATE_UPDATE', summary);
+    }
+
+    room.startMatch();
+    console.log(
+      `[Matchmaking] Do Not Repeat ${mode} (${room.settings.category}) created: ${room.roomCode} with ${totalCount} players`
     );
   }
 

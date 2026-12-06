@@ -5,6 +5,7 @@ import { ImpostorGameRoom, ImpostorGameRoomOptions } from './impostor/ImpostorGa
 import { MathGameRoom, MathGameRoomOptions } from './math/MathGameRoom.js';
 import { TriviaGameRoom, TriviaGameRoomOptions } from './trivia/TriviaGameRoom.js';
 import { LyricsGameRoom, LyricsGameRoomOptions } from './lyrics/LyricsGameRoom.js';
+import { NoRepeatGameRoom, NoRepeatGameRoomOptions } from './norepeat/NoRepeatGameRoom.js';
 
 export type AnyGameRoom =
   | GameRoom
@@ -12,7 +13,8 @@ export type AnyGameRoom =
   | ChessGameRoom
   | ImpostorGameRoom
   | TriviaGameRoom
-  | LyricsGameRoom;
+  | LyricsGameRoom
+  | NoRepeatGameRoom;
 
 export class RoomManager {
   private static instance: RoomManager | null = null;
@@ -68,6 +70,13 @@ export class RoomManager {
     return room;
   }
 
+  public createNoRepeatRoom(options: NoRepeatGameRoomOptions): NoRepeatGameRoom {
+    const room = new NoRepeatGameRoom(options);
+    this.rooms.set(room.roomId, room);
+    this.codeIndex.set(room.roomCode.toUpperCase(), room.roomId);
+    return room;
+  }
+
   public getRoom(roomId: string): AnyGameRoom | undefined {
     if (!roomId || typeof roomId !== 'string') return undefined;
     return this.rooms.get(roomId);
@@ -101,6 +110,11 @@ export class RoomManager {
   public getLyricsRoom(roomId: string): LyricsGameRoom | undefined {
     const room = this.getRoom(roomId);
     return room && room.gameType === 'LYRICS' ? room : undefined;
+  }
+
+  public getNoRepeatRoom(roomId: string): NoRepeatGameRoom | undefined {
+    const room = this.getRoom(roomId);
+    return room && room.gameType === 'NOREPEAT' ? room : undefined;
   }
 
   public getRoomByCode(code: string): AnyGameRoom | undefined {

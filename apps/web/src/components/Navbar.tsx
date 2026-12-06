@@ -8,6 +8,7 @@ import {
   LogOut,
   Music,
   ShieldAlert,
+  ShieldBan,
   Swords,
   Trophy,
   User as UserIcon,
@@ -71,6 +72,12 @@ const NAV_GAMES: {
     activeClass: 'bg-fuchsia-500/15 text-fuchsia-200 border-fuchsia-400/35',
     icon: <Music className="w-3.5 h-3.5 text-fuchsia-400" />,
   },
+  {
+    id: 'NOREPEAT',
+    label: 'No Repeat',
+    activeClass: 'bg-orange-500/15 text-orange-200 border-orange-400/35',
+    icon: <ShieldBan className="w-3.5 h-3.5 text-orange-400" />,
+  },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -96,6 +103,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       ? user?.gameRanks?.TRIVIA || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
       : activeGame === 'LYRICS'
       ? user?.gameRanks?.LYRICS || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
+      : activeGame === 'NOREPEAT'
+      ? user?.gameRanks?.NOREPEAT || { tier: 'NURSERY' as const, division: 3, scientistPoints: 0 }
       : user?.gameRanks?.WORDCHAIN || user?.currentRank;
 
   return (
@@ -133,6 +142,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? '05 // TriviaLab Wager'
                 : activeGame === 'LYRICS'
                 ? '06 // Guess The Lyrics'
+                : activeGame === 'NOREPEAT'
+                ? '07 // Do Not Repeat'
                 : activeGame === 'WORDCHAIN'
                 ? '01 // WordChain Survival'
                 : 'Executive Multi-Game Suite'}

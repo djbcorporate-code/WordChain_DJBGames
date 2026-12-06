@@ -9,6 +9,7 @@ import {
   Loader2,
   Medal,
   Music,
+  ShieldBan,
   Swords,
   Trophy,
   Users,
@@ -113,7 +114,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-400 hidden sm:block">
-                Top contenders across all 11 Academic Tiers &amp; 5 Ranked Ladders
+                Top contenders across all 11 Academic Tiers &amp; 6 Ranked Ladders
               </p>
             </div>
           </div>
@@ -127,7 +128,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         </div>
 
         {/* Game Filter Bar */}
-        <div className="flex sm:grid sm:grid-cols-5 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar obsidian-inset p-1.5 rounded-2xl text-xs font-bold">
+        <div className="flex sm:grid sm:grid-cols-6 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar obsidian-inset p-1.5 rounded-2xl text-xs font-bold">
           <button
             onClick={() => {
               setGameType('WORDCHAIN');
@@ -197,6 +198,20 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
           >
             <Music className="w-3.5 h-3.5" />
             <span>Lyrics</span>
+          </button>
+          <button
+            onClick={() => {
+              setGameType('NOREPEAT');
+              setPage(1);
+            }}
+            className={`py-2 px-3 sm:px-2 shrink-0 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+              gameType === 'NOREPEAT'
+                ? 'bg-orange-500/20 text-orange-300 border border-orange-400/40'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <ShieldBan className="w-3.5 h-3.5" />
+            <span>No Repeat</span>
           </button>
         </div>
 

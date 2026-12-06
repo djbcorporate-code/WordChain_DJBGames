@@ -265,4 +265,31 @@ export const api = {
       });
     },
   },
+
+  noRepeat: {
+    async getDailyLeaderboard(date?: string): Promise<{ dateKey: string; entries: any[] }> {
+      const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+      return request(`/norepeat/daily-leaderboard${qs}`);
+    },
+
+    async submitDailyScore(payload: {
+      score: number;
+      levelsCleared: number;
+      livesRemaining: number;
+      bestStreak: number;
+      xpEarned: number;
+    }): Promise<{ dateKey: string; rank: number; alreadySubmitted: boolean; entries: any[] }> {
+      return request('/norepeat/daily-score', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    async submitSoloXp(xpEarned: number): Promise<{ ok: boolean; xpAdded: number }> {
+      return request('/norepeat/solo-xp', {
+        method: 'POST',
+        body: JSON.stringify({ xpEarned }),
+      });
+    },
+  },
 };

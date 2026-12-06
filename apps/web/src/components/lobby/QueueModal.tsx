@@ -3,14 +3,16 @@ import {
   getLyricsCategoryLabel,
   getTriviaCategoryLabel,
   MATH_DIFFICULTY_CONFIGS,
+  NOREPEAT_CATEGORIES,
 } from '@wordchain/shared';
-import { Brain, Calculator, CheckCircle2, Crown, Fingerprint, Music, Swords, Users, X } from 'lucide-react';
+import { Brain, Calculator, CheckCircle2, Crown, Fingerprint, Music, ShieldBan, Swords, Users, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useChessGame } from '../../context/ChessGameContext.js';
 import { useGame } from '../../context/GameContext.js';
 import { useImpostorGame } from '../../context/ImpostorGameContext.js';
 import { useLyricsGame } from '../../context/LyricsGameContext.js';
 import { useMathGame } from '../../context/MathGameContext.js';
+import { useNoRepeatGame } from '../../context/NoRepeatGameContext.js';
 import { useTriviaGame } from '../../context/TriviaGameContext.js';
 
 export const QueueModal: React.FC = () => {
@@ -45,6 +47,11 @@ export const QueueModal: React.FC = () => {
     lyricsRoom,
     leaveQueue: leaveLyricsQueue,
   } = useLyricsGame();
+  const {
+    queueStatus: noRepeatQueueStatus,
+    noRepeatRoom,
+    leaveQueue: leaveNoRepeatQueue,
+  } = useNoRepeatGame();
   const [elapsedSec, setElapsedSec] = useState(0);
   const [countdownRemaining, setCountdownRemaining] = useState(3);
 
@@ -53,6 +60,7 @@ export const QueueModal: React.FC = () => {
   const isImpostorQueue = !!impostorQueueStatus?.inQueue;
   const isTriviaQueue = !!triviaQueueStatus?.inQueue;
   const isLyricsQueue = !!lyricsQueueStatus?.inQueue;
+  const isNoRepeatQueue = !!noRepeatQueueStatus?.inQueue;
   const activeQueue = isMathQueue
     ? mathQueueStatus
     : isChessQueue
@@ -63,6 +71,8 @@ export const QueueModal: React.FC = () => {
     ? triviaQueueStatus
     : isLyricsQueue
     ? lyricsQueueStatus
+    : isNoRepeatQueue
+    ? noRepeatQueueStatus
     : queueStatus;
   const activeMatchFound =
     lyricsMatchFound || triviaMatchFound || chessMatchFound || mathMatchFound || impostorMatchFound || matchFoundNotice;
@@ -71,6 +81,7 @@ export const QueueModal: React.FC = () => {
   const isImpostorActive = isImpostorQueue || !!impostorMatchFound;
   const isTriviaActive = isTriviaQueue || !!triviaMatchFound;
   const isLyricsActive = isLyricsQueue || !!lyricsMatchFound;
+  const isNoRepeatActive = isNoRepeatQueue;
 
   useEffect(() => {
     if (!activeQueue?.inQueue) {
@@ -115,6 +126,8 @@ export const QueueModal: React.FC = () => {
     impostorRoom?.status === 'IN_PROGRESS' ||
     triviaRoom?.status === 'IN_PROGRESS' ||
     lyricsRoom?.status === 'IN_PROGRESS' ||
+    noRepeatRoom?.status === 'IN_PROGRESS' ||
+    noRepeatRoom?.status === 'COUNTDOWN' ||
     (!activeQueue?.inQueue && !activeMatchFound)
   ) {
     return null;
@@ -140,6 +153,8 @@ export const QueueModal: React.FC = () => {
       leaveTriviaQueue();
     } else if (isLyricsQueue) {
       leaveLyricsQueue();
+    } else if (isNoRepeatQueue) {
+      leaveNoRepeatQueue();
     } else {
       leaveQueue();
     }
@@ -154,6 +169,8 @@ export const QueueModal: React.FC = () => {
           className={`absolute top-0 w-64 h-64 rounded-full blur-3xl pointer-events-none transition-all duration-700 ${
             isMatched
               ? 'bg-emerald-500/20'
+              : isNoRepeatActive
+              ? 'bg-orange-500/25'
               : isLyricsActive
               ? 'bg-fuchsia-500/25'
               : isTriviaActive
@@ -182,7 +199,9 @@ export const QueueModal: React.FC = () => {
               <div className="absolute inset-0 rounded-full border-2 border-accent-secondary/40 animate-ping" />
               <div className="absolute inset-2 rounded-full border border-accent-primary/60 animate-pulse" />
               <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-accent-secondary shadow-glow">
-                {isLyricsActive ? (
+                {isNoRepeatActive ? (
+                  <ShieldBan className="w-7 h-7 text-orange-400" />
+                ) : isLyricsActive ? (
                   <Music className="w-7 h-7 text-fuchsia-400" />
                 ) : isTriviaActive ? (
                   <Brain className="w-7 h-7 text-violet-400" />
@@ -208,7 +227,9 @@ export const QueueModal: React.FC = () => {
             {isMatched
               ? 'Match Confirmed'
               : `${
-                  isLyricsActive
+                  isNoRepeatActive
+                    ? 'Do Not Repeat'
+                    : isLyricsActive
                     ? 'Guess The Lyrics'
                     : isTriviaActive
                     ? 'TriviaLab'
@@ -227,6 +248,13 @@ export const QueueModal: React.FC = () => {
           <p className="text-xs text-slate-400">
             {isMatched
               ? `Entering Arena in ${countdownRemaining > 0 ? countdownRemaining : 1} second${countdownRemaining === 1 ? '' : 's'}`
+              : isNoRepeatActive
+              ? `Matching 2 to 8 players for Do Not Repeat (${
+                  noRepeatQueueStatus?.category && noRepeatQueueStatus.category !== 'ALL'
+                    ? NOREPEAT_CATEGORIES.find((c) => c.id === noRepeatQueueStatus.category)?.label ||
+                      noRepeatQueueStatus.category
+                    : 'All Mixed'
+                }).`
               : isLyricsActive
               ? `Assembling 2 to 8 singers for Guess The Lyrics (${getLyricsCategoryLabel(
                   lyricsQueueStatus?.lyricsCategory || 'ALL_RANDOM'

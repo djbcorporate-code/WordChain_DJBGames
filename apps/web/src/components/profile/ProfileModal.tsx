@@ -382,7 +382,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         />
                       </div>
 
-                      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2 sm:col-span-2">
+                      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
                         <span className="text-[10px] font-mono font-black uppercase tracking-wider text-fuchsia-400 block">
                           Guess The Lyrics Rank
                         </span>
@@ -390,6 +390,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           tier={profileData.gameRanks?.LYRICS?.tier || 'NURSERY'}
                           division={profileData.gameRanks?.LYRICS?.division ?? 3}
                           scientistPoints={profileData.gameRanks?.LYRICS?.scientistPoints ?? 0}
+                          size="sm"
+                        />
+                      </div>
+
+                      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <span className="text-[10px] font-mono font-black uppercase tracking-wider text-orange-400 block">
+                          No Repeat Rank
+                        </span>
+                        <RankEmblem
+                          tier={profileData.gameRanks?.NOREPEAT?.tier || 'NURSERY'}
+                          division={profileData.gameRanks?.NOREPEAT?.division ?? 3}
+                          scientistPoints={profileData.gameRanks?.NOREPEAT?.scientistPoints ?? 0}
                           size="sm"
                         />
                       </div>
@@ -552,10 +564,26 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                       ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                                       : m.gameType === 'CHESS'
                                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                      : m.gameType === 'TRIVIA'
+                                      ? 'bg-violet-500/20 text-violet-300 border border-violet-500/30'
+                                      : m.gameType === 'LYRICS'
+                                      ? 'bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30'
+                                      : m.gameType === 'NOREPEAT'
+                                      ? 'bg-orange-500/20 text-orange-300 border border-orange-500/30'
                                       : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
                                   }`}
                                 >
-                                  {m.gameType === 'MATHRACE' ? 'MathBlitz' : m.gameType === 'CHESS' ? 'Chess' : 'WordChain'}
+                                  {m.gameType === 'MATHRACE'
+                                    ? 'MathBlitz'
+                                    : m.gameType === 'CHESS'
+                                    ? 'Chess'
+                                    : m.gameType === 'TRIVIA'
+                                    ? 'TriviaLab'
+                                    : m.gameType === 'LYRICS'
+                                    ? 'Lyrics'
+                                    : m.gameType === 'NOREPEAT'
+                                    ? 'No Repeat'
+                                    : 'WordChain'}
                                 </span>
                                 <span>{m.gameMode}</span>
                                 {isVictory && <Crown className="w-3 h-3 text-amber-400 fill-current" />}
@@ -565,6 +593,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                   ? `${m.wordsSubmitted} pts scored`
                                   : m.gameType === 'CHESS'
                                   ? `${m.wordsSubmitted} moves played`
+                                  : m.gameType === 'NOREPEAT'
+                                  ? `${m.wordsSubmitted} levels survived`
                                   : `${m.wordsSubmitted} words submitted`}
                               </span>
                             </div>

@@ -20,6 +20,8 @@ import {
   TriviaCategoryId,
   LYRICS_CATEGORIES,
   LyricsCategoryId,
+  NOREPEAT_CATEGORIES,
+  NoRepeatCategoryId,
 } from '@wordchain/shared';
 import { Server, Socket } from 'socket.io';
 import { ChessGameRoom, ChessGameRoomCallbacks } from '../game/chess/ChessGameRoom.js';
@@ -28,6 +30,7 @@ import { ImpostorGameRoom, ImpostorGameRoomCallbacks } from '../game/impostor/Im
 import { MathGameRoom, MathGameRoomCallbacks } from '../game/math/MathGameRoom.js';
 import { TriviaGameRoom, TriviaGameRoomCallbacks } from '../game/trivia/TriviaGameRoom.js';
 import { LyricsGameRoom, LyricsGameRoomCallbacks } from '../game/lyrics/LyricsGameRoom.js';
+import { NoRepeatGameRoom, NoRepeatGameRoomCallbacks } from '../game/norepeat/NoRepeatGameRoom.js';
 import { AnyGameRoom, RoomManager } from '../game/RoomManager.js';
 import { AuthService } from '../modules/auth/auth.service.js';
 import { MatchmakingService } from '../modules/matchmaking/MatchmakingService.js';
@@ -76,6 +79,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           candidate.emit('LYRICS_ROOM_STATE_UPDATE', room.getSummaryForUser(recipientId));
         }
       }
+    } else if (room.gameType === 'NOREPEAT') {
+      io.to(room.roomId).emit('NOREPEAT_ROOM_STATE_UPDATE', room.getSummary());
     } else {
       io.to(room.roomId).emit('ROOM_STATE_UPDATE', room.getSummary());
     }
@@ -92,6 +97,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       socket.emit('TRIVIA_ROOM_STATE_UPDATE', room.getSummaryForUser(socket.data.user.userId));
     } else if (room.gameType === 'LYRICS') {
       socket.emit('LYRICS_ROOM_STATE_UPDATE', room.getSummaryForUser(socket.data.user.userId));
+    } else if (room.gameType === 'NOREPEAT') {
+      socket.emit('NOREPEAT_ROOM_STATE_UPDATE', room.getSummary());
     } else {
       socket.emit('ROOM_STATE_UPDATE', room.getSummary());
     }
@@ -104,6 +111,7 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
     socket.emit('IMPOSTOR_ROOM_STATE_UPDATE', null);
     socket.emit('TRIVIA_ROOM_STATE_UPDATE', null);
     socket.emit('LYRICS_ROOM_STATE_UPDATE', null);
+    socket.emit('NOREPEAT_ROOM_STATE_UPDATE', null);
   }
 
   function findSocketInRoom(roomId: string, targetUserId: string): AuthenticatedSocket | undefined {
@@ -425,6 +433,60 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
     room.setCallbacks(callbacks);
   }
 
+  function bindNoRepeatRoomCallbacks(room: NoRepeatGameRoom): void {
+    const callbacks: NoRepeatGameRoomCallbacks = {
+      onStateChange: () => {
+        emitRoomStateToRoom(room);
+      },
+      onCountdownTick: (secondsLeft) => {
+        io.to(room.roomId).emit('ROOM_COUNTDOWN_TICK', { remainingSec: secondsLeft });
+      },
+      onPlayerLocked: (userId) => {
+        io.to(room.roomId).emit('NOREPEAT_PLAYER_LOCKED', { userId });
+      },
+      onRoundEnded: (payload) => {
+        io.to(room.roomId).emit('NOREPEAT_ROUND_ENDED', payload);
+      },
+      onMatchEnd: async (winnerId, standings, roundHistory, isDraw) => {
+        try {
+          const deltas = await RankingService.settleMatchSummary(room.roomId, {
+            roomCode: room.roomCode,
+            gameType: 'NOREPEAT',
+            mode: room.mode,
+            roundNumber: roundHistory.length,
+            createdAt: room.createdAt,
+            isDraw,
+            participants: standings.map((p, idx) => ({
+              userId: p.userId,
+              tier: p.tier,
+              division: p.division,
+              placement: p.placement || idx + 1,
+              activityCount: p.levelsSurvived,
+              eliminatedReason: p.placement === 1 ? 'WINNER' : p.isAlive ? 'COMPLETED' : 'NO_LIVES',
+            })),
+          });
+          io.to(room.roomId).emit('NOREPEAT_MATCH_ENDED', {
+            winnerId,
+            isDraw,
+            standings,
+            deltas,
+            roundHistory,
+          });
+        } catch (err: any) {
+          console.error(`[Socket] Error settling NoRepeat match ${room.roomId}:`, err);
+          io.to(room.roomId).emit('NOREPEAT_MATCH_ENDED', {
+            winnerId,
+            isDraw,
+            standings,
+            deltas: {},
+            roundHistory,
+          });
+        }
+      },
+    };
+    room.setCallbacks(callbacks);
+  }
+
   function bindRoomCallbacks(room: AnyGameRoom): void {
     if (room.gameType === 'MATHRACE') {
       bindMathRoomCallbacks(room);
@@ -436,6 +498,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       bindTriviaRoomCallbacks(room);
     } else if (room.gameType === 'LYRICS') {
       bindLyricsRoomCallbacks(room);
+    } else if (room.gameType === 'NOREPEAT') {
+      bindNoRepeatRoomCallbacks(room);
     } else {
       bindWordRoomCallbacks(room);
     }
@@ -460,7 +524,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           room.gameType === 'CHESS' ||
           room.gameType === 'IMPOSTOR' ||
           room.gameType === 'TRIVIA' ||
-          room.gameType === 'LYRICS'
+          room.gameType === 'LYRICS' ||
+          room.gameType === 'NOREPEAT'
             ? Boolean(player && player.isDisconnected)
             : Boolean(player && (player as PlayerInGame).isAlive && player.isDisconnected);
 
@@ -504,6 +569,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
             ? 'TRIVIA'
             : payload?.gameType === 'LYRICS'
             ? 'LYRICS'
+            : payload?.gameType === 'NOREPEAT'
+            ? 'NOREPEAT'
             : 'WORDCHAIN';
         const mode = payload?.mode || 'CASUAL';
         const language = payload?.language || 'ENGLISH';
@@ -524,6 +591,10 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
         const rawLyricsCat = payload?.lyricsCategory;
         const lyricsCategory: LyricsCategoryId =
           rawLyricsCat && validLyricsCats.has(rawLyricsCat) ? rawLyricsCat : 'ALL_RANDOM';
+        const validNoRepeatCats = new Set<string>(['ALL', ...NOREPEAT_CATEGORIES.map((c) => c.id)]);
+        const rawNoRepeatCat = payload?.noRepeatCategory;
+        const noRepeatCategory: NoRepeatCategoryId =
+          rawNoRepeatCat && validNoRepeatCats.has(rawNoRepeatCat) ? rawNoRepeatCat : 'ALL';
 
         const fullUser = await AuthService.getFullUserProfile(user.userId).catch(() => ({
           id: user.userId,
@@ -564,7 +635,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           chessVariant,
           clockSec,
           triviaCategory,
-          lyricsCategory
+          lyricsCategory,
+          noRepeatCategory
         );
       } catch (err: any) {
         socket.emit('SOCKET_ERROR', { code: 'QUEUE_FAILED', message: err.message });
@@ -605,6 +677,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
             ? 'TRIVIA'
             : payload?.gameType === 'LYRICS'
             ? 'LYRICS'
+            : payload?.gameType === 'NOREPEAT'
+            ? 'NOREPEAT'
             : 'WORDCHAIN';
 
         const fullUser = await AuthService.getFullUserProfile(user.userId).catch(() => ({
@@ -619,6 +693,32 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           gameType === 'IMPOSTOR'
             ? fullUser.currentRank
             : fullUser.gameRanks?.[gameType] || fullUser.currentRank;
+
+        if (gameType === 'NOREPEAT') {
+          const noRepeatRoom = roomManager.createNoRepeatRoom({
+            mode: 'PRIVATE',
+            hostUserId: user.userId,
+            settings: payload?.noRepeatSettings,
+          });
+
+          bindRoomCallbacks(noRepeatRoom);
+          noRepeatRoom.addPlayer({
+            userId: user.userId,
+            username: user.username,
+            avatarId: fullUser.profile.avatarId,
+            tier: gameRank.tier,
+            division: gameRank.division,
+            isReady: true,
+          });
+
+          socket.join(noRepeatRoom.roomId);
+          socket.data.roomId = noRepeatRoom.roomId;
+          emitRoomStateToRoom(noRepeatRoom);
+          console.log(
+            `[Socket] Do Not Repeat private room created: ${noRepeatRoom.roomCode} (${noRepeatRoom.roomId}) by ${user.username}`
+          );
+          return;
+        }
 
         if (gameType === 'LYRICS') {
           const lyricsRoom = roomManager.createLyricsRoom({
@@ -837,7 +937,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           room.gameType === 'MATHRACE' ||
           room.gameType === 'CHESS' ||
           room.gameType === 'TRIVIA' ||
-          room.gameType === 'LYRICS'
+          room.gameType === 'LYRICS' ||
+          room.gameType === 'NOREPEAT'
         ) {
           added = room.addPlayer({
             userId: user.userId,
@@ -958,7 +1059,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
         room.gameType === 'MATHRACE' ||
         room.gameType === 'CHESS' ||
         room.gameType === 'TRIVIA' ||
-        room.gameType === 'LYRICS'
+        room.gameType === 'LYRICS' ||
+        room.gameType === 'NOREPEAT'
       ) {
         room.addPlayer({
           userId: `guest-bot-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -1368,6 +1470,36 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
       }
     });
 
+    // DO NOT REPEAT: LIVE HOST SETTINGS UPDATE
+    socket.on('NOREPEAT_UPDATE_SETTINGS', (patch) => {
+      const roomId = socket.data.roomId;
+      if (!roomId || !patch || typeof patch !== 'object') return;
+
+      const room = roomManager.getNoRepeatRoom(roomId);
+      if (!room) return;
+
+      const res = room.updateSettings(user.userId, patch);
+      if (!res.ok) {
+        socket.emit('SOCKET_ERROR', {
+          code: 'SETTINGS_REJECTED',
+          message: res.error || 'Only the host can update settings in the lobby.',
+        });
+      }
+    });
+
+    // DO NOT REPEAT: SUBMIT WORD GUESS (retryable inline until valid word locks in)
+    socket.on('NOREPEAT_SUBMIT_ANSWER', ({ answer }) => {
+      if (typeof answer !== 'string') return;
+      const roomId = socket.data.roomId;
+      if (!roomId) return;
+
+      const room = roomManager.getNoRepeatRoom(roomId);
+      if (!room) return;
+
+      const feedback = room.submitAnswer(user.userId, answer);
+      socket.emit('NOREPEAT_SUBMIT_FEEDBACK', feedback);
+    });
+
     // PRIVATE ROOM REMATCH (Reset room to lobby without changing room code)
     socket.on('ROOM_RESET_REMATCH', () => {
       const roomId = socket.data.roomId;
@@ -1424,7 +1556,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
         room.gameType === 'CHESS' ||
         room.gameType === 'IMPOSTOR' ||
         room.gameType === 'TRIVIA' ||
-        room.gameType === 'LYRICS'
+        room.gameType === 'LYRICS' ||
+        room.gameType === 'NOREPEAT'
           ? Boolean(player)
           : Boolean(player && (player as PlayerInGame).isAlive);
 
@@ -1615,7 +1748,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
           room.gameType === 'CHESS' ||
           room.gameType === 'IMPOSTOR' ||
           room.gameType === 'TRIVIA' ||
-          room.gameType === 'LYRICS'
+          room.gameType === 'LYRICS' ||
+          room.gameType === 'NOREPEAT'
         ) {
           const player = room.players.get(user.userId);
           if (player) {
@@ -1638,6 +1772,8 @@ export function setupSocketRouter(io: Server<ClientToServerEvents, ServerToClien
                   ? roomManager.getTriviaRoom(roomId)
                   : room.gameType === 'LYRICS'
                   ? roomManager.getLyricsRoom(roomId)
+                  : room.gameType === 'NOREPEAT'
+                  ? roomManager.getNoRepeatRoom(roomId)
                   : roomManager.getMathRoom(roomId);
               if (targetRoom && targetRoom.status === 'IN_PROGRESS') {
                 let connectedHumansCount = 0;

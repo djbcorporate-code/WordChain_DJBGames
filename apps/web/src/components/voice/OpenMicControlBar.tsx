@@ -4,6 +4,7 @@ import { useGame } from '../../context/GameContext.js';
 import { useMathGame } from '../../context/MathGameContext.js';
 import { useTriviaGame } from '../../context/TriviaGameContext.js';
 import { useLyricsGame } from '../../context/LyricsGameContext.js';
+import { useNoRepeatGame } from '../../context/NoRepeatGameContext.js';
 import { useVoiceChat } from '../../context/VoiceChatContext.js';
 
 interface OpenMicControlBarProps {
@@ -15,6 +16,7 @@ export const OpenMicControlBar: React.FC<OpenMicControlBarProps> = ({ compact = 
   const { mathRoom } = useMathGame();
   const { triviaRoom } = useTriviaGame();
   const { lyricsRoom } = useLyricsGame();
+  const { noRepeatRoom } = useNoRepeatGame();
   const {
     isOpenMicEnabled,
     isMuted,
@@ -29,7 +31,7 @@ export const OpenMicControlBar: React.FC<OpenMicControlBarProps> = ({ compact = 
   } = useVoiceChat();
 
   // Voice chat is available across all events (Casual, Ranked, and Private)
-  if (!currentRoom && !mathRoom && !triviaRoom && !lyricsRoom) {
+  if (!currentRoom && !mathRoom && !triviaRoom && !lyricsRoom && !noRepeatRoom) {
     return null;
   }
 

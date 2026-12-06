@@ -11,6 +11,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import profileRoutes from './modules/profile/profile.routes.js';
 import leaderboardRoutes from './modules/ranking/leaderboard.routes.js';
 import { lyricsRouter } from './modules/lyrics/lyrics.routes.js';
+import { noRepeatRouter } from './modules/norepeat/norepeat.routes.js';
 import { isAllowedOrigin } from './utils/cors.js';
 
 dotenv.config();
@@ -104,6 +105,9 @@ app.use('/api/v1/leaderboards', leaderboardRoutes);
 
 // Guess The Lyrics Daily Challenge & Solo XP Routes
 app.use('/api/v1/lyrics', lyricsRouter);
+
+// Do Not Repeat The Same Word As Mine Daily Challenge & Solo XP Routes
+app.use('/api/v1/norepeat', noRepeatRouter);
 
 // Admin Telemetry & Moderation Routes
 app.use('/api/v1/admin', adminRoutes);

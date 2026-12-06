@@ -49,6 +49,14 @@ import {
   LyricsRoomSummary,
   LyricsRoundResultPayload,
 } from './lyrics.types.js';
+import {
+  NoRepeatCategoryId,
+  NoRepeatMatchEndedPayload,
+  NoRepeatRoomSettings,
+  NoRepeatRoomSummary,
+  NoRepeatRoundResultPayload,
+  NoRepeatSubmitFeedbackPayload,
+} from './norepeat.types.js';
 import { RankProgressionDelta } from './ranking.types.js';
 
 export interface ClientToServerEvents {
@@ -63,6 +71,7 @@ export interface ClientToServerEvents {
     clockSec?: number;
     triviaCategory?: TriviaCategoryId;
     lyricsCategory?: LyricsCategoryId;
+    noRepeatCategory?: NoRepeatCategoryId;
   }) => void;
   LOBBY_LEAVE_QUEUE: () => void;
   ROOM_CREATE_PRIVATE: (payload?: {
@@ -76,6 +85,7 @@ export interface ClientToServerEvents {
     impostorSettings?: Partial<ImpostorSettings>;
     triviaSettings?: Partial<TriviaSettings>;
     lyricsSettings?: Partial<LyricsRoomSettings>;
+    noRepeatSettings?: Partial<NoRepeatRoomSettings>;
   }) => void;
   ROOM_JOIN: (payload: { roomCode: string }) => void;
   ROOM_LEAVE: () => void;
@@ -116,6 +126,10 @@ export interface ClientToServerEvents {
   LYRICS_UPDATE_SETTINGS: (payload: Partial<LyricsRoomSettings>) => void;
   LYRICS_SUBMIT_ANSWER: (payload: { choiceIndex: number }) => void;
 
+  // Do Not Repeat The Same Word As Mine Setup & Active Gameplay
+  NOREPEAT_UPDATE_SETTINGS: (payload: Partial<NoRepeatRoomSettings>) => void;
+  NOREPEAT_SUBMIT_ANSWER: (payload: { answer: string }) => void;
+
   // Reconnection
   ROOM_RECONNECT: (payload: { roomId: string; sessionToken?: string }) => void;
 
@@ -138,6 +152,7 @@ export interface ServerToClientEvents {
     chessVariant?: ChessVariant;
     triviaCategory?: TriviaCategoryId;
     lyricsCategory?: LyricsCategoryId;
+    noRepeatCategory?: NoRepeatCategoryId;
     position?: number;
     estimatedWaitSec?: number;
   }) => void;
@@ -151,6 +166,7 @@ export interface ServerToClientEvents {
     chessVariant?: ChessVariant;
     triviaCategory?: TriviaCategoryId;
     lyricsCategory?: LyricsCategoryId;
+    noRepeatCategory?: NoRepeatCategoryId;
     countdownSec: number;
   }) => void;
 
@@ -305,6 +321,13 @@ export interface ServerToClientEvents {
     standings: LyricsPlayerInGame[];
     deltas: Record<string, RankProgressionDelta>;
   }) => void;
+
+  // Do Not Repeat The Same Word As Mine Room & Match Events
+  NOREPEAT_ROOM_STATE_UPDATE: (payload: NoRepeatRoomSummary | null) => void;
+  NOREPEAT_SUBMIT_FEEDBACK: (payload: NoRepeatSubmitFeedbackPayload) => void;
+  NOREPEAT_PLAYER_LOCKED: (payload: { userId: string }) => void;
+  NOREPEAT_ROUND_ENDED: (payload: NoRepeatRoundResultPayload) => void;
+  NOREPEAT_MATCH_ENDED: (payload: NoRepeatMatchEndedPayload) => void;
 
   // Latency & Time Sync
   CLOCK_SYNC_PONG: (payload: { clientPing: number; serverTimestamp: number }) => void;

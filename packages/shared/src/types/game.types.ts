@@ -1,6 +1,6 @@
 import { AcademicRankTier } from './ranking.types.js';
 
-export type RankedGameType = 'WORDCHAIN' | 'MATHRACE' | 'CHESS' | 'TRIVIA' | 'LYRICS';
+export type RankedGameType = 'WORDCHAIN' | 'MATHRACE' | 'CHESS' | 'TRIVIA' | 'LYRICS' | 'NOREPEAT';
 export type GameType = RankedGameType | 'IMPOSTOR';
 
 export type GameMode = 'CASUAL' | 'RANKED' | 'PRIVATE';

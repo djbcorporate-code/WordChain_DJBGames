@@ -2,6 +2,8 @@ import {
   GameType,
   LYRICS_CATEGORIES,
   LYRICS_QUESTION_BANK,
+  NOREPEAT_CATEGORIES,
+  NOREPEAT_PROMPT_BANK,
   TRIVIA_CATEGORIES,
   TRIVIA_QUESTION_BANK,
 } from '@wordchain/shared';
@@ -15,6 +17,7 @@ import {
   KeyRound,
   LogIn,
   Music,
+  ShieldBan,
   ShieldCheck,
   Sparkles,
   Swords,
@@ -79,6 +82,13 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
     hiddenMmr: 1000,
   };
   const lyricsRank = user?.gameRanks?.LYRICS || {
+    tier: 'NURSERY' as const,
+    division: 3,
+    rankExp: 0,
+    scientistPoints: 0,
+    hiddenMmr: 1000,
+  };
+  const noRepeatRank = user?.gameRanks?.NOREPEAT || {
     tier: 'NURSERY' as const,
     division: 3,
     rankExp: 0,
@@ -237,16 +247,42 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
       spanClass: 'lg:col-span-6',
       featured: false,
     },
+    {
+      id: 'NOREPEAT' as GameType,
+      code: '07',
+      name: 'Do Not Repeat The Same Word As Mine',
+      tagline: 'Dodge the System Word · Shrinking Clock',
+      description: `The System reveals a hint and secretly locks 1 popular answer — repeat it or time out and lose 1 of your 3 lives as the clock shrinks from 15s to 5s across ${NOREPEAT_PROMPT_BANK.length} curated prompts & ${NOREPEAT_CATEGORIES.length} themes.`,
+      players: '1–8 Players',
+      modeLabel: 'NEW · Daily + Solo + Ranked',
+      tags: [
+        `${NOREPEAT_PROMPT_BANK.length} Hints · ${NOREPEAT_CATEGORIES.length} Themes`,
+        '3 Lives · 15s → 5s Clock',
+        'Daily 10 + Endless',
+        '2–8P Last Survivor',
+      ],
+      cta: 'Enter Mind-Dodge Arena',
+      accentBar: 'from-orange-400 via-rose-500 to-lime-400',
+      iconWrap: 'bg-orange-500/15 border-orange-400/35 text-orange-300',
+      hoverBorder: 'hover:border-orange-400/55',
+      ctaStyle:
+        'bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black shadow-[0_10px_28px_rgba(249,115,22,0.35)]',
+      icon: <ShieldBan className="w-6 h-6" />,
+      rank: noRepeatRank,
+      filters: ['ALL', 'RANKED', 'SPEED_WORD', 'SOCIAL'] as CatalogFilter[],
+      spanClass: 'lg:col-span-12',
+      featured: true,
+    },
   ];
 
   const visibleGames = games.filter((g) => g.filters.includes(activeFilter));
 
   const filterButtons: { id: CatalogFilter; label: string; count: number }[] = [
-    { id: 'ALL', label: 'All Arenas', count: 6 },
-    { id: 'RANKED', label: 'Ranked Ladders', count: 5 },
+    { id: 'ALL', label: 'All Arenas', count: 7 },
+    { id: 'RANKED', label: 'Ranked Ladders', count: 6 },
     { id: 'STRATEGY_TRIVIA', label: 'Strategy & Trivia', count: 3 },
-    { id: 'SPEED_WORD', label: 'Word & Speed', count: 2 },
-    { id: 'SOCIAL', label: 'Social Party', count: 2 },
+    { id: 'SPEED_WORD', label: 'Word & Speed', count: 3 },
+    { id: 'SOCIAL', label: 'Social Party', count: 3 },
   ];
 
   return (
@@ -266,12 +302,12 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-[0.12em]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                6 Arenas Live
+                7 Arenas Live
               </span>
             </div>
 
             <h1 className="font-display text-2xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12] break-words">
-              Six Arenas. <span className="text-gradient">One Executive</span> Profile.
+              Seven Arenas. <span className="text-gradient">One Executive</span> Profile.
             </h1>
 
             <p className="text-xs sm:text-[15px] text-slate-400 max-w-2xl leading-relaxed">
@@ -290,7 +326,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                   Direct Room Access
                 </span>
                 <span className="text-[11px] text-slate-400 block leading-snug">
-                  Auto-routes any 6-char code into WordChain, MathBlitz, Chess, Impostor, TriviaLab, or Lyrics.
+                  Auto-routes any 6-char code into WordChain, MathBlitz, Chess, Impostor, TriviaLab, Lyrics, or No Repeat.
                 </span>
               </div>
             </div>
@@ -405,7 +441,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
                   </div>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Register once to unlock Casual, Ranked ladders, Private rooms, and Voice chat across all 6 arenas — or jump straight in with an Instant Guest Pass.
+                  Register once to unlock Casual, Ranked ladders, Private rooms, and Voice chat across all 7 arenas — or jump straight in with an Instant Guest Pass.
                 </p>
               </div>
 
@@ -583,7 +619,7 @@ export const GameCatalogPage: React.FC<GameCatalogPageProps> = ({
           <ShieldCheck className="w-3.5 h-3.5 text-amber-400" /> Authoritative Real-Time Servers
         </span>
         <span className="hidden sm:inline text-slate-700">•</span>
-        <span>Shared Level &amp; Cosmetics Across All 6 Titles</span>
+        <span>Shared Level &amp; Cosmetics Across All 7 Titles</span>
         <span className="hidden sm:inline text-slate-700">•</span>
         <span>Independent Nursery → Scientist Ladders</span>
       </div>

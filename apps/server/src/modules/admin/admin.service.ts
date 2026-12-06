@@ -147,7 +147,12 @@ export class AdminService {
         } else if (r.gameType === 'CHESS') {
           const { shouldClose } = r.removePlayer(targetUserId);
           if (shouldClose) roomManager.removeRoom(r.roomId);
-        } else if (r.gameType === 'IMPOSTOR' || r.gameType === 'TRIVIA' || r.gameType === 'LYRICS') {
+        } else if (
+          r.gameType === 'IMPOSTOR' ||
+          r.gameType === 'TRIVIA' ||
+          r.gameType === 'LYRICS' ||
+          r.gameType === 'NOREPEAT'
+        ) {
           const { shouldClose } = r.removePlayer(targetUserId);
           if (shouldClose) roomManager.removeRoom(r.roomId);
         } else {

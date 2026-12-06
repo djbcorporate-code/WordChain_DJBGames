@@ -20,6 +20,8 @@ import {
   TriviaSettings,
   LyricsCategoryId,
   LyricsRoomSettings,
+  NoRepeatCategoryId,
+  NoRepeatRoomSettings,
   WordRejectionReason,
 } from '@wordchain/shared';
 import { io, Socket } from 'socket.io-client';
@@ -301,6 +303,30 @@ class SocketService {
 
   public submitLyricsAnswer(choiceIndex: number): void {
     this.getSocket().emit('LYRICS_SUBMIT_ANSWER', { choiceIndex });
+  }
+
+  // Do Not Repeat The Same Word As Mine Emitters
+  public joinNoRepeatQueue(mode: GameMode = 'CASUAL', noRepeatCategory: NoRepeatCategoryId = 'ALL'): void {
+    this.getSocket().emit('LOBBY_JOIN_QUEUE', {
+      gameType: 'NOREPEAT',
+      mode,
+      noRepeatCategory,
+    });
+  }
+
+  public createNoRepeatPrivateRoom(noRepeatSettings?: Partial<NoRepeatRoomSettings>): void {
+    this.getSocket().emit('ROOM_CREATE_PRIVATE', {
+      gameType: 'NOREPEAT',
+      noRepeatSettings,
+    });
+  }
+
+  public updateNoRepeatSettings(patch: Partial<NoRepeatRoomSettings>): void {
+    this.getSocket().emit('NOREPEAT_UPDATE_SETTINGS', patch);
+  }
+
+  public submitNoRepeatAnswer(answer: string): void {
+    this.getSocket().emit('NOREPEAT_SUBMIT_ANSWER', { answer });
   }
 
   // Voice Chat Emitters
