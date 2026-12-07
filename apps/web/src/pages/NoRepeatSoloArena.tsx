@@ -414,7 +414,9 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
   const handleRestart = () => {
     if (descentTimerRef.current) window.clearTimeout(descentTimerRef.current);
     usedPromptIdsRef.current.clear();
-    xpSubmittedRef.current = false;
+    if (mode === 'ENDLESS') {
+      xpSubmittedRef.current = false;
+    }
     const first = buildLevel(1);
     setActiveLevel(first);
     prepDeadlineMsRef.current = Date.now() + PREP_COUNTDOWN_MS;
@@ -674,16 +676,14 @@ export const NoRepeatSoloArena: React.FC<NoRepeatSoloArenaProps> = ({
                     )}
                   </button>
 
-                  {mode === 'ENDLESS' && (
-                    <button
-                      type="button"
-                      onClick={handleRestart}
-                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition-all cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Dive Again</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleRestart}
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition-all cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Play Again</span>
+                  </button>
 
                   <button
                     type="button"

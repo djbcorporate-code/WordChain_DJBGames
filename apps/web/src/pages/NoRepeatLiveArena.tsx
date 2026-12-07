@@ -54,6 +54,7 @@ export const NoRepeatLiveArena: React.FC = () => {
     lastRoundResult,
     matchEnded,
     submitAnswer,
+    joinQueue,
     leaveRoom,
     resetRematch,
     clearFeedback,
@@ -257,14 +258,30 @@ export const NoRepeatLiveArena: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                {noRepeatRoom.mode === 'PRIVATE' && isHost && (
+                {noRepeatRoom.mode === 'PRIVATE' ? (
+                  isHost && (
+                    <button
+                      type="button"
+                      onClick={resetRematch}
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-lg shadow-orange-500/25 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Play Again</span>
+                    </button>
+                  )
+                ) : (
                   <button
                     type="button"
-                    onClick={resetRematch}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => {
+                      const nextMode = noRepeatRoom.mode;
+                      const nextCategory = noRepeatRoom.settings.category;
+                      leaveRoom();
+                      window.setTimeout(() => joinQueue(nextMode, nextCategory), 120);
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-lg shadow-orange-500/25 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Rematch in Lobby</span>
+                    <span>Play Again</span>
                   </button>
                 )}
                 <button
