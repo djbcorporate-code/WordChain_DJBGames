@@ -18,19 +18,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NoRepeatGameRoom } from '../NoRepeatGameRoom.js';
 
 describe('MindDodge shared bank and matcher', () => {
-  it('provides at least 18 prompts per theme and unique answers per prompt', () => {
-    expect(NOREPEAT_PROMPT_BANK.length).toBeGreaterThanOrEqual(180);
+  it('provides at least 38 distinct prompts per theme and unique answers per prompt', () => {
+    expect(NOREPEAT_PROMPT_BANK.length).toBeGreaterThanOrEqual(380);
     expect(NOREPEAT_CATEGORIES).toHaveLength(10);
 
     for (const cat of NOREPEAT_CATEGORIES) {
       const catPrompts = getNoRepeatPromptsForCategory(cat.id);
-      expect(catPrompts.length, `Category ${cat.id} should have >= 18 prompts`).toBeGreaterThanOrEqual(18);
+      expect(catPrompts.length, `Category ${cat.id} should have >= 38 prompts`).toBeGreaterThanOrEqual(38);
     }
 
     const ids = new Set<string>();
+    const questionTexts = new Set<string>();
     for (const prompt of NOREPEAT_PROMPT_BANK) {
       expect(ids.has(prompt.id), `Duplicate prompt id ${prompt.id}`).toBe(false);
       ids.add(prompt.id);
+      const normalizedQuestion = prompt.prompt.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      expect(questionTexts.has(normalizedQuestion), `Duplicate question text in ${prompt.id}`).toBe(false);
+      questionTexts.add(normalizedQuestion);
       expect(prompt.answers.length, `${prompt.id} should have >= 8 valid answers`).toBeGreaterThanOrEqual(8);
 
       const seenWords = new Set<string>();
@@ -81,7 +85,7 @@ describe('MindDodge shared bank and matcher', () => {
     const ulam = getNoRepeatPromptById('ph-food-01')!;
     const heroes = getNoRepeatPromptById('ph-civ-02')!;
     const agencies = getNoRepeatPromptById('ph-civ-03')!;
-    const univs = getNoRepeatPromptById('ph-civ-04')!;
+    const univs = getNoRepeatPromptById('ph-spt-06')!;
     const dances = getNoRepeatPromptById('ph-civ-12')!;
 
     // Exact & alias
@@ -257,12 +261,28 @@ describe('MindDodge shared bank and matcher', () => {
   });
 
   it('generates deterministic 10-level Daily runs for the same date key', () => {
-    const runA = buildDailyNoRepeatRun('2026-12-07');
-    const runB = buildDailyNoRepeatRun('2026-12-07');
+    const runA = buildDailyNoRepeatRun('2026-12-10');
+    const runB = buildDailyNoRepeatRun('2026-12-10');
     expect(runA).toHaveLength(NOREPEAT_DAILY_LEVELS);
     expect(runA.map((l) => l.prompt.id)).toEqual(runB.map((l) => l.prompt.id));
     expect(runA.map((l) => l.systemWord.word)).toEqual(runB.map((l) => l.systemWord.word));
     expect(runA.some(({ prompt }) => prompt.id.startsWith('world-'))).toBe(true);
+    expect(runA.some(({ prompt }) => Number(prompt.id.split('-').at(-1)) >= 19)).toBe(true);
+
+    const previousRun = buildDailyNoRepeatRun('2026-12-09');
+    expect(previousRun.map(({ prompt, systemWord }) => [prompt.id, systemWord.word])).toEqual([
+      ['ph-geo-04', 'Negros Occidental'],
+      ['ph-nat-14', 'Kalapati'],
+      ['world-pop-03', 'IDOL'],
+      ['ph-pop-17', 'Ikaw'],
+      ['ph-geo-06', 'CALABARZON'],
+      ['world-geo-06', 'Trinidad and Tobago'],
+      ['ph-pop-18', 'Pugad Baboy'],
+      ['world-pop-05', 'Extraordinary Attorney Woo'],
+      ['ph-spt-17', 'Uno'],
+      ['ph-food-13', 'Atis'],
+    ]);
+    expect(previousRun[0].prompt.prompt).toBe('Name a province in the Visayas.');
 
     expect(buildDailyNoRepeatRun('2026-12-06').map(({ prompt, systemWord }) => [prompt.id, systemWord.word])).toEqual([
       ['ph-nat-12', 'Jellyfish'],

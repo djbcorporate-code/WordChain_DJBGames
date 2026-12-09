@@ -14,6 +14,16 @@ import { EVERYDAY_BANK } from './banks/everydayBank.js';
 import { FOOD_DRINKS_BANK } from './banks/foodDrinksBank.js';
 import { GEOGRAPHY_BANK } from './banks/geographyBank.js';
 import { POP_CULTURE_BANK } from './banks/popCultureBank.js';
+import { CIVICS_ADDITIONS, CIVICS_REVISIONS } from './banks/refresh/civics.js';
+import { FOOD_ADDITIONS, FOOD_REVISIONS } from './banks/refresh/food.js';
+import { GEOGRAPHY_ADDITIONS, GEOGRAPHY_REVISIONS } from './banks/refresh/geography.js';
+import { NATURE_ADDITIONS, NATURE_REVISIONS } from './banks/refresh/nature.js';
+import { PHILIPPINE_POP_ADDITIONS, PHILIPPINE_POP_REVISIONS } from './banks/refresh/philippinePop.js';
+import { PHILIPPINE_SPORTS_ADDITIONS, PHILIPPINE_SPORTS_REVISIONS } from './banks/refresh/philippineSports.js';
+import { WORLD_FOOD_ADDITIONS, WORLD_FOOD_REVISIONS } from './banks/refresh/worldFood.js';
+import { WORLD_GEOGRAPHY_ADDITIONS, WORLD_GEOGRAPHY_REVISIONS } from './banks/refresh/worldGeography.js';
+import { WORLD_POP_ADDITIONS, WORLD_POP_REVISIONS } from './banks/refresh/worldPop.js';
+import { WORLD_SPORTS_ADDITIONS, WORLD_SPORTS_REVISIONS } from './banks/refresh/worldSports.js';
 import { SPORTS_GAMING_BANK } from './banks/sportsGamingBank.js';
 import { WORLD_FOOD_BANK } from './banks/worldFoodBank.js';
 import { WORLD_GEOGRAPHY_BANK } from './banks/worldGeographyBank.js';
@@ -29,7 +39,7 @@ const PH_PROMPT_BANK: NoRepeatPrompt[] = [
   ...EVERYDAY_BANK,
 ];
 
-export const NOREPEAT_PROMPT_BANK: NoRepeatPrompt[] = [
+const INTERNATIONAL_PROMPT_BANK: NoRepeatPrompt[] = [
   ...PH_PROMPT_BANK,
   ...WORLD_GEOGRAPHY_BANK,
   ...WORLD_FOOD_BANK,
@@ -37,8 +47,39 @@ export const NOREPEAT_PROMPT_BANK: NoRepeatPrompt[] = [
   ...WORLD_SPORTS_GAMING_BANK,
 ];
 
-// Keep seeded runs started before the international bank rollout comparable on the daily board.
+const PROMPT_REVISIONS: Partial<Record<string, string | NoRepeatPrompt>> = {
+  ...GEOGRAPHY_REVISIONS,
+  ...FOOD_REVISIONS,
+  ...NATURE_REVISIONS,
+  ...PHILIPPINE_POP_REVISIONS,
+  ...PHILIPPINE_SPORTS_REVISIONS,
+  ...CIVICS_REVISIONS,
+  ...WORLD_GEOGRAPHY_REVISIONS,
+  ...WORLD_FOOD_REVISIONS,
+  ...WORLD_POP_REVISIONS,
+  ...WORLD_SPORTS_REVISIONS,
+};
+
+export const NOREPEAT_PROMPT_BANK: NoRepeatPrompt[] = [
+  ...INTERNATIONAL_PROMPT_BANK.map((original) => {
+    const revision = PROMPT_REVISIONS[original.id];
+    return typeof revision === 'string' ? { ...original, prompt: revision } : revision ?? original;
+  }),
+  ...GEOGRAPHY_ADDITIONS,
+  ...FOOD_ADDITIONS,
+  ...NATURE_ADDITIONS,
+  ...PHILIPPINE_POP_ADDITIONS,
+  ...PHILIPPINE_SPORTS_ADDITIONS,
+  ...CIVICS_ADDITIONS,
+  ...WORLD_GEOGRAPHY_ADDITIONS,
+  ...WORLD_FOOD_ADDITIONS,
+  ...WORLD_POP_ADDITIONS,
+  ...WORLD_SPORTS_ADDITIONS,
+];
+
+// Keep the prompt order and answer pools for challenges already published to the daily board.
 const INTERNATIONAL_DAILY_START = '2026-12-07';
+const REFRESHED_DAILY_START = '2026-12-10';
 
 const PROMPT_BY_ID = new Map<string, NoRepeatPrompt>(
   NOREPEAT_PROMPT_BANK.map((prompt) => [prompt.id, prompt])
@@ -90,7 +131,8 @@ export function buildDailyNoRepeatRun(
   totalLevels: number = NOREPEAT_DAILY_LEVELS
 ): NoRepeatSeededLevel[] {
   const rng = createSeededRng(`djb-norepeat-daily:${dateKey}`);
-  const pool = [...(dateKey < INTERNATIONAL_DAILY_START ? PH_PROMPT_BANK : NOREPEAT_PROMPT_BANK)];
+  const previousBank = dateKey < INTERNATIONAL_DAILY_START ? PH_PROMPT_BANK : INTERNATIONAL_PROMPT_BANK;
+  const pool = [...(dateKey < REFRESHED_DAILY_START ? previousBank : NOREPEAT_PROMPT_BANK)];
 
   // Fisher-Yates deterministic shuffle
   for (let i = pool.length - 1; i > 0; i--) {

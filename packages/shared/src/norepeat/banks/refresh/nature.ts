@@ -1,0 +1,193 @@
+import { buildNoRepeatPrompt } from '../bankBuilder.js';
+
+export const NATURE_REVISIONS = {
+  'ph-nat-01': 'Think of the song Bahay Kubo. Which plant is mentioned in its lyrics?',
+  'ph-nat-02': 'Which animal is native to or closely associated with the Philippines?',
+  'ph-nat-03': buildNoRepeatPrompt(
+    'ph-nat-03', 'ANIMALS_NATURE', 'Look up at the sky. Which of the ten standard cloud genera can you name?',
+    ['Cumulus', 'Cirrus', 'Stratus', 'Cumulonimbus'],
+    ['Altocumulus', 'Altostratus', 'Nimbostratus'],
+    ['Stratocumulus', 'Cirrostratus', 'Cirrocumulus'],
+  ),
+  'ph-nat-04': 'Which creature or figure appears in Philippine folklore?',
+  'ph-nat-05': 'If you were describing the weather in the Philippines, which Tagalog or English term would fit?',
+  'ph-nat-06': 'Which memorable typhoon affected the Philippines? Give its local or international name.',
+  'ph-nat-07': 'What ornamental flower or plant could grow in a Philippine garden?',
+  'ph-nat-08': buildNoRepeatPrompt(
+    'ph-nat-08', 'ANIMALS_NATURE', 'Which timber, shade, or ornamental tree can be found in the Philippines?',
+    ['Narra', 'Rain Tree|Acacia|Samanea saman', 'Mahogany', 'Banaba'],
+    ['Molave', 'Yakal', 'Talisay|Tropical Almond', 'Balete', 'Fire Tree|Flame Tree'],
+    ['Agoho', 'Bitaog', 'Gmelina', 'Lauan|Lauan Tree', 'Bakawan', 'Bagras'],
+  ),
+  'ph-nat-09': 'Which plant has a place in traditional Filipino home remedies?',
+  'ph-nat-10': 'What insect or household critter could you spot at home in the Philippines?',
+  'ph-nat-11': 'What animal might you keep on a Philippine farm or in a backyard pen?',
+  'ph-nat-12': 'Which marine animal lives in Philippine seas or on its reefs?',
+  'ph-nat-13': buildNoRepeatPrompt(
+    'ph-nat-13', 'ANIMALS_NATURE', 'On a science diagram, which part of a flowering plant could you label?',
+    ['Root|Ugat', 'Stem|Tangkay', 'Leaf|Dahon', 'Flower|Bulaklak'],
+    ['Seed|Buto', 'Fruit|Bunga', 'Petal|Talulot', 'Sepal'],
+    ['Pistil|Carpel', 'Stamen', 'Pollen', 'Bud|Usbong'],
+  ),
+  'ph-nat-14': 'Which bird could a Philippine birdwatcher spot? Use a Filipino or English name.',
+  'ph-nat-15': 'Which Filipino word refers to a landform or body of water?',
+  'ph-nat-16': 'Where could you visit a nature park, reef, or wildlife sanctuary in the Philippines?',
+  'ph-nat-17': buildNoRepeatPrompt(
+    'ph-nat-17', 'ANIMALS_NATURE', 'If a volcano erupts, what material or feature might you see in a diagram of the eruption?',
+    ['Lava', 'Volcanic Ash|Ash', 'Magma', 'Crater'],
+    ['Vent|Volcanic Vent', 'Ash Cloud|Eruption Column', 'Lava Flow', 'Volcanic Bomb'],
+    ['Tephra', 'Lapilli', 'Pyroclastic Flow', 'Lahar', 'Pumice'],
+  ),
+  'ph-nat-18': buildNoRepeatPrompt(
+    'ph-nat-18', 'ANIMALS_NATURE', 'Which kitchen or garden waste can usually go into a backyard compost pile?',
+    [
+      'Fruit Peels|Fruit Scraps',
+      'Vegetable Scraps|Vegetable Peels',
+      'Dry Leaves|Fallen Leaves',
+      'Grass Clippings',
+    ],
+    ['Coffee Grounds', 'Eggshells|Eggshell', 'Tea Leaves', 'Plain Cardboard|Shredded Cardboard'],
+    [
+      'Sawdust from Untreated Wood|Untreated Sawdust',
+      'Plain Shredded Paper|Shredded Paper',
+      'Plant Trimmings|Yard Trimmings',
+    ],
+  ),
+};
+
+export const NATURE_ADDITIONS = [
+  buildNoRepeatPrompt(
+    'ph-nat-19', 'ANIMALS_NATURE', 'Which step or process moves water through the water cycle?',
+    ['Evaporation', 'Condensation', 'Precipitation', 'Runoff'],
+    ['Infiltration', 'Transpiration', 'Percolation'],
+    ['Sublimation', 'Deposition', 'Groundwater Flow'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-20', 'ANIMALS_NATURE', 'What part of Earth or of a tectonic plate could you label on a science diagram?',
+    ['Crust', 'Mantle', 'Inner Core', 'Outer Core'],
+    ['Lithosphere', 'Asthenosphere', 'Continental Crust', 'Oceanic Crust'],
+    ['Subduction Zone', 'Mid-Ocean Ridge', 'Ocean Trench', 'Fault'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-21', 'ANIMALS_NATURE', 'What clean, dry material could commonly be sorted for recycling?',
+    ['Cardboard|Karton', 'Paper|Papel', 'Glass Bottles|Glass', 'Aluminum Cans|Aluminum'],
+    ['Steel Cans|Tin Cans', 'PET Bottles|PET Plastic', 'HDPE Jugs|HDPE', 'Newspaper|Dyaryo'],
+    ['Office Paper', 'Scrap Copper|Copper', 'Scrap Steel|Steel', 'PET Trays|PET Tray'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-22', 'ANIMALS_NATURE', 'How might a seed naturally travel away from its parent plant?',
+    ['Wind|Air', 'Water', 'Gravity|Falling'],
+    [
+      'Sticking to Fur|Hitchhiking on Animals',
+      'Being Eaten by Animals|Animal Digestion',
+      'Bursting Pods|Explosive Dispersal',
+    ],
+    ['Ants Carrying Seeds|Ant Dispersal', 'Squirrels Caching Seeds|Seed Caching'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-23', 'ANIMALS_NATURE', 'What renewable energy source can generate electricity?',
+    ['Sunlight|Solar', 'Wind|Wind Power', 'Flowing Water|Hydropower', 'Geothermal Heat|Geothermal'],
+    ['Biomass', 'Tides|Tidal Power', 'Ocean Waves|Wave Power'],
+    ['Ocean Temperature Differences|Ocean Thermal Energy Conversion|OTEC', 'Biogas'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-24', 'ANIMALS_NATURE', 'Which natural stone or mineral might be used to build or finish a structure?',
+    ['Granite', 'Marble', 'Limestone', 'Sandstone'],
+    ['Slate', 'Quartz', 'Basalt', 'Gypsum'],
+    ['Pumice', 'Travertine', 'Dolomite', 'Andesite'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-25', 'ANIMALS_NATURE', 'Which instrument helps a weather observer take measurements?',
+    ['Thermometer', 'Barometer', 'Rain Gauge', 'Anemometer'],
+    ['Hygrometer', 'Wind Vane|Weather Vane', 'Weather Radar', 'Weather Balloon|Radiosonde'],
+    ['Ceilometer', 'Pyranometer', 'Disdrometer'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-26', 'ANIMALS_NATURE', 'Which kind of terrestrial habitat can you find in the Philippines?',
+    ['Rainforest|Tropical Rainforest', 'Grassland', 'Mangrove Forest|Mangroves', 'Pine Forest'],
+    ['Montane Forest', 'Agroforest', 'Cave', 'Freshwater Swamp Forest|Swamp Forest'],
+    ['Mossy Forest|Cloud Forest', 'Beach Forest', 'Shrubland', 'Limestone Forest'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-27', 'ANIMALS_NATURE', 'Which adaptation can help an animal avoid predators?',
+    ['Camouflage', 'Mimicry', 'Protective Shell|Shell', 'Spines|Quills'],
+    [
+      'Warning Colors|Aposematism',
+      'Playing Dead|Thanatosis',
+      'Tail Shedding|Autotomy',
+      'Hiding in a Burrow|Burrowing',
+    ],
+    ['Schooling', 'Ink Cloud|Inking', 'Inflating the Body|Inflation', 'Bad Smell|Chemical Defense'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-28', 'ANIMALS_NATURE', 'What physical part of an insect can you point to on a diagram?',
+    ['Antenna|Antennae', 'Head', 'Thorax', 'Abdomen'],
+    ['Wings|Wing', 'Legs|Leg', 'Compound Eyes|Compound Eye', 'Mandibles|Mandible'],
+    ['Proboscis', 'Spiracles|Spiracle', 'Ocelli|Ocellus', 'Exoskeleton'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-29', 'ANIMALS_NATURE', 'What sign on a nature trail might tell you an animal passed by?',
+    ['Footprints|Tracks', 'Droppings|Scat', 'Feathers|Feather', 'Nest'],
+    ['Burrow', 'Shed Skin', 'Claw Marks|Scratch Marks', 'Tufts of Hair|Fur'],
+    ['Chewed Leaves', 'Eggshell Fragments', 'Trails|Animal Trail', 'Muddy Wallows|Wallow'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-30', 'ANIMALS_NATURE', 'In Tagalog, which word can describe how bright or dark the outdoors looks?',
+    ['Maliwanag', 'Madilim', 'Makulimlim'],
+    ['Maningning', 'Mahina ang Ilaw', 'Masilaw'],
+    ['Mapusyaw', 'Makislap', 'Malabo'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-31', 'ANIMALS_NATURE', 'Which unit could be used in a weather report?',
+    [
+      'Degrees Celsius|Celsius',
+      'Millimeters of Rain|Millimeter|Millimetre',
+      'Kilometers Per Hour|KPH|KMH',
+      'Percent|Percentage',
+    ],
+    ['Hectopascals|hPa', 'Knots', 'Meters Per Second|MPS', 'Degrees Fahrenheit|Fahrenheit'],
+    ['Inches of Rain|Inch', 'Millibars|mbar', 'Miles Per Hour|MPH'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-32', 'ANIMALS_NATURE', 'What term describes how two species interact in nature?',
+    ['Predation', 'Competition', 'Parasitism', 'Mutualism'],
+    ['Commensalism', 'Herbivory', 'Pollination', 'Seed Dispersal'],
+    ['Amensalism', 'Facilitation', 'Parasitic Brood Care|Brood Parasitism'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-33', 'ANIMALS_NATURE', 'What material or particle type could you find in a sample of garden soil?',
+    ['Sand', 'Silt', 'Clay', 'Humus'],
+    ['Gravel', 'Pebbles|Pebble', 'Mineral Particles|Minerals', 'Decayed Plant Matter|Organic Matter'],
+    ['Roots|Root Pieces', 'Air', 'Water', 'Earthworm Castings|Worm Castings'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-34', 'ANIMALS_NATURE', 'What is one natural way a plant in a dry or exposed place can conserve water?',
+    ['Waxy Coating|Waxy Cuticle', 'Thick Leaves', 'Deep Roots', 'Water Storage|Succulence'],
+    ['Small Leaves', 'Leaf Shedding', 'Rolled Leaves', 'Stomata Closing'],
+    ['Sunken Stomata', 'Leaf Hairs|Trichomes', 'CAM Photosynthesis'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-35', 'ANIMALS_NATURE', 'What could be listed as a layer or zone of Earth\'s atmosphere?',
+    ['Troposphere', 'Stratosphere', 'Mesosphere', 'Thermosphere'],
+    ['Exosphere', 'Ozone Layer', 'Ionosphere'],
+    ['Tropopause', 'Stratopause', 'Mesopause'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-36', 'ANIMALS_NATURE', 'What plant tissue or cell structure appears in a basic botany diagram?',
+    ['Cell Wall', 'Nucleus', 'Chloroplast', 'Vacuole'],
+    ['Xylem', 'Phloem', 'Epidermis', 'Stoma|Stomata'],
+    ['Guard Cells|Guard Cell', 'Meristem', 'Cuticle'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-37', 'ANIMALS_NATURE', 'What kind of soil erosion or land movement could follow heavy rain?',
+    ['Landslide', 'Mudslide|Mudflow', 'Gully Erosion', 'Rill Erosion'],
+    ['Sheet Erosion', 'Streambank Erosion|Riverbank Erosion', 'Debris Flow'],
+    ['Rockfall', 'Slump|Rotational Slide', 'Soil Creep'],
+  ),
+  buildNoRepeatPrompt(
+    'ph-nat-38', 'ANIMALS_NATURE', 'What name describes a type of rainfall or frozen precipitation?',
+    ['Rain', 'Drizzle', 'Hail', 'Snow'],
+    ['Freezing Rain', 'Sleet|Ice Pellets', 'Graupel'],
+    ['Snow Grains', 'Ice Crystals|Diamond Dust'],
+  ),
+];
